@@ -1,5 +1,16 @@
 [
   {
+    "id": "DEV-20261203-6a38208",
+    "date": "2026-12-03",
+    "title": "Create temporary homeowner account HME-20261203-HYHE",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Create temporary homeowner account HME-20261203-HYHE",
+    "details": "Automatic entry from commit 6a38208. Changed files: data/users/homeowners/HME-20261203-HYHE.json.",
+    "commit": "6a3820884e30018511aa177b41883e00e2bf46f6",
+    "updatedAt": "2026-12-03T05:16:43.706Z"
+  },
+  {
     "id": "DEV-20261126-348972e",
     "date": "2026-11-26",
     "title": "Add Open Graph image metadata for link sharing",
