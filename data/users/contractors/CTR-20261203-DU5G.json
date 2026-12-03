@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordType": "user-account",
+  "storage": "github-temporary",
+  "role": "contractor",
+  "country": "MY",
+  "contractorId": "CTR-20261203-DU5G",
+  "profile": {
+    "name": "Jkr",
+    "email": "a.g@gmail.com",
+    "phone": "+601125476214"
+  },
+  "auth": {
+    "mode": "temporary-id",
+    "passwordStored": false
+  },
+  "state": "active",
+  "plannerRecords": {
+    "build": [],
+    "renovation": []
+  },
+  "createdAt": "2026-12-03T08:06:59.634Z",
+  "updatedAt": "2026-12-03T08:06:59.634Z"
+}
