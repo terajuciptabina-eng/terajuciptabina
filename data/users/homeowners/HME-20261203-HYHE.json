@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordType": "user-account",
+  "storage": "github-temporary",
+  "role": "homeowner",
+  "country": "MY",
+  "homeownerId": "HME-20261203-HYHE",
+  "profile": {
+    "name": "NUR HAFIZAH",
+    "email": "affyshu@gmail.com",
+    "phone": "+60133008495"
+  },
+  "auth": {
+    "mode": "temporary-id",
+    "passwordStored": false
+  },
+  "state": "active",
+  "plannerRecords": {
+    "build": [],
+    "renovation": []
+  },
+  "createdAt": "2026-12-03T05:16:27.379Z",
+  "updatedAt": "2026-12-03T05:16:27.379Z"
+}
