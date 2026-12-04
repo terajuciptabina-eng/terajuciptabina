@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordType": "user-account",
+  "storage": "github-temporary",
+  "role": "homeowner",
+  "country": "MY",
+  "homeownerId": "HME-20261204-Z9SH",
+  "profile": {
+    "name": "Rashid Abdullah",
+    "email": "abrashid63@gmail.com",
+    "phone": "+60163384901"
+  },
+  "auth": {
+    "mode": "temporary-id",
+    "passwordStored": false
+  },
+  "state": "active",
+  "plannerRecords": {
+    "build": [],
+    "renovation": []
+  },
+  "createdAt": "2026-12-04T08:19:51.378Z",
+  "updatedAt": "2026-12-04T08:19:51.378Z"
+}
