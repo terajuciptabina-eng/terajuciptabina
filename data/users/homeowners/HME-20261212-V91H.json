@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordType": "user-account",
+  "storage": "github-temporary",
+  "role": "homeowner",
+  "country": "MY",
+  "homeownerId": "HME-20261212-V91H",
+  "profile": {
+    "name": "Pacman",
+    "email": "ikhwanmuqri@gmail.com",
+    "phone": "+601135031299"
+  },
+  "auth": {
+    "mode": "temporary-id",
+    "passwordStored": false
+  },
+  "state": "active",
+  "plannerRecords": {
+    "build": [],
+    "renovation": []
+  },
+  "createdAt": "2026-12-12T07:59:06.319Z",
+  "updatedAt": "2026-12-12T07:59:06.319Z"
+}
