@@ -114,10 +114,12 @@ The current architecture uses:
 
 - **GitHub** as the primary source repository
 - **GitHub main** as the source and project-control data foundation
-- **GitHub Pages** for the public corporate website and static frontend
+- **GitHub Pages** for the public corporate website and the separated TerajuWorks frontend
 - **Vercel** for API/server functions that require server-side execution and secrets
-- Primary corporate website: `https://terajuciptabina.hellogomogie.com/`
-- API origin: `https://terajuciptabina.vercel.app`
+- Corporate website: `https://terajuciptabina.hellogomogie.com/`
+- TerajuWorks frontend: `https://terajuworks.hellogomogie.com/` (repository: `terajuciptabina-eng/Terajuworks`)
+- Shared API origin: `https://terajuciptabina.vercel.app`
+- TerajuWorks calculation-rule master source: `terajuciptabina-eng/Terajuworks`; the existing account, quotation, rate and project-control records remain in this repository.
 
 Production Project Control API (Vercel backend):
 
