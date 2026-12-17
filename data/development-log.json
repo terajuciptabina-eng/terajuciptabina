@@ -44,6 +44,17 @@
     "updatedAt": "2026-12-17T11:32:44.035Z"
   },
   {
+    "id": "DEV-20261217-e96ad31",
+    "date": "2026-12-17",
+    "title": "fix(terajuworks): redirect legacy workspace pages to new domain (3/4)",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "fix(terajuworks): redirect legacy workspace pages to new domain (3/4)",
+    "details": "Automatic entry from commit e96ad31. Changed files: TerajuWorks/buildplanner-v2.html, TerajuWorks/calculation-rules.html, TerajuWorks/contract.html, TerajuWorks/contractor.html, TerajuWorks/floor-plan-import.html, TerajuWorks/homeowner.html, TerajuWorks/index.html, data/development-log.json.",
+    "commit": "e96ad3120648fd6b9a3eea953ab0027f986741d1",
+    "updatedAt": "2026-12-17T11:52:16.167Z"
+  },
+  {
     "id": "DEV-20261217-e8201fc",
     "date": "2026-12-17",
     "title": "fix(investor): link product demo to new TerajuWorks domain",
