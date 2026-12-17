@@ -11,6 +11,17 @@
     "updatedAt": "2026-12-17T11:36:22.114Z"
   },
   {
+    "id": "DEV-20261217-f33369f",
+    "date": "2026-12-17",
+    "title": "fix(terajuworks): use new workspace URLs in signup message",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix(terajuworks): use new workspace URLs in signup message",
+    "details": "Automatic entry from commit f33369f. Changed files: TerajuWorks/auth-github.js.",
+    "commit": "f33369f8bebe4578afcc590e53696bcc689fab6d",
+    "updatedAt": "2026-12-17T11:36:26.353Z"
+  },
+  {
     "id": "DEV-20261217-efc5410",
     "date": "2026-12-17",
     "title": "fix(cors): allow TerajuWorks domain in admin API",
