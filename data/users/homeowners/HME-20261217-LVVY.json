@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordType": "user-account",
+  "storage": "github-temporary",
+  "role": "homeowner",
+  "country": "MY",
+  "homeownerId": "HME-20261217-LVVY",
+  "profile": {
+    "name": "Hidayah",
+    "email": "nhidayahkartubi@yahoo.com",
+    "phone": "+60149108422"
+  },
+  "auth": {
+    "mode": "temporary-id",
+    "passwordStored": false
+  },
+  "state": "active",
+  "plannerRecords": {
+    "build": [],
+    "renovation": []
+  },
+  "createdAt": "2026-12-17T05:17:08.543Z",
+  "updatedAt": "2026-12-17T05:17:08.543Z"
+}
