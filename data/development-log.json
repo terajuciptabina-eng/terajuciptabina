@@ -198,6 +198,17 @@
     "updatedAt": "2026-12-17T06:18:17.971Z"
   },
   {
+    "id": "DEV-20261217-38c367b",
+    "date": "2026-12-17",
+    "title": "fix(website): redirect legacy quotation routes to TerajuWorks domain",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix(website): redirect legacy quotation routes to TerajuWorks domain",
+    "details": "Automatic entry from commit 38c367b. Changed files: 404.html.",
+    "commit": "38c367b7d159ba11e1e8f945131a989a64a12114",
+    "updatedAt": "2026-12-17T11:38:54.159Z"
+  },
+  {
     "id": "DEV-20261217-0a87019",
     "date": "2026-12-17",
     "title": "fix(terajuworks): redirect legacy product URL to new workspace",
