@@ -29,14 +29,14 @@ export default async function handler(req, res) {
       let returnPath = "";
 
       if (projectType === "new house") {
-        returnPath = "/terajuciptabina/TerajuWorks/buildplanner-v2.html";
+        returnPath = "/buildplanner-v2.html";
       } else if (projectType === "renovation") {
-        returnPath = "/terajuciptabina/TerajuWorks/renovationplanner-v2.html";
+        returnPath = "/renovationplanner-v2.html";
       } else {
         return res.status(400).json({ message: "Invalid project type." });
       }
 
-      const frontendBaseUrl = ORIGIN;
+      const frontendBaseUrl = "https://terajuworks.hellogomogie.com";
       const billReturnUrl = `${frontendBaseUrl}${returnPath}`;
 
       // PROMO: Detailed Quotation is FREE until 31 October 2026.
