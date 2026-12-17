@@ -1,7 +1,6 @@
-const ORIGIN = "https://terajuciptabina-eng.github.io";
-
+import { applyCorsOrigin } from './cors.js';
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", ORIGIN);
+  applyCorsOrigin(req, res);
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
@@ -60,7 +59,7 @@ export default async function handler(req, res) {
 
       const secretKey = process.env.TOYYIBPAY_SECRET_KEY;
       const categoryCode = process.env.TOYYIBPAY_CATEGORY_CODE;
-      const publicBaseUrl = process.env.PUBLIC_BASE_URL;
+      const publicBaseUrl = String(process.env.PUBLIC_BASE_URL || 'https://terajuciptabina.hellogomogie.com').replace(/\/$/, '');
 
       if (!secretKey || !categoryCode || !publicBaseUrl) {
         return res.status(500).json({ message: "Payment configuration is incomplete." });
