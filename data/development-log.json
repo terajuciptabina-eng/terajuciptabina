@@ -33,6 +33,17 @@
     "updatedAt": "2026-12-17T11:32:44.035Z"
   },
   {
+    "id": "DEV-20261217-e8201fc",
+    "date": "2026-12-17",
+    "title": "fix(investor): link product demo to new TerajuWorks domain",
+    "module": "Investor",
+    "status": "Completed",
+    "summary": "fix(investor): link product demo to new TerajuWorks domain",
+    "details": "Automatic entry from commit e8201fc. Changed files: investor/index.html.",
+    "commit": "e8201fc3eb6bdb535276805cdeb93482acddc60a",
+    "updatedAt": "2026-12-17T11:38:52.184Z"
+  },
+  {
     "id": "DEV-20261217-c135b4b",
     "date": "2026-12-17",
     "title": "fix(website): link TerajuWorks cards to new domain",
