@@ -10,6 +10,6 @@ Required deployment environment variables:
 The GitHub token must never be placed in frontend HTML or JavaScript.
 
 The deployed API is expected at:
-`https://terajuciptabina.vercel.app/api/auth`
+`https://terajuciptabina.hellogomogie.com/api/auth`
 
 This is a temporary authentication bridge. Replace it later with the proper authentication/database system and migrate the JSON account records.
