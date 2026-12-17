@@ -55,6 +55,17 @@
     "updatedAt": "2026-12-17T09:50:18.188Z"
   },
   {
+    "id": "DEV-20261217-bbb376b",
+    "date": "2026-12-17",
+    "title": "test(cors): cover TerajuWorks production origin",
+    "module": "General",
+    "status": "Completed",
+    "summary": "test(cors): cover TerajuWorks production origin",
+    "details": "Automatic entry from commit bbb376b. Changed files: tests/cors-origin.test.js.",
+    "commit": "bbb376bdc0ab04340d28eedc6e3a3d908407aa44",
+    "updatedAt": "2026-12-17T11:37:32.047Z"
+  },
+  {
     "id": "DEV-20261217-b9c42da",
     "date": "2026-12-17",
     "title": "Restore GitHub Pages frontend and preserve Vercel API backend",
