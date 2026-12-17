@@ -275,6 +275,17 @@
     "updatedAt": "2026-12-17T11:36:28.410Z"
   },
   {
+    "id": "DEV-20261217-01d7611",
+    "date": "2026-12-17",
+    "title": "ci: run integrity tests on main updates",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ci: run integrity tests on main updates",
+    "details": "Automatic entry from commit 01d7611. Changed files: .github/workflows/country-market-integrity.yml.",
+    "commit": "01d7611f0f024ccbe6a40b989272c123fe1ad272",
+    "updatedAt": "2026-12-17T11:45:20.202Z"
+  },
+  {
     "id": "DEV-20261217-01c7651",
     "date": "2026-12-17",
     "title": "Update build quotation Q001 (EST-BLD-001-S)",
