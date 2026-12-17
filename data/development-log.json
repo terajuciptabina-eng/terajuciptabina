@@ -1,5 +1,16 @@
 [
   {
+    "id": "DEV-20261217-97b9068",
+    "date": "2026-12-17",
+    "title": "Use Teraju Ciptabina custom production domain",
+    "module": "Cost Estimate",
+    "status": "Completed",
+    "summary": "Use Teraju Ciptabina custom production domain",
+    "details": "Automatic entry from commit 97b9068. Changed files: README.md, api/README.md, api/admin.js, api/auth.js, api/calculation-rules.js, api/class-management.js, api/contractor-market.js, api/contractor-rate-market.js, api/cors.js, api/floor-plan-ai.js, api/payment.js, api/project-control.js, api/quotations.js, api/rates.js, index.html, tests/admin-insights-api.test.js, tests/cors-origin.test.js.",
+    "commit": "97b906850eddf3c73d22caf5a1f2c38711999f05",
+    "updatedAt": "2026-12-17T04:41:50.558Z"
+  },
+  {
     "id": "DEV-20261212-de2652d",
     "date": "2026-12-12",
     "title": "Save build quotation Q001 (EST-BLD-001-S)",
