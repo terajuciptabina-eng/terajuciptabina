@@ -8,7 +8,7 @@ export default async function handler(req,res){
   if(req.method==='OPTIONS')return res.status(200).end();
   if(!['GET','POST','PUT','DELETE'].includes(req.method))return res.status(405).json({message:'Method not allowed.'});
 
-  const repo=process.env.GITHUB_REPO||'terajuciptabina-eng/terajuciptabina';
+  const rulesRepo=process.env.TERAJUWORKS_REPO||'terajuciptabina-eng/Terajuworks';
   const rulesPath='TerajuWorks/admin-calculation-rules.html';
   const uiPath='TerajuWorks/shared/calculation-rules-ui.css';
   const token=process.env.GITHUB_TOKEN;
@@ -22,7 +22,7 @@ export default async function handler(req,res){
   const requiresAuth=isUI?(req.method!=='GET'):(req.method!=='GET'||protectedRead||hasCredentials);
   if(requiresAuth&&(!expectedPass||suppliedPass!==expectedPass||suppliedUser!==expectedUser))return res.status(401).json({message:'Invalid Admin username or password.'});
 
-  const apiBase=`https://api.github.com/repos/${repo}`;
+  const apiBase=`https://api.github.com/repos/${rulesRepo}`;
   const headers={Authorization:`Bearer ${token||''}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   async function githubFile(path,options={}){const r=await fetch(`${apiBase}/contents/${path}`,{...options,headers:{...headers,...(options.headers||{})},cache:'no-store'});const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch{d=t}return{r,d}}
 
