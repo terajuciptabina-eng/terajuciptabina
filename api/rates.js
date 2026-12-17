@@ -6,6 +6,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const repo = process.env.GITHUB_REPO || 'terajuciptabina-eng/terajuciptabina';
+  const rulesRepo = process.env.TERAJUWORKS_REPO || 'terajuciptabina-eng/Terajuworks';
   const token = process.env.GITHUB_TOKEN;
   const expectedKey = process.env.ADMIN_KEY;
   if (!token) return res.status(500).json({ message: 'GitHub auth storage is not configured.' });
@@ -47,7 +48,7 @@ export default async function handler(req, res) {
     return [];
   };
   const canonicalRules = async () => {
-    const url = `https://api.github.com/repos/${repo}/contents/TerajuWorks/admin-calculation-rules.html?ref=main`;
+    const url = `https://api.github.com/repos/${rulesRepo}/contents/TerajuWorks/admin-calculation-rules.html?ref=main`;
     const response = await fetch(url, { headers });
     if (!response.ok) return [];
     const data = await response.json();
