@@ -154,6 +154,17 @@
     "updatedAt": "2026-12-17T06:18:17.971Z"
   },
   {
+    "id": "DEV-20261217-0a87019",
+    "date": "2026-12-17",
+    "title": "fix(terajuworks): redirect legacy product URL to new workspace",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix(terajuworks): redirect legacy product URL to new workspace",
+    "details": "Automatic entry from commit 0a87019. Changed files: product/terajuworks/index.html.",
+    "commit": "0a870191590cfba4759e5caa973777471ad8897a",
+    "updatedAt": "2026-12-17T11:36:28.410Z"
+  },
+  {
     "id": "DEV-20261217-01c7651",
     "date": "2026-12-17",
     "title": "Update build quotation Q001 (EST-BLD-001-S)",
