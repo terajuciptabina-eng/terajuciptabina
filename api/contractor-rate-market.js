@@ -7,6 +7,7 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ message: 'Method not allowed.' });
 
   const repo = process.env.GITHUB_REPO || 'terajuciptabina-eng/terajuciptabina';
+  const rulesRepo = process.env.TERAJUWORKS_REPO || 'terajuciptabina-eng/Terajuworks';
   const token = process.env.GITHUB_TOKEN;
   const adminKey = process.env.ADMIN_KEY;
   const suppliedKey = String(req.headers['x-admin-key'] || '').trim();
@@ -61,7 +62,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const rulesResult = await gh(`https://api.github.com/repos/${repo}/contents/TerajuWorks/admin-calculation-rules.html?ref=main`);
+    const rulesResult = await gh(`https://api.github.com/repos/${rulesRepo}/contents/TerajuWorks/admin-calculation-rules.html?ref=main`);
     if (!rulesResult.r.ok) return res.status(502).json({ message: 'Unable to load Global Calculation Rules.' });
     const rulesSource = Buffer.from(rulesResult.data?.content || '', 'base64').toString('utf8');
     const rules = extractRules(rulesSource)
