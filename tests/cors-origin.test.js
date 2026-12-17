@@ -14,6 +14,13 @@ test('allows the new Teraju Ciptabina production domain', () => {
   assert.equal(res.headers.vary, 'Origin');
 });
 
+test('allows the separate TerajuWorks production domain', () => {
+  const res = response();
+  applyCorsOrigin({ headers: { origin: 'https://terajuworks.hellogomogie.com' } }, res);
+  assert.equal(res.headers['access-control-allow-origin'], 'https://terajuworks.hellogomogie.com');
+  assert.equal(res.headers.vary, 'Origin');
+});
+
 test('keeps the existing GitHub Pages frontend compatible', () => {
   const res = response();
   applyCorsOrigin({ headers: { origin: 'https://terajuciptabina-eng.github.io' } }, res);
