@@ -1,7 +1,8 @@
 const ALLOWED_ORIGINS = new Set([
   'https://terajuciptabina-eng.github.io',
   'https://terajuciptabina.vercel.app',
-  'https://terajuciptabina.hellogomogie.com'
+  'https://terajuciptabina.hellogomogie.com',
+  'https://terajuworks.hellogomogie.com'
 ]);
 
 export function applyCorsOrigin(req, res) {
