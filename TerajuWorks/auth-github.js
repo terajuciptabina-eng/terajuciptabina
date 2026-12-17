@@ -141,8 +141,8 @@
     const id = record?.[idKey] || '';
     const label = isHomeowner ? 'HOMEOWNER' : 'CONTRACTOR';
     const workspaceUrl = isHomeowner
-      ? 'https://terajuciptabina-eng.github.io/terajuciptabina/TerajuWorks/homeowner.html'
-      : 'https://terajuciptabina-eng.github.io/terajuciptabina/quotation/contractor.html';
+      ? 'https://terajuworks.hellogomogie.com/homeowner.html'
+      : 'https://terajuworks.hellogomogie.com/contractor.html';
     const message = `Hello ${name},
 
 Thank you for registering with TERAJU WORKS ${label} WORKSPACE.
