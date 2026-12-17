@@ -1,6 +1,6 @@
+import { applyCorsOrigin } from './cors.js';
 export default async function handler(req,res){
-  const origin='https://terajuciptabina-eng.github.io';
-  res.setHeader('Access-Control-Allow-Origin',origin);
+  applyCorsOrigin(req, res);
   res.setHeader('Access-Control-Allow-Methods','GET,POST,PUT,DELETE,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers','Content-Type,X-Admin-Key,X-Admin-Username,X-Admin-Password');
   if(req.method==='OPTIONS')return res.status(200).end();
