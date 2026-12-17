@@ -121,6 +121,17 @@
     "updatedAt": "2026-12-17T04:41:50.558Z"
   },
   {
+    "id": "DEV-20261217-960926b",
+    "date": "2026-12-17",
+    "title": "fix(terajuworks): show new workspace URL in quotation footer",
+    "module": "RenovationPlanner",
+    "status": "Completed",
+    "summary": "fix(terajuworks): show new workspace URL in quotation footer",
+    "details": "Automatic entry from commit 960926b. Changed files: TerajuWorks/renovationplanner-v2.html.",
+    "commit": "960926b5ecb8f308e320694b01fcf093cdf77466",
+    "updatedAt": "2026-12-17T11:39:04.508Z"
+  },
+  {
     "id": "DEV-20261217-89cd0e9",
     "date": "2026-12-17",
     "title": "Delete CNAME",
