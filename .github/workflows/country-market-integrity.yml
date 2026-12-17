@@ -1,5 +1,7 @@
 name: Country market integrity tests # validates API loading, source syntax, strict country/currency metadata, legacy quarantine, strict save validation and estimated-rate disclosure
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
