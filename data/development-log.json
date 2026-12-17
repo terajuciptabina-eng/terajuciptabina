@@ -198,17 +198,6 @@
     "updatedAt": "2026-12-17T06:19:22.319Z"
   },
   {
-    "id": "DEV-20261217-7f702df",
-    "date": "2026-12-17",
-    "title": "fix(terajuworks): redirect legacy workspace pages to new domain (1/4)",
-    "module": "Development Control",
-    "status": "Completed",
-    "summary": "fix(terajuworks): redirect legacy workspace pages to new domain (1/4)",
-    "details": "Automatic entry from commit 7f702df. Changed files: TerajuWorks/admin-calculation-rules.html, TerajuWorks/admin-class-registration.html, TerajuWorks/admin-class-slots.html, TerajuWorks/admin-contractor-market-app.html, TerajuWorks/admin-contractor-market.html, TerajuWorks/admin-database.html, TerajuWorks/admin-development-log.html.",
-    "commit": "7f702df746f1df13a5c509fdca3d883f3d882e2b",
-    "updatedAt": "2026-12-17T11:51:12.637Z"
-  },
-  {
     "id": "DEV-20261217-7f14156",
     "date": "2026-12-17",
     "title": "docs(terajuworks): document separated frontend and master repository",
