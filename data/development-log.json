@@ -110,6 +110,17 @@
     "updatedAt": "2026-12-17T05:04:58.817Z"
   },
   {
+    "id": "DEV-20261217-abd61c1",
+    "date": "2026-12-17",
+    "title": "fix(terajuworks): redirect legacy workspace pages to new domain (2/4)",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "fix(terajuworks): redirect legacy workspace pages to new domain (2/4)",
+    "details": "Automatic entry from commit abd61c1. Changed files: TerajuWorks/admin-insights.html, TerajuWorks/admin-quotation-app.html, TerajuWorks/admin-quotation.html, TerajuWorks/admin-rate-comparison.html, TerajuWorks/admin-rate-management.html, TerajuWorks/admin.html, TerajuWorks/bim/room-area-import.html, data/development-log.json.",
+    "commit": "abd61c193bbe402790692a4e3dadc0a22e7a0a16",
+    "updatedAt": "2026-12-17T11:51:43.217Z"
+  },
+  {
     "id": "DEV-20261217-a8d9a94",
     "date": "2026-12-17",
     "title": "Create temporary homeowner account HME-20261217-LVVY",
