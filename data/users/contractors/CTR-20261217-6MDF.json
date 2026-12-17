@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordType": "user-account",
+  "storage": "github-temporary",
+  "role": "contractor",
+  "country": "MY",
+  "contractorId": "CTR-20261217-6MDF",
+  "profile": {
+    "name": "Test1234",
+    "email": "1234.gogogie@gomogie.com",
+    "phone": "+604158862534"
+  },
+  "auth": {
+    "mode": "temporary-id",
+    "passwordStored": false
+  },
+  "state": "active",
+  "plannerRecords": {
+    "build": [],
+    "renovation": []
+  },
+  "createdAt": "2026-12-17T11:44:40.934Z",
+  "updatedAt": "2026-12-17T11:44:40.934Z"
+}
