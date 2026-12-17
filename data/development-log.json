@@ -11,6 +11,17 @@
     "updatedAt": "2026-12-17T05:15:11.182Z"
   },
   {
+    "id": "DEV-20261217-bc33a74",
+    "date": "2026-12-17",
+    "title": "Create temporary homeowner account HME-20261217-IWDW",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Create temporary homeowner account HME-20261217-IWDW",
+    "details": "Automatic entry from commit bc33a74. Changed files: data/users/homeowners/HME-20261217-IWDW.json.",
+    "commit": "bc33a7441de0ce7bdafa7d2634a0ef47ba2acd08",
+    "updatedAt": "2026-12-17T09:50:18.188Z"
+  },
+  {
     "id": "DEV-20261217-b9c42da",
     "date": "2026-12-17",
     "title": "Restore GitHub Pages frontend and preserve Vercel API backend",
