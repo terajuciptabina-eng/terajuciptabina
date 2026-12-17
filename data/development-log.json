@@ -1,5 +1,16 @@
 [
   {
+    "id": "DEV-20261217-f469f38",
+    "date": "2026-12-17",
+    "title": "refactor(terajuworks): load rate schema from new repository",
+    "module": "General",
+    "status": "Completed",
+    "summary": "refactor(terajuworks): load rate schema from new repository",
+    "details": "Automatic entry from commit f469f38. Changed files: api/rates.js.",
+    "commit": "f469f38636f9d3c05c2cd0615c8b938536fc1350",
+    "updatedAt": "2026-12-17T11:36:22.114Z"
+  },
+  {
     "id": "DEV-20261217-efc5410",
     "date": "2026-12-17",
     "title": "fix(cors): allow TerajuWorks domain in admin API",
