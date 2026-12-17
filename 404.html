@@ -8,11 +8,10 @@
   <script>
     (function () {
       var path = window.location.pathname;
-      var match = path.match(/^(.*)\/quotation(?:\/(.*))?$/);
+      var match = path.match(/^\\/quotation(?:\\/(.*))?$/);
       if (match) {
-        var base = match[1] || '';
-        var suffix = match[2] || '';
-        var target = base + '/TerajuWorks/' + suffix;
+        var suffix = match[1] || '';
+        var target = 'https://terajuworks.hellogomogie.com/' + suffix;
         window.location.replace(target + window.location.search + window.location.hash);
         return;
       }
