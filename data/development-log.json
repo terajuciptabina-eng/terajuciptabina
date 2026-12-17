@@ -88,6 +88,17 @@
     "updatedAt": "2026-12-17T06:19:22.319Z"
   },
   {
+    "id": "DEV-20261217-62c80af",
+    "date": "2026-12-17",
+    "title": "fix(terajuworks): return payments to the new workspace domain",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix(terajuworks): return payments to the new workspace domain",
+    "details": "Automatic entry from commit 62c80af. Changed files: api/payment.js.",
+    "commit": "62c80afaf74fb9e15557582b7613aca02bf0563a",
+    "updatedAt": "2026-12-17T11:31:20.358Z"
+  },
+  {
     "id": "DEV-20261217-487d8e2",
     "date": "2026-12-17",
     "title": "fix(cors): allow TerajuWorks production domain",
