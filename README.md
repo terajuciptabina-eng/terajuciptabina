@@ -114,8 +114,9 @@ The current architecture uses:
 
 - **GitHub** as the primary source repository
 - **GitHub main** as the source and project-control data foundation
-- **GitHub Pages** for the frontend
-- **Vercel** for API/server functions where required
+- **Vercel** for the primary corporate website and API/server functions
+- **GitHub Pages** remains available for existing legacy workspace routes where referenced
+- Primary corporate website: `https://terajuciptabina.hellogomogie.com/`
 
 Production Project Control API:
 
