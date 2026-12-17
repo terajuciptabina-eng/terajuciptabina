@@ -1,5 +1,16 @@
 [
   {
+    "id": "DEV-20261217-b9c42da",
+    "date": "2026-12-17",
+    "title": "Restore GitHub Pages frontend and preserve Vercel API backend",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "Restore GitHub Pages frontend and preserve Vercel API backend",
+    "details": "Automatic entry from commit b9c42da. Changed files: .nojekyll, CNAME, README.md, api/README.md, api/class-management.js, api/payment.js.",
+    "commit": "b9c42da5ab53bc6808be593c297198cecab84182",
+    "updatedAt": "2026-12-17T05:04:58.817Z"
+  },
+  {
     "id": "DEV-20261217-97b9068",
     "date": "2026-12-17",
     "title": "Use Teraju Ciptabina custom production domain",
