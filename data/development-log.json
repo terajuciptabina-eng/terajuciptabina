@@ -121,6 +121,17 @@
     "updatedAt": "2026-12-17T06:19:22.319Z"
   },
   {
+    "id": "DEV-20261217-7f14156",
+    "date": "2026-12-17",
+    "title": "docs(terajuworks): document separated frontend and master repository",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs(terajuworks): document separated frontend and master repository",
+    "details": "Automatic entry from commit 7f14156. Changed files: api/README.md.",
+    "commit": "7f141565f79d68858f0c1e3e38b54fd5abc25611",
+    "updatedAt": "2026-12-17T11:36:53.545Z"
+  },
+  {
     "id": "DEV-20261217-6c74c88",
     "date": "2026-12-17",
     "title": "refactor(terajuworks): separate calculation master source from account data",
