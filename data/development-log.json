@@ -55,6 +55,17 @@
     "updatedAt": "2026-12-17T05:15:00.635Z"
   },
   {
+    "id": "DEV-20261217-487d8e2",
+    "date": "2026-12-17",
+    "title": "fix(cors): allow TerajuWorks production domain",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix(cors): allow TerajuWorks production domain",
+    "details": "Automatic entry from commit 487d8e2. Changed files: api/cors.js.",
+    "commit": "487d8e2621ae02f777bf1720686581bf39f99348",
+    "updatedAt": "2026-12-17T06:18:17.971Z"
+  },
+  {
     "id": "DEV-20261212-de2652d",
     "date": "2026-12-12",
     "title": "Save build quotation Q001 (EST-BLD-001-S)",
