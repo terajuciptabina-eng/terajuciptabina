@@ -209,6 +209,17 @@
     "updatedAt": "2026-12-17T11:36:53.545Z"
   },
   {
+    "id": "DEV-20261217-75a480a",
+    "date": "2026-12-17",
+    "title": "fix(terajuworks): redirect legacy workspace pages to new domain (4/4)",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "fix(terajuworks): redirect legacy workspace pages to new domain (4/4)",
+    "details": "Automatic entry from commit 75a480a. Changed files: TerajuWorks/progress.html, TerajuWorks/project-insight.html, TerajuWorks/quotations.html, TerajuWorks/renovationplanner-v2.html, TerajuWorks/s-curve.html, TerajuWorks/work-program.html, data/development-log.json.",
+    "commit": "75a480abb4e9b8b4cebd70fa9fdcede0be872ce3",
+    "updatedAt": "2026-12-17T11:52:43.770Z"
+  },
+  {
     "id": "DEV-20261217-6c74c88",
     "date": "2026-12-17",
     "title": "refactor(terajuworks): separate calculation master source from account data",
