@@ -1,12 +1,11 @@
+import { applyCorsOrigin } from './cors.js';
 export default async function handler(req,res){
-  const ORIGIN='https://terajuciptabina-eng.github.io';
+  applyCorsOrigin(req, res);
   const REPO='terajuciptabina-eng/terajuciptabina';
   const SLOTS_PATH='data/class-slots.json';
   const REG_PATH='data/class-registrations.json';
   const SLOT_MODES=['Online','Fizikal','Online dan Fizikal'];
   const ATTENDANCE_MODES=['Online','Fizikal'];
-
-  res.setHeader('Access-Control-Allow-Origin',ORIGIN);
   res.setHeader('Access-Control-Allow-Methods','GET,POST,PUT,DELETE,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers','Content-Type,X-Admin-Key,X-Admin-Username,X-Admin-Password');
   if(req.method==='OPTIONS')return res.status(204).end();
@@ -443,8 +442,8 @@ export default async function handler(req,res){
         const category=String(process.env.TOYYIBPAY_CATEGORY_CODE||'').trim();
         if(!secret||!category)throw new Error('ToyyibPay payment configuration is incomplete.');
 
-        const returnUrl='https://terajuciptabina-eng.github.io/terajuciptabina/kelas-archicad/register.html?payment=return&paymentType='+encodeURIComponent(type)+'&registration='+encodeURIComponent(item.id)+'&token='+encodeURIComponent(item.paymentToken);
-        const callbackBase=String(process.env.PUBLIC_BASE_URL||'https://terajuciptabina.vercel.app').replace(/\/$/,'');
+        const returnUrl='https://terajuciptabina.hellogomogie.com/kelas-archicad/register.html?payment=return&paymentType='+encodeURIComponent(type)+'&registration='+encodeURIComponent(item.id)+'&token='+encodeURIComponent(item.paymentToken);
+        const callbackBase=String(process.env.PUBLIC_BASE_URL||'https://terajuciptabina.hellogomogie.com').replace(/\/$/,'');
         const form=new URLSearchParams();
         form.append('userSecretKey',secret);
         form.append('categoryCode',category);

@@ -177,7 +177,10 @@ test('all changed country-market scripts parse and the rate dataset is complete'
   ];
   for (const relative of paths) {
     const source = await readFile(new URL(relative, import.meta.url), 'utf8');
-    const normalized = source.replace(/^export default async function handler/m, 'async function handler');
+    const normalized = source
+      .replace(/^import \{ applyCorsOrigin \} from '\.\/cors\.js';\s*\n/m, '')
+      .replace(/^export default async function handler/m, 'async function handler')
+      .replace(/^\s*applyCorsOrigin\(req, res\);\s*$/m, '  void 0;');
     assert.doesNotThrow(() => new Script(normalized), relative + ' must parse');
   }
   const htmlPaths = [

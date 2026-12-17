@@ -9,7 +9,9 @@ Required deployment environment variables:
 
 The GitHub token must never be placed in frontend HTML or JavaScript.
 
+API CORS explicitly allows the production company domain (`https://terajuciptabina.hellogomogie.com`) and retains the existing GitHub Pages and Vercel origins. Do not replace this allowlist with a wildcard.
+
 The deployed API is expected at:
-`https://terajuciptabina.vercel.app/api/auth`
+`https://terajuciptabina.hellogomogie.com/api/auth`
 
 This is a temporary authentication bridge. Replace it later with the proper authentication/database system and migrate the JSON account records.
