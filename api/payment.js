@@ -59,7 +59,7 @@ export default async function handler(req, res) {
 
       const secretKey = process.env.TOYYIBPAY_SECRET_KEY;
       const categoryCode = process.env.TOYYIBPAY_CATEGORY_CODE;
-      const publicBaseUrl = String(process.env.PUBLIC_BASE_URL || 'https://terajuciptabina.hellogomogie.com').replace(/\/$/, '');
+      const publicBaseUrl = String(process.env.PUBLIC_BASE_URL || 'https://terajuciptabina.vercel.app').replace(/\/$/, '');
 
       if (!secretKey || !categoryCode || !publicBaseUrl) {
         return res.status(500).json({ message: "Payment configuration is incomplete." });
