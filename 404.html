@@ -8,7 +8,7 @@
   <script>
     (function () {
       var path = window.location.pathname;
-      var match = path.match(/^\\/quotation(?:\\/(.*))?$/);
+      var match = path.match(/^\/quotation(?:\/(.*))?$/);
       if (match) {
         var suffix = match[1] || '';
         var target = 'https://terajuworks.hellogomogie.com/' + suffix;
