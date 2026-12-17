@@ -1,5 +1,16 @@
 [
   {
+    "id": "DEV-20261217-efc5410",
+    "date": "2026-12-17",
+    "title": "fix(cors): allow TerajuWorks domain in admin API",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "fix(cors): allow TerajuWorks domain in admin API",
+    "details": "Automatic entry from commit efc5410. Changed files: api/admin.js.",
+    "commit": "efc5410737df73c5d256b818c5b7219b5c117a6b",
+    "updatedAt": "2026-12-17T11:32:44.035Z"
+  },
+  {
     "id": "DEV-20261217-c04c204",
     "date": "2026-12-17",
     "title": "Create CNAME",
