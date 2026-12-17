@@ -209,6 +209,17 @@
     "updatedAt": "2026-12-17T11:31:20.358Z"
   },
   {
+    "id": "DEV-20261217-623ca14",
+    "date": "2026-12-17",
+    "title": "fix(terajuworks): update BuildPlanner website fallback",
+    "module": "BuildPlanner",
+    "status": "Completed",
+    "summary": "fix(terajuworks): update BuildPlanner website fallback",
+    "details": "Automatic entry from commit 623ca14. Changed files: TerajuWorks/buildplanner-v2.html.",
+    "commit": "623ca140794ba45991de83f3ee1ffc0c3c08dc48",
+    "updatedAt": "2026-12-17T11:44:20.867Z"
+  },
+  {
     "id": "DEV-20261217-487d8e2",
     "date": "2026-12-17",
     "title": "fix(cors): allow TerajuWorks production domain",
