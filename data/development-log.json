@@ -55,6 +55,17 @@
     "updatedAt": "2026-12-19T08:58:44.037Z"
   },
   {
+    "id": "DEV-20261219-105983c",
+    "date": "2026-12-19",
+    "title": "Replace generic app icon with branded logo artwork",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Replace generic app icon with branded logo artwork",
+    "details": "Automatic entry from commit 105983c. Changed files: app-icons/teraju.svg.",
+    "commit": "105983c06c0367814b474ec1e016875b02810491",
+    "updatedAt": "2026-12-19T09:21:49.757Z"
+  },
+  {
     "id": "DEV-20261217-fc9aa94",
     "date": "2026-12-17",
     "title": "docs(terajuworks): record separated frontend architecture",
