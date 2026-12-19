@@ -11,6 +11,17 @@
     "updatedAt": "2026-12-19T05:44:21.905Z"
   },
   {
+    "id": "DEV-20261219-723dc59",
+    "date": "2026-12-19",
+    "title": "Use full-bleed app icon artwork for iOS and Android",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Use full-bleed app icon artwork for iOS and Android",
+    "details": "Automatic entry from commit 723dc59. Changed files: app-icons/teraju.svg.",
+    "commit": "723dc59374208c7d11c407fc786f744754e6d643",
+    "updatedAt": "2026-12-19T09:22:22.132Z"
+  },
+  {
     "id": "DEV-20261219-5c79695",
     "date": "2026-12-19",
     "title": "fix: use correct architectural image for social link previews (#88)",
