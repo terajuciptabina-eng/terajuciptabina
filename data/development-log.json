@@ -11,6 +11,17 @@
     "updatedAt": "2026-12-19T05:44:21.905Z"
   },
   {
+    "id": "DEV-20261219-5c79695",
+    "date": "2026-12-19",
+    "title": "fix: use correct architectural image for social link previews (#88)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: use correct architectural image for social link previews (#88)",
+    "details": "Automatic entry from commit 5c79695. Changed files: index.html.",
+    "commit": "5c7969592c541691ce1f833aa8d0ad9587e0999f",
+    "updatedAt": "2026-12-19T06:12:44.267Z"
+  },
+  {
     "id": "DEV-20261217-fc9aa94",
     "date": "2026-12-17",
     "title": "docs(terajuworks): record separated frontend architecture",
