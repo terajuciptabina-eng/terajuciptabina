@@ -44,6 +44,17 @@
     "updatedAt": "2026-12-19T06:29:44.672Z"
   },
   {
+    "id": "DEV-20261219-2371709",
+    "date": "2026-12-19",
+    "title": "PWA: add Teraju Ciptabina home-screen identity (#91)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "PWA: add Teraju Ciptabina home-screen identity (#91)",
+    "details": "Automatic entry from commit 2371709. Changed files: app-icons/teraju-180.png, app-icons/teraju-192.png, app-icons/teraju-512.png, app-icons/teraju-adaptive-background.png, app-icons/teraju-adaptive-foreground.png, app-icons/teraju.svg, index.html, manifest.webmanifest.",
+    "commit": "2371709f3726e6e1a645013c63a319b8f12731db",
+    "updatedAt": "2026-12-19T08:58:44.037Z"
+  },
+  {
     "id": "DEV-20261217-fc9aa94",
     "date": "2026-12-17",
     "title": "docs(terajuworks): record separated frontend architecture",
