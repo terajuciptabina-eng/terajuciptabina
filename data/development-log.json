@@ -11,6 +11,17 @@
     "updatedAt": "2026-12-19T05:44:21.905Z"
   },
   {
+    "id": "DEV-20261219-b36eff9",
+    "date": "2026-12-19",
+    "title": "Point PWA manifest to branded app icons",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Point PWA manifest to branded app icons",
+    "details": "Automatic entry from commit b36eff9. Changed files: manifest.webmanifest.",
+    "commit": "b36eff996995cd9ec100a8eacd0e1d506bb9df41",
+    "updatedAt": "2026-12-19T09:22:50.574Z"
+  },
+  {
     "id": "DEV-20261219-723dc59",
     "date": "2026-12-19",
     "title": "Use full-bleed app icon artwork for iOS and Android",
