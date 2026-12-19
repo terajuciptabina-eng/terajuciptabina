@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Teraju Ciptabina",
+  "short_name": "Teraju",
+  "description": "Teraju Ciptabina web application",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#065f46",
+  "theme_color": "#065f46",
+  "icons": [
+    {
+      "src": "/app-icons/teraju.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
