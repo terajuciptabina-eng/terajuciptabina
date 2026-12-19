@@ -22,6 +22,17 @@
     "updatedAt": "2026-12-19T06:12:44.267Z"
   },
   {
+    "id": "DEV-20261219-4f9f704",
+    "date": "2026-12-19",
+    "title": "fix: optimize WhatsApp Open Graph preview metadata (#89)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: optimize WhatsApp Open Graph preview metadata (#89)",
+    "details": "Automatic entry from commit 4f9f704. Changed files: index.html.",
+    "commit": "4f9f704b7990abe1999c38c0bcc570efce2473e5",
+    "updatedAt": "2026-12-19T06:29:44.672Z"
+  },
+  {
     "id": "DEV-20261217-fc9aa94",
     "date": "2026-12-17",
     "title": "docs(terajuworks): record separated frontend architecture",
