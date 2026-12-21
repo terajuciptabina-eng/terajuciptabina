@@ -33,6 +33,17 @@
     "updatedAt": "2026-12-21T17:54:31.032Z"
   },
   {
+    "id": "DEV-20261222-cf8adc1",
+    "date": "2026-12-22",
+    "title": "ONE-TIME-LEGACY-IMPORT",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ONE-TIME-LEGACY-IMPORT",
+    "details": "Automatic entry from commit cf8adc1. Changed files: .github/workflows/terajuworks-legacy-migration.yml.",
+    "commit": "cf8adc12b5c9bb5bd6f80cd0ccbdb6d63c5d8021",
+    "updatedAt": "2026-12-21T18:04:32.427Z"
+  },
+  {
     "id": "DEV-20261222-cd43fc9",
     "date": "2026-12-22",
     "title": "Add staged legacy account migration workflow (#97)",
