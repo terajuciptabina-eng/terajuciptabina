@@ -82,8 +82,16 @@ async function legacyImport(e){
   }
   if(status==="needs_review")email="legacy-"+(await sha(x.id)).slice(0,24)+"@invalid.terajuworks.local";
   try{
-   await e.DB.prepare("INSERT INTO tw_accounts(id,legacy_account_id,role,full_name,email,phone,country,profile_json,legacy_record_json,legacy_status,password_hash,password_salt,email_verified_at) VALUES(?,?,?,?,?,?,?,?,?,?,NULL,NULL,NULL) ON CONFLICT(legacy_account_id) DO UPDATE SET role=excluded.role,full_name=excluded.full_name,phone=excluded.phone,country=excluded.country,profile_json=excluded.profile_json,legacy_record_json=excluded.legacy_record_json,legacy_status=excluded.legacy_status,email=CASE WHEN tw_accounts.password_hash IS NULL THEN excluded.email ELSE tw_accounts.email END WHERE tw_accounts.password_hash IS NULL")
-    .bind(x.id,x.id,x.role,x.name,email,x.phone,x.country,JSON.stringify(x.profile),JSON.stringify(x.record),status).run();
+   const existingLegacy=await e.DB.prepare("SELECT password_hash FROM tw_accounts WHERE legacy_account_id=?").bind(x.id).first();
+   if(existingLegacy?.password_hash){results.skipped++;continue;}
+   const fullRecord=JSON.stringify(x.record),chars=Array.from(fullRecord),chunkSize=120000,chunks=[];
+   for(let offset=0;offset<chars.length;offset+=chunkSize)chunks.push(chars.slice(offset,offset+chunkSize).join(""));
+   const statements=[
+    e.DB.prepare("INSERT INTO tw_accounts(id,legacy_account_id,role,full_name,email,phone,country,profile_json,legacy_record_json,legacy_status,password_hash,password_salt,email_verified_at) VALUES(?,?,?,?,?,?,?,?,NULL,?,NULL,NULL,NULL) ON CONFLICT(legacy_account_id) DO UPDATE SET role=excluded.role,full_name=excluded.full_name,phone=excluded.phone,country=excluded.country,profile_json=excluded.profile_json,legacy_status=excluded.legacy_status,email=CASE WHEN tw_accounts.password_hash IS NULL THEN excluded.email ELSE tw_accounts.email END WHERE tw_accounts.password_hash IS NULL").bind(x.id,x.id,x.role,x.name,email,x.phone,x.country,JSON.stringify(x.profile),status),
+    e.DB.prepare("DELETE FROM tw_legacy_record_chunks WHERE account_id=?").bind(x.id)
+   ];
+   chunks.forEach((payload,index)=>statements.push(e.DB.prepare("INSERT INTO tw_legacy_record_chunks(account_id,chunk_index,chunk_count,payload) VALUES(?,?,?,?)").bind(x.id,index,chunks.length,payload)));
+   await e.DB.batch(statements);
    if(status==="ready")results.imported++;else results.needsReview++;
   }catch(err){results.skipped++;}
  }
