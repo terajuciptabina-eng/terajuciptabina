@@ -1,0 +1,13 @@
+name = "terajuworks-auth"
+main = "workers/auth/src/index.js"
+compatibility_date = "2026-12-21"
+keep_vars = true
+[[d1_databases]]
+binding = "DB"
+database_name = "terajuworks-auth"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "workers/auth/sql"
+[vars]
+APP_BASE_URL = "https://terajuciptabina-eng.github.io/terajuworks"
+PUBLIC_BASE_URL = "https://auth.terajuworks.com"
+EMAIL_FROM = "TERAJUWORKS <terajuworks@hellogomogie.com>"
