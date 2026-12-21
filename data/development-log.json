@@ -33,6 +33,17 @@
     "updatedAt": "2026-12-21T17:54:31.032Z"
   },
   {
+    "id": "DEV-20261222-de734b7",
+    "date": "2026-12-22",
+    "title": "ONE-TIME-LEGACY-SEND-BATCH-1-RETRY",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ONE-TIME-LEGACY-SEND-BATCH-1-RETRY",
+    "details": "Automatic entry from commit de734b7. Changed files: .github/workflows/terajuworks-legacy-migration.yml.",
+    "commit": "de734b7482b409035eb4a63d3a99e87e6e618c83",
+    "updatedAt": "2026-12-21T18:12:59.452Z"
+  },
+  {
     "id": "DEV-20261222-cf8adc1",
     "date": "2026-12-22",
     "title": "ONE-TIME-LEGACY-IMPORT",
