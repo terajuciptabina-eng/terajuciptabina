@@ -50,7 +50,7 @@ test('Project Control PUT rejects contract currency mismatch before persistence'
  const state=sgEstimate();
  const mocked=setup(t,{account:accountWith('SG',state)});
  const res=makeRes();
- await handler({method:'PUT',body:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1',record:{contract:{contractNumber:'C-1',countryCode:'SG',currency:'MYR',projectCountry:{countryCode:'SG',currency:'MYR'}}}}},res);
+ await handler({method:'PUT',body:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1',record:{contract:{contractNumber:'C-1',countryCode:'SG',currency:'MYR',projectCountry:{countryCode:'SG',currency:'MYR'}}}}},headers:proxyHeaders},res);
  assert.equal(res.statusCode,409);
  assert.match(res.body.message,/currency/i);
  assert.equal(mocked.writes,0);
@@ -72,7 +72,7 @@ test('Project Control quarantines a legacy source estimate without country/curre
  const legacyEstimate={quotationId:'QT-SG-1',total:1000,items:[]};
  setup(t,{account:accountWith('SG',legacyEstimate)});
  const res=makeRes();
- await handler({method:'GET',query:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1'}},res);
+ await handler({method:'GET',query:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1'},headers:proxyHeaders},res);
  assert.equal(res.statusCode,409);
  assert.match(res.body.message,/country/i);
 });
