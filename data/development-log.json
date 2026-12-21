@@ -495,6 +495,17 @@
     "updatedAt": "2026-12-21T16:00:34.774Z"
   },
   {
+    "id": "DEV-20261222-05524e6",
+    "date": "2026-12-22",
+    "title": "revert(pages): preserve company primary website domain",
+    "module": "General",
+    "status": "Completed",
+    "summary": "revert(pages): preserve company primary website domain",
+    "details": "Automatic entry from commit 05524e6. Changed files: CNAME.",
+    "commit": "05524e69264f886f31beae392de9a4f530b6c08c",
+    "updatedAt": "2026-12-21T19:11:02.654Z"
+  },
+  {
     "id": "DEV-20261221-dd8bf64",
     "date": "2026-12-21",
     "title": "ci: configure Resend API key for auth Worker",
