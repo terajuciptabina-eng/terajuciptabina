@@ -12,10 +12,6 @@ on:
           - import
           - send-one
           - send-batch
-      confirmation:
-        description: "Type PREVIEW, IMPORT, SEND-ONE, or SEND-BATCH to match the selected operation"
-        required: true
-        type: string
       batch_limit:
         description: "Number of activation emails for send-batch only (1-25)"
         required: false
@@ -39,7 +35,6 @@ jobs:
         shell: bash
         env:
           OPERATION: ${{ inputs.operation }}
-          CONFIRMATION: ${{ inputs.confirmation }}
           BATCH_LIMIT: ${{ inputs.batch_limit }}
           MIGRATION_SECRET: ${{ secrets.MIGRATION_SECRET }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -47,11 +42,10 @@ jobs:
           set -euo pipefail
           test -n "$MIGRATION_SECRET" || { echo "::error::Missing repository secret MIGRATION_SECRET."; exit 1; }
           case "$OPERATION" in
-            preview) test "$CONFIRMATION" = "PREVIEW" ;;
-            import) test "$CONFIRMATION" = "IMPORT" ;;
-            send-one) test "$CONFIRMATION" = "SEND-ONE"; test -n "$RESEND_API_KEY" ;;
+            preview) ;;
+            import) ;;
+            send-one) test -n "$RESEND_API_KEY" ;;
             send-batch)
-              test "$CONFIRMATION" = "SEND-BATCH"
               test -n "$RESEND_API_KEY"
               [[ "$BATCH_LIMIT" =~ ^[0-9]+$ ]]
               (( BATCH_LIMIT >= 1 && BATCH_LIMIT <= 25 ))
