@@ -94,6 +94,19 @@ export default async function handler(req,res){
   const suppliedUser=String(req.headers['x-admin-username']||'').trim();
   const suppliedPass=String(req.headers['x-admin-password']||req.headers['x-admin-key']||'').trim();
   if(!password||suppliedPass!==password||(suppliedUser&&suppliedUser!==username))return res.status(401).json({message:'Unauthorized.'});
+  if(String(req.query?.['legacy-migration']||'')==='1'){
+    const action=String(req.query?.action||'status');
+    const allowed=(action==='status'&&req.method==='GET')||((action==='settings'||action==='notify')&&req.method==='POST');
+    if(!allowed)return res.status(405).json({message:'Unsupported legacy migration action.'});
+    const secret=process.env.MIGRATION_SECRET;
+    if(!secret)return res.status(503).json({ok:false,message:'Migration admin bridge is not configured on the API server (MIGRATION_SECRET).'});
+    try{
+      const body=typeof req.body==='string'?JSON.parse(req.body||'{}'):(req.body||{});
+      const upstream=await fetch('https://auth.hellogomogie.com/admin/legacy/'+action,{method:req.method,headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:req.method==='POST'?JSON.stringify(body):undefined,cache:'no-store'});
+      const raw=await upstream.text();let payload;try{payload=raw?JSON.parse(raw):{}}catch{payload={message:'Invalid response from auth service.'}}
+      return res.status(upstream.status).json(payload);
+    }catch(error){console.error('Legacy migration admin bridge failed:',error);return res.status(502).json({ok:false,message:'Unable to reach the authentication service.'});}
+  }
   const token=process.env.GITHUB_TOKEN,repo=process.env.GITHUB_REPO||'terajuciptabina-eng/terajuciptabina';
   if(!token)return res.status(500).json({message:'GitHub auth storage is not configured.'});
   const headers={Authorization:`Bearer ${token}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
