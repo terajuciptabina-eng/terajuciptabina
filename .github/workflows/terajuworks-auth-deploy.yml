@@ -21,10 +21,10 @@ jobs:
     name: Deploy auth Worker to Cloudflare
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout secure auth branch
+      - name: Checkout production main branch
         uses: actions/checkout@v4
         with:
-          ref: feat/terajuciptabina-secure-auth
+          ref: main
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
