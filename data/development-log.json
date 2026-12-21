@@ -44,6 +44,17 @@
     "updatedAt": "2026-12-21T17:30:08.438Z"
   },
   {
+    "id": "DEV-20261222-c206e40",
+    "date": "2026-12-22",
+    "title": "Diagnose production D1 audit failures (#103)",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "Diagnose production D1 audit failures (#103)",
+    "details": "Automatic entry from commit c206e40. Changed files: .github/workflows/terajuworks-legacy-migration.yml.",
+    "commit": "c206e40772862f5721a55c3c63da3558219495a7",
+    "updatedAt": "2026-12-21T17:56:29.250Z"
+  },
+  {
     "id": "DEV-20261222-bef59c0",
     "date": "2026-12-22",
     "title": "Use root-level hostname for TerajuWorks Auth (#96)",
