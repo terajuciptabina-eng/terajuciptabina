@@ -5,6 +5,10 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (!['GET', 'POST', 'PATCH'].includes(req.method)) return res.status(405).json({ message: 'Method not allowed' });
+  if (!process.env.TERAJU_AUTH_PROXY_SECRET || req.headers['x-teraju-auth-proxy-secret'] !== process.env.TERAJU_AUTH_PROXY_SECRET) return res.status(401).json({ message: 'Authenticated gateway required.' });
+  const proxyRole = String(req.headers['x-teraju-account-role'] || '').toLowerCase();
+  const proxyId = String(req.headers['x-teraju-account-id'] || '').trim().toUpperCase();
+  if (req.method !== 'POST' && (!['homeowner','contractor'].includes(proxyRole) || !proxyId)) return res.status(401).json({ message: 'Authenticated account context required.' });
 
   const token = process.env.GITHUB_TOKEN;
   const repo = process.env.GITHUB_REPO || 'terajuciptabina-eng/terajuciptabina';
@@ -195,6 +199,7 @@ export default async function handler(req, res) {
       const role = String(req.query?.role || '').toLowerCase();
       const id = String(req.query?.id || '').trim().toUpperCase();
       if (!validRole(role) || !id) return res.status(400).json({ message: 'Missing role or id.' });
+      if (role !== proxyRole || id !== proxyId) return res.status(403).json({ message: 'Account ownership check failed.' });
       const result = await github(pathFor(role, id));
       if (result.response.status === 404) return res.status(404).json({ message: 'Account not found.' });
       if (!result.response.ok) return res.status(502).json({ message: 'Unable to read account record.' });
@@ -210,7 +215,8 @@ export default async function handler(req, res) {
     if (req.method === 'PATCH') {
       const role = String(body.role || '').toLowerCase();
       const id = String(body.id || '').trim().toUpperCase();
-      if (role !== 'contractor' || !id) return res.status(400).json({ message: 'Contractor role and ID are required.' });
+      if (!validRole(role) || !id) return res.status(400).json({ message: 'Account role and ID are required.' });
+      if (role !== proxyRole || id !== proxyId) return res.status(403).json({ message: 'Account ownership check failed.' });
       const current = await github(pathFor(role, id));
       if (current.response.status === 404) return res.status(404).json({ message: 'Account not found.' });
       if (!current.response.ok) return res.status(502).json({ message: 'Unable to read account record.' });
@@ -222,10 +228,13 @@ export default async function handler(req, res) {
       const incoming = body.profile && typeof body.profile === 'object' ? body.profile : {};
       const existingProfile = record.profile && typeof record.profile === 'object' ? record.profile : {};
       const nextProfile = { ...existingProfile };
-      ['name','email','phone','registrationNo','address','website','logoDataUrl','previewBrandingMode','previewBrandingConfigured','contractorProfileConfigured'].forEach(key => {
+      const allowedProfileKeys = role === 'homeowner'
+        ? ['name','email','phone','propertyAddress','propertyType','projectNotes']
+        : ['name','email','phone','registrationNo','address','website','logoDataUrl','previewBrandingMode','previewBrandingConfigured','contractorProfileConfigured'];
+      allowedProfileKeys.forEach(key => {
         if (Object.prototype.hasOwnProperty.call(incoming, key)) nextProfile[key] = incoming[key];
       });
-      if (String(nextProfile.name || '').trim() === '') return res.status(400).json({ message: 'Company / contractor name is required.' });
+      if (String(nextProfile.name || '').trim() === '') return res.status(400).json({ message: role === 'homeowner' ? 'Name is required.' : 'Company / contractor name is required.' });
       if (nextProfile.email && !validEmail(nextProfile.email)) return res.status(400).json({ message: 'Please enter a valid email address.' });
       if (nextProfile.phone && !validPhone(nextProfile.phone, record.country)) return res.status(400).json({ message: 'Please enter a valid phone number for this account country.' });
       if (nextProfile.phone) nextProfile.phone = normalizePhoneForCountry(nextProfile.phone, record.country);
@@ -235,7 +244,7 @@ export default async function handler(req, res) {
       const updated = await github(pathFor(role, id), {
         method: 'PUT',
         body: JSON.stringify({
-          message: 'Update contractor profile ' + id,
+          message: 'Update ' + role + ' profile ' + id,
           content: Buffer.from(JSON.stringify(record, null, 2) + '\n').toString('base64'),
           sha: current.data.sha
         })

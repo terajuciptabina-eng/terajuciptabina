@@ -6,6 +6,10 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (!['GET', 'POST', 'PUT', 'DELETE'].includes(req.method)) return res.status(405).json({ message: 'Method not allowed' });
+  if (!process.env.TERAJU_AUTH_PROXY_SECRET || req.headers['x-teraju-auth-proxy-secret'] !== process.env.TERAJU_AUTH_PROXY_SECRET) return res.status(401).json({ message: 'Authenticated gateway required.' });
+  const proxyRole = String(req.headers['x-teraju-account-role'] || '').toLowerCase();
+  const proxyId = String(req.headers['x-teraju-account-id'] || '').trim().toUpperCase();
+  if (!['homeowner','contractor'].includes(proxyRole) || !proxyId) return res.status(401).json({ message: 'Authenticated account context required.' });
   const token = process.env.GITHUB_TOKEN;
   const repo = process.env.GITHUB_REPO || 'terajuciptabina-eng/terajuciptabina';
   if (!token) return res.status(500).json({ message: 'GitHub auth storage is not configured.' });
@@ -90,7 +94,7 @@ export default async function handler(req, res) {
   function displayQuotationNumber(baseNumber) { return `Q${String(baseNumber).padStart(3, '0')}`; }
   function displayEstimateNumber(number, plannerType, type) { const suffix = quotationType(type) === 'detail' ? 'D' : 'S'; return `EST-${plannerType === 'renovation' ? 'REN' : 'BLD'}-${String(Math.max(1, number)).padStart(3, '0')}-${suffix}`; }
   try {
-    const source = req.method === 'GET' ? req.query : (req.body || {}); const role = String(source?.role || '').toLowerCase(); const id = String(source?.id || '').trim().toUpperCase(); const plannerType = String(source?.plannerType || 'build').toLowerCase();
+    const source = req.method === 'GET' ? req.query : (req.body || {}); const role = String(source?.role || '').toLowerCase(); const id = String(source?.id || '').trim().toUpperCase(); const plannerType = String(source?.plannerType || 'build').toLowerCase(); if (role !== proxyRole || id !== proxyId) return res.status(403).json({ message: 'Account ownership check failed.' });
     if (!validRole(role) || !id || !validPlanner(plannerType)) return res.status(400).json({ message: 'Invalid role, id or planner type.' });
     const current = await readRecord(role, id); if (!current.record) return res.status(current.status === 404 ? 404 : 502).json({ message: current.status === 404 ? 'Account not found.' : 'Unable to read account record.' });
     if (req.method === 'GET') {

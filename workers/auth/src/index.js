@@ -1,0 +1,147 @@
+const ALLOWED_ORIGINS=new Set(["https://terajuciptabina-eng.github.io","https://terajuworks.hellogomogie.com"]);
+const enc=new TextEncoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const sha=async s=>hex(await crypto.subtle.digest("SHA-256",enc.encode(s)));
+const token=(n=32)=>hex(crypto.getRandomValues(new Uint8Array(n)));
+const json=(v,status=200,headers={})=>new Response(JSON.stringify(v),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...headers}});
+const cookie=(name,value,max)=>name+"="+encodeURIComponent(value)+"; HttpOnly; Secure; SameSite=Lax; Domain=terajuworks.hellogomogie.com; Path=/; Max-Age="+max;
+const getCookie=(r,n)=>((r.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(n+"="))||"").slice(n.length+1);
+const cors=(r)=>{const o=r.headers.get("Origin");return ALLOWED_ORIGINS.has(o)?{"Access-Control-Allow-Origin":o,"Access-Control-Allow-Credentials":"true","Vary":"Origin"}:{}};
+const pw=async(p,s,i=100000)=>{const k=await crypto.subtle.importKey("raw",enc.encode(p),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode(s),iterations:i},k,256));};
+const roleOK=x=>x==="homeowner"||x==="contractor";
+async function current(r,e){const t=decodeURIComponent(getCookie(r,"tw_session")||"");if(!t)return null;return e.DB.prepare("SELECT a.id,a.legacy_account_id,a.role,a.full_name,a.email,a.email_verified_at FROM tw_sessions s JOIN tw_accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>CURRENT_TIMESTAMP").bind(await sha(t)).first();}
+async function session(e,a){const t=token();await e.DB.prepare("INSERT INTO tw_sessions(id,account_id,token_hash,expires_at) VALUES(?,?,?,datetime('now','+30 days'))").bind(crypto.randomUUID(),a.id,await sha(t)).run();return t;}
+async function send(e,to,subject,html){if(!e.RESEND_API_KEY||!e.EMAIL_FROM)throw Error("Email delivery is not configured");const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+e.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:e.EMAIL_FROM,to:[to],subject,html})});if(!r.ok)throw Error("Email provider rejected request");}
+async function issue(e,a,purpose,ttl=24){await e.DB.prepare("DELETE FROM tw_auth_tokens WHERE account_id=? AND purpose=?").bind(a.id,purpose).run();const t=token();await e.DB.prepare("INSERT INTO tw_auth_tokens(id,account_id,purpose,token_hash,expires_at) VALUES(?,?,?,?,datetime('now',?))").bind(crypto.randomUUID(),a.id,purpose,await sha(t),"+"+ttl+" hours").run();return t;}
+async function rate(e,r,key){const ip=r.headers.get("CF-Connecting-IP")||"unknown",h=await sha(key+"|"+ip);const row=await e.DB.prepare("SELECT COUNT(*) n FROM tw_rate_limits WHERE key_hash=? AND created_at>datetime('now','-1 hour')").bind(h).first();if((row?.n||0)>=10)return false;await e.DB.prepare("INSERT INTO tw_rate_limits(id,key_hash) VALUES(?,?)").bind(crypto.randomUUID(),h).run();return true;}
+async function oauthStart(r,e,provider,role){const client=provider==="google"?e.GOOGLE_CLIENT_ID:e.FACEBOOK_APP_ID;if(!client)return json({error:"Provider not configured"},503);const state=token(24),nonce=token(24),verifier=token(48),challenge=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(verifier))))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");await e.DB.prepare("INSERT INTO tw_oauth_states(state_hash,provider,nonce,code_verifier,role,expires_at) VALUES(?,?,?,?,?,datetime('now','+10 minutes'))").bind(await sha(state),provider,nonce,verifier,role).run();const redirect=e.PUBLIC_BASE_URL+"/auth/oauth/"+provider+"/callback";const params=provider==="google"?{client_id:client,redirect_uri:redirect,response_type:"code",scope:"openid email profile",state,nonce,code_challenge:challenge,code_challenge_method:"S256"}:{client_id:client,redirect_uri:redirect,response_type:"code",scope:"email,public_profile",state};const url=provider==="google"?"https://accounts.google.com/o/oauth2/v2/auth?":"https://www.facebook.com/v21.0/dialog/oauth?";return new Response(null,{status:302,headers:{Location:url+new URLSearchParams(params), "Set-Cookie":cookie("tw_oauth",state,600),"Cache-Control":"no-store"}});}
+async function oauthCallback(r,e,provider){const u=new URL(r.url),state=u.searchParams.get("state")||"",code=u.searchParams.get("code")||"",c=decodeURIComponent(getCookie(r,"tw_oauth")||"");if(!state||state!==c)return json({error:"Invalid OAuth state"},400);const s=await e.DB.prepare("SELECT * FROM tw_oauth_states WHERE state_hash=? AND provider=? AND expires_at>CURRENT_TIMESTAMP").bind(await sha(state),provider).first();if(!s)return json({error:"Expired OAuth state"},400);await e.DB.prepare("DELETE FROM tw_oauth_states WHERE state_hash=?").bind(await sha(state)).run();const redirect=e.PUBLIC_BASE_URL+"/auth/oauth/"+provider+"/callback";let profile;if(provider==="google"){const t=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:e.GOOGLE_CLIENT_ID,client_secret:e.GOOGLE_CLIENT_SECRET,redirect_uri:redirect,grant_type:"authorization_code",code_verifier:s.code_verifier})});const d=await t.json();if(!t.ok)return json({error:"Google authorization failed"},400);const v=await fetch("https://oauth2.googleapis.com/tokeninfo?id_token="+encodeURIComponent(d.id_token));const p=await v.json();if(!v.ok||p.aud!==e.GOOGLE_CLIENT_ID||p.iss!=="https://accounts.google.com"||p.nonce!==s.nonce||Number(p.exp)<=Math.floor(Date.now()/1000)||!p.sub||p.email_verified!=="true")return json({error:"Google identity could not be verified"},400);profile={id:p.sub,email:p.email,name:p.name||p.email};}else{const t=await fetch("https://graph.facebook.com/v21.0/oauth/access_token?"+new URLSearchParams({client_id:e.FACEBOOK_APP_ID,client_secret:e.FACEBOOK_APP_SECRET,redirect_uri:redirect,code}));const d=await t.json();if(!t.ok)return json({error:"Facebook authorization failed"},400);const appProof=await (async()=>{const key=await crypto.subtle.importKey("raw",enc.encode(e.FACEBOOK_APP_SECRET),"HMAC",{name:"HMAC",hash:"SHA-256"},false,["sign"]);return hex(await crypto.subtle.sign("HMAC",key,enc.encode(d.access_token)));})();const debug=await (await fetch("https://graph.facebook.com/debug_token?"+new URLSearchParams({input_token:d.access_token,access_token:e.FACEBOOK_APP_ID+"|"+e.FACEBOOK_APP_SECRET}))).json();if(!debug.data?.is_valid||debug.data.app_id!==e.FACEBOOK_APP_ID||!debug.data.user_id)return json({error:"Facebook identity could not be verified"},400);const p=await (await fetch("https://graph.facebook.com/me?fields=id,name,email&access_token="+encodeURIComponent(d.access_token)+"&appsecret_proof="+appProof)).json();if(!p.id||!p.email||p.id!==debug.data.user_id)return json({error:"Facebook did not return a verified email"},400);profile={id:p.id,email:p.email,name:p.name||p.email};}
+let a=await e.DB.prepare("SELECT a.* FROM tw_oauth_identities i JOIN tw_accounts a ON a.id=i.account_id WHERE i.provider=? AND i.provider_user_id=?").bind(provider,profile.id).first();
+if(a&&a.role!==s.role)return json({error:"This login belongs to another workspace"},403);
+if(!a){
+ const existing=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE").bind(profile.email).first();
+ if(!existing)return new Response(null,{status:302,headers:{Location:e.APP_BASE_URL+"/"+(s.role==="homeowner"?"homeowner.html":"contractor.html")+"?oauth=signup_required","Set-Cookie":cookie("tw_oauth","",0),"Cache-Control":"no-store"}});
+ if(existing.role!==s.role)return json({error:"This email is registered for another workspace"},409);
+ a=existing;
+}
+if(!a.email_verified_at){
+ if(provider==="google"){
+  await e.DB.prepare("UPDATE tw_accounts SET email_verified_at=CURRENT_TIMESTAMP WHERE id=?").bind(a.id).run();
+  a.email_verified_at=new Date().toISOString();
+ }else{
+  const verify=await issue(e,a,"verify_email",24),link=e.APP_BASE_URL+"/verify-email.html?token="+verify;
+  try{await send(e,a.email,"Verify your TERAJUWORKS account",'<p>Hello '+a.full_name.replace(/[&<>"]/g,"")+'</p><p><a href="'+link+'">Verify your email address</a></p>');}
+  catch(err){return json({error:"Email verification delivery is unavailable"},503);}
+  return new Response(null,{status:302,headers:{Location:e.APP_BASE_URL+"/verify-email.html?sent=1","Set-Cookie":cookie("tw_oauth","",0),"Cache-Control":"no-store"}});
+ }
+}
+await e.DB.prepare("INSERT OR IGNORE INTO tw_oauth_identities(provider,provider_user_id,account_id) VALUES(?,?,?)").bind(provider,profile.id,a.id).run();
+const st=await session(e,a);const redirectHeaders=new Headers({Location:e.APP_BASE_URL+"/"+(s.role==="homeowner"?"homeowner.html":"contractor.html")+"?auth=success","Cache-Control":"no-store"});redirectHeaders.append("Set-Cookie",cookie("tw_session",st,2592000));redirectHeaders.append("Set-Cookie",cookie("tw_oauth","",0));return new Response(null,{status:302,headers:redirectHeaders});}
+
+const safeEq=(a,b)=>{if(!a||!b||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0;};
+async function adminOK(r,e){const got=(r.headers.get("Authorization")||"").replace(/^Bearer /i,"");return !!e.MIGRATION_SECRET&&safeEq(got,e.MIGRATION_SECRET);}
+async function legacyRecords(e){
+ const repo=e.LEGACY_REPO||"terajuciptabina-eng/terajuciptabina",ref=e.LEGACY_REF||"main";
+ const tr=await fetch("https://api.github.com/repos/"+repo+"/git/trees/"+ref+"?recursive=1",{headers:{"Accept":"application/vnd.github+json","User-Agent":"TerajuWorks-Legacy-Migration"}});
+ if(!tr.ok)throw Error("Legacy source tree unavailable");
+ const tree=await tr.json();if(tree.truncated)throw Error("Legacy source tree is truncated");
+ const files=(tree.tree||[]).filter(x=>x.type==="blob"&&/^data\/users\/(homeowners|contractors)\/[^/]+\.json$/.test(x.path));
+ const out=[];
+ for(let i=0;i<files.length;i+=8){
+  const batch=await Promise.all(files.slice(i,i+8).map(async f=>{
+   const res=await fetch("https://raw.githubusercontent.com/"+repo+"/"+ref+"/"+f.path);
+   if(!res.ok)return {path:f.path,error:true};
+   try{return {path:f.path,record:await res.json()};}catch{return {path:f.path,error:true};}
+  }));out.push(...batch);
+ }
+ return out;
+}
+function legacyIdentity(item){
+ const r=item.record||{},role=item.path.includes("/homeowners/")?"homeowner":"contractor";
+ const id=String(role==="homeowner"?r.homeownerId||"":r.contractorId||"").trim();
+ const p=r.profile&&typeof r.profile==="object"?r.profile:{};
+ const email=String(p.email||r.email||"").trim().toLowerCase();
+ const valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+ return {id,role,email,valid,name:String(p.name||r.name||"Legacy user").trim().slice(0,160)||"Legacy user",phone:String(p.phone||"").slice(0,80),country:String(r.country||"MY").slice(0,8),profile:p,record:r};
+}
+async function legacyPreview(e){
+ const rows=await legacyRecords(e),items=rows.filter(x=>!x.error).map(legacyIdentity);
+ const counts=new Map();for(const x of items)if(x.valid)counts.set(x.email,(counts.get(x.email)||0)+1);
+ const dup=new Set([...counts].filter(([,n])=>n>1).map(([email])=>email));
+ return {total:rows.length,parsed:items.length,invalidJson:rows.length-items.length,homeowners:items.filter(x=>x.role==="homeowner").length,contractors:items.filter(x=>x.role==="contractor").length,missingOrInvalidEmail:items.filter(x=>!x.valid).length,duplicateEmailRecords:items.filter(x=>x.valid&&dup.has(x.email)).length,eligible:items.filter(x=>x.id&&x.valid&&!dup.has(x.email)).length,items,duplicateEmails:dup};
+}
+async function legacyImport(e){
+ const p=await legacyPreview(e),results={imported:0,needsReview:0,skipped:0};
+ for(const x of p.items){
+  if(!x.id){results.skipped++;continue;}
+  let status=x.valid&&!p.duplicateEmails.has(x.email)?"ready":"needs_review";
+  let email=x.email;
+  if(status==="ready"){
+   const occupied=await e.DB.prepare("SELECT id FROM tw_accounts WHERE email=? COLLATE NOCASE AND (legacy_account_id IS NULL OR legacy_account_id<>?)").bind(email,x.id).first();
+   if(occupied)status="needs_review";
+  }
+  if(status==="needs_review")email="legacy-"+(await sha(x.id)).slice(0,24)+"@invalid.terajuworks.local";
+  try{
+   const existingLegacy=await e.DB.prepare("SELECT password_hash FROM tw_accounts WHERE legacy_account_id=?").bind(x.id).first();
+   if(existingLegacy?.password_hash){results.skipped++;continue;}
+   const fullRecord=JSON.stringify(x.record),chars=Array.from(fullRecord),chunkSize=120000,chunks=[];
+   for(let offset=0;offset<chars.length;offset+=chunkSize)chunks.push(chars.slice(offset,offset+chunkSize).join(""));
+   const statements=[
+    e.DB.prepare("INSERT INTO tw_accounts(id,legacy_account_id,role,full_name,email,phone,country,profile_json,legacy_record_json,legacy_status,password_hash,password_salt,email_verified_at) VALUES(?,?,?,?,?,?,?,?,NULL,?,NULL,NULL,NULL) ON CONFLICT(legacy_account_id) DO UPDATE SET role=excluded.role,full_name=excluded.full_name,phone=excluded.phone,country=excluded.country,profile_json=excluded.profile_json,legacy_status=excluded.legacy_status,email=CASE WHEN tw_accounts.password_hash IS NULL THEN excluded.email ELSE tw_accounts.email END WHERE tw_accounts.password_hash IS NULL").bind(x.id,x.id,x.role,x.name,email,x.phone,x.country,JSON.stringify(x.profile),status),
+    e.DB.prepare("DELETE FROM tw_legacy_record_chunks WHERE account_id=?").bind(x.id)
+   ];
+   chunks.forEach((payload,index)=>statements.push(e.DB.prepare("INSERT INTO tw_legacy_record_chunks(account_id,chunk_index,chunk_count,payload) VALUES(?,?,?,?)").bind(x.id,index,chunks.length,payload)));
+   await e.DB.batch(statements);
+   if(status==="ready")results.imported++;else results.needsReview++;
+  }catch(err){results.skipped++;}
+ }
+ return {...results,sourceRecords:p.total};
+}
+
+
+async function proxyLegacyApi(r,e,u,h){
+ if(!e.AUTH_PROXY_SECRET||!e.DATA_API_BASE)return json({error:"Authenticated data API proxy is not configured"},503,h);
+ const route=u.pathname.slice(5);
+ if(!["auth","quotations","project-control"].includes(route))return json({error:"API route not available through this gateway"},404,h);
+ let source={};
+ if(r.method==="GET")source=Object.fromEntries(u.searchParams.entries());
+ else{try{source=await r.clone().json();if(r.method==="DELETE")source={...Object.fromEntries(u.searchParams.entries()),...source};}catch{return json({error:"Invalid JSON request"},400,h);}}
+ let account=null;
+ if(route==="auth"&&r.method==="POST"&&!await rate(e,r,"legacy-signup"))return json({error:"Try again later"},429,h);
+ if(!(route==="auth"&&r.method==="POST")){
+  account=await current(r,e);
+  if(!account)return json({error:"Authentication required"},401,h);
+  const accountId=String(account.legacy_account_id||account.id).toUpperCase();
+  const requestedId=String(source.id||"").trim().toUpperCase();
+  const requestedRole=String(source.role||"").toLowerCase();
+  if(!requestedId||requestedId!==accountId)return json({error:"Account ownership check failed"},403,h);
+  if(route!=="project-control"&&requestedRole!==account.role)return json({error:"Workspace role check failed"},403,h);
+  if(route==="project-control"&&account.role!=="contractor")return json({error:"Contractor workspace required"},403,h);
+ }
+ const target=new URL(u.pathname+u.search,e.DATA_API_BASE);
+ const headers=new Headers({"Accept":"application/json","X-Teraju-Auth-Proxy-Secret":e.AUTH_PROXY_SECRET});
+ if(account){headers.set("X-Teraju-Account-Id",String(account.legacy_account_id||account.id));headers.set("X-Teraju-Account-Role",account.role);}
+ if(r.method!=="GET"&&r.method!=="HEAD")headers.set("Content-Type",r.headers.get("Content-Type")||"application/json");
+ const response=await fetch(target.toString(),{method:r.method,headers,body:["GET","HEAD"].includes(r.method)?undefined:await r.text()});
+ const outHeaders={"Cache-Control":"no-store","Content-Type":response.headers.get("Content-Type")||"application/json"};
+ return new Response(await response.arrayBuffer(),{status:response.status,headers:{...h,...outHeaders}});
+}
+
+export default {async fetch(r,e){const u=new URL(r.url),h=cors(r);if(r.method==="OPTIONS")return new Response(null,{headers:{...h,"Access-Control-Allow-Methods":"GET,POST,PATCH,PUT,DELETE,OPTIONS","Access-Control-Allow-Headers":"Content-Type"}});if(u.pathname.startsWith("/auth/oauth/")){const p=u.pathname.split("/")[3],cb=u.pathname.endsWith("/callback");if(!["google","facebook"].includes(p))return json({error:"Unknown provider"},404,h);if(!cb){const role=u.searchParams.get("role");if(!roleOK(role))return json({error:"Workspace required"},400,h);return oauthStart(r,e,p,role);}return oauthCallback(r,e,p);}
+
+if(u.pathname==="/admin/legacy/preview"&&r.method==="POST"){if(!await adminOK(r,e))return json({error:"Unauthorized"},401,h);try{const p=await legacyPreview(e);return json({total:p.total,parsed:p.parsed,invalidJson:p.invalidJson,homeowners:p.homeowners,contractors:p.contractors,missingOrInvalidEmail:p.missingOrInvalidEmail,duplicateEmailRecords:p.duplicateEmailRecords,eligible:p.eligible},200,h);}catch(err){return json({error:"Legacy preview failed"},502,h);}}
+if(u.pathname==="/admin/legacy/import"&&r.method==="POST"){if(!await adminOK(r,e))return json({error:"Unauthorized"},401,h);const b=await r.json().catch(()=>({}));if(b.confirm!==true)return json({error:"Explicit confirm:true required"},400,h);try{return json({ok:true,...await legacyImport(e)},200,h);}catch(err){return json({error:"Legacy import failed"},502,h);}}
+if(u.pathname==="/admin/legacy/notify"&&r.method==="POST"){if(!await adminOK(r,e))return json({error:"Unauthorized"},401,h);const b=await r.json().catch(()=>({}));if(b.confirm!==true)return json({error:"Explicit confirm:true required"},400,h);if(!e.RESEND_API_KEY||!e.EMAIL_FROM)return json({error:"Email delivery is not configured"},503,h);const limit=Math.min(25,Math.max(1,Number(b.limit)||10));const rows=await e.DB.prepare("SELECT id,legacy_account_id,role,full_name,email FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='ready' AND activation_sent_at IS NULL ORDER BY role,id LIMIT ?").bind(limit).all();let sent=0,failed=0;for(const a of rows.results||[]){try{const t=await issue(e,a,"legacy_activation",72),link=e.APP_BASE_URL+"/activate-account.html?token="+t;await send(e,a.email,"Activate your TERAJUWORKS account",'<p>Hello '+a.full_name.replace(/[&<>"]/g,"")+',</p><p>Your existing TERAJUWORKS account is ready. Activate it and choose a new password:</p><p><a href="'+link+'">Activate my account</a></p><p>Your existing account ID remains '+a.legacy_account_id+'.</p><p>This link expires in 72 hours and can only be used once.</p>');await e.DB.prepare("UPDATE tw_accounts SET activation_sent_at=CURRENT_TIMESTAMP,legacy_status='notified' WHERE id=?").bind(a.id).run();sent++;}catch(err){failed++;}}const remaining=await e.DB.prepare("SELECT COUNT(*) n FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='ready' AND activation_sent_at IS NULL").first();return json({ok:true,sent,failed,selected:(rows.results||[]).length,remaining:remaining?.n||0},200,h);}
+if(u.pathname==="/auth/activate-legacy"&&r.method==="POST"){const b=await r.json().catch(()=>({})),password=String(b.password||"");if(password.length<9)return json({error:"Password must be at least 9 characters"},400,h);const row=await e.DB.prepare("SELECT t.id token_id,a.* FROM tw_auth_tokens t JOIN tw_accounts a ON a.id=t.account_id WHERE t.token_hash=? AND t.purpose='legacy_activation' AND t.expires_at>CURRENT_TIMESTAMP AND a.legacy_account_id IS NOT NULL AND a.legacy_status='notified'").bind(await sha(String(b.token||""))).first();if(!row)return json({error:"Activation link is invalid or expired"},400,h);const salt=token(16),hash=await pw(password,salt);await e.DB.batch([e.DB.prepare("UPDATE tw_accounts SET password_hash=?,password_salt=?,password_iterations=100000,email_verified_at=COALESCE(email_verified_at,CURRENT_TIMESTAMP),legacy_status='active',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(hash,salt,row.id),e.DB.prepare("DELETE FROM tw_auth_tokens WHERE id=?").bind(row.token_id)]);const a={id:row.id,role:row.role,full_name:row.full_name,email:row.email},st=await session(e,a);return json({ok:true,account:{id:row.legacy_account_id,role:row.role,name:row.full_name,email:row.email}},200,{...h,"Set-Cookie":cookie("tw_session",st,2592000)});}
+
+if(u.pathname.startsWith("/api/"))return proxyLegacyApi(r,e,u,h);
+if(u.pathname==="/auth/me"){const a=await current(r,e);return json({account:a||null},a?200:401,h);}
+if(u.pathname==="/auth/logout"&&r.method==="POST"){const t=decodeURIComponent(getCookie(r,"tw_session")||"");if(t)await e.DB.prepare("DELETE FROM tw_sessions WHERE token_hash=?").bind(await sha(t)).run();return json({ok:true},200,{...h,"Set-Cookie":cookie("tw_session","",0)});}
+if(u.pathname==="/auth/signup"&&r.method==="POST"){const b=await r.json(),role=b.role,email=String(b.email||"").trim().toLowerCase(),name=String(b.name||"").trim(),password=String(b.password||"");if(!roleOK(role)||!/^\S+@\S+\.\S+$/.test(email)||name.length<2||password.length<9)return json({error:"Enter a valid name, email and password (minimum 9 characters)."},400,h);if(!await rate(e,r,"signup"))return json({error:"Try again later"},429,h);if(await e.DB.prepare("SELECT id FROM tw_accounts WHERE email=? COLLATE NOCASE").bind(email).first())return json({error:"Unable to create account with these details"},409,h);const legacyId=String(b.legacyAccountId||"").trim().toUpperCase();const id=legacyId||((role==="homeowner"?"HME":"CTR")+"-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+token(3).slice(0,6).toUpperCase());if(legacyId&&!/^(HME|CTR)-[A-Z0-9-]{6,40}$/.test(legacyId))return json({error:"Invalid legacy account reference"},400,h);const salt=token(16),hash=await pw(password,salt);await e.DB.prepare("INSERT INTO tw_accounts(id,legacy_account_id,role,full_name,email,password_hash,password_salt) VALUES(?,?,?,?,?,?,?)").bind(id,legacyId||null,role,name,email,hash,salt).run();const a={id,role,full_name:name,email};const v=await issue(e,a,"verify_email");const link=e.APP_BASE_URL+"/verify-email.html?token="+v;try{await send(e,email,"Verify your TERAJUWORKS account",'<p>Hello '+name.replace(/[&<>"]/g,"")+',</p><p><a href="'+link+'">Verify your email address</a></p>');}catch(err){return json({ok:true,verificationEmailSent:false,message:"Account created. Email verification delivery is pending configuration."},201,h);}return json({ok:true,verificationEmailSent:true,account:{id,role,name,email}},201,h);}
+if(u.pathname==="/auth/login"&&r.method==="POST"){const b=await r.json(),role=b.role,email=String(b.email||"").trim().toLowerCase(),password=String(b.password||"");if(!roleOK(role)||!await rate(e,r,"login"))return json({error:"Invalid email or password"},401,h);const a=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE AND role=?").bind(email,role).first();if(!a||!a.password_hash||await pw(password,a.password_salt,a.password_iterations)!==a.password_hash)return json({error:"Invalid email or password"},401,h);if(!a.email_verified_at)return json({error:"Please verify your email before signing in"},403,h);const t=await session(e,a);return json({ok:true,account:{id:a.id,role:a.role,name:a.full_name,email:a.email}},200,{...h,"Set-Cookie":cookie("tw_session",t,2592000)});}
+if(u.pathname==="/auth/resend-activation"&&r.method==="POST"){const b=await r.json().catch(()=>({})),email=String(b.email||"").trim().toLowerCase(),role=b.role;if(!roleOK(role)||!await rate(e,r,"resend-activation"))return json({ok:true,message:"If the account is eligible, an activation email will be sent."},200,h);const a=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE AND role=? AND legacy_account_id IS NOT NULL AND legacy_status IN ('ready','notified') AND email_verified_at IS NULL").bind(email,role).first();if(a){try{const t=await issue(e,a,"legacy_activation",72),link=e.APP_BASE_URL+"/activate-account.html?token="+t;await send(e,email,"Activate your TERAJUWORKS account",'<p>Hello '+a.full_name.replace(/[&<>"]/g,"")+',</p><p><a href="'+link+'">Activate your existing account</a></p><p>Your account ID and saved records remain unchanged. This link expires in 72 hours.</p>');await e.DB.prepare("UPDATE tw_accounts SET activation_sent_at=CURRENT_TIMESTAMP,legacy_status='notified' WHERE id=?").bind(a.id).run();}catch(err){return json({error:"Email delivery is temporarily unavailable"},503,h);}}return json({ok:true,message:"If the account is eligible, an activation email will be sent."},200,h);}
+if(u.pathname==="/auth/resend-verification"&&r.method==="POST"){const b=await r.json().catch(()=>({})),email=String(b.email||"").trim().toLowerCase(),role=b.role;if(!roleOK(role)||!await rate(e,r,"resend-verification"))return json({ok:true,message:"If the account requires verification, an email will be sent."},200,h);const a=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE AND role=? AND email_verified_at IS NULL").bind(email,role).first();if(a){try{const legacy=!!a.legacy_account_id,purpose=legacy?"legacy_activation":"verify_email",page=legacy?"activate-account.html":"verify-email.html",t=await issue(e,a,purpose,legacy?72:24),link=e.APP_BASE_URL+"/"+page+"?token="+t;await send(e,email,legacy?"Activate your TERAJUWORKS account":"Verify your TERAJUWORKS account",'<p>Hello '+a.full_name.replace(/[&<>"]/g,"")+',</p><p><a href="'+link+'">'+(legacy?"Activate your existing account":"Verify your email address")+'</a></p>');if(legacy)await e.DB.prepare("UPDATE tw_accounts SET activation_sent_at=CURRENT_TIMESTAMP,legacy_status='notified' WHERE id=?").bind(a.id).run();}catch(err){return json({error:"Email delivery is temporarily unavailable"},503,h);}}return json({ok:true,message:"If the account requires verification, an email will be sent."},200,h);}
+if(u.pathname==="/auth/verify"&&r.method==="POST"){const b=await r.json(),hash=await sha(String(b.token||"")),row=await e.DB.prepare("SELECT * FROM tw_auth_tokens WHERE token_hash=? AND purpose='verify_email' AND expires_at>CURRENT_TIMESTAMP").bind(hash).first();if(!row)return json({error:"Verification link is invalid or expired"},400,h);await e.DB.batch([e.DB.prepare("UPDATE tw_accounts SET email_verified_at=CURRENT_TIMESTAMP WHERE id=?").bind(row.account_id),e.DB.prepare("DELETE FROM tw_auth_tokens WHERE id=?").bind(row.id)]);return json({ok:true},200,h);}
+if(u.pathname==="/auth/forgot"&&r.method==="POST"){const b=await r.json(),email=String(b.email||"").trim().toLowerCase();if(await rate(e,r,"forgot")){const a=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE AND role=?").bind(email,b.role).first();if(a){const t=await issue(e,a,"reset_password",1),link=e.APP_BASE_URL+"/reset-password.html?token="+t;await send(e,email,"Reset your TERAJUWORKS password",'<p><a href="'+link+'">Reset password</a></p>');}}return json({ok:true,message:"If the account exists, instructions will be sent."},200,h);}
+if(u.pathname==="/auth/reset"&&r.method==="POST"){const b=await r.json(),p=String(b.password||""),hash=await sha(String(b.token||""));if(p.length<9)return json({error:"Password must be at least 9 characters"},400,h);const row=await e.DB.prepare("SELECT * FROM tw_auth_tokens WHERE token_hash=? AND purpose='reset_password' AND expires_at>CURRENT_TIMESTAMP").bind(hash).first();if(!row)return json({error:"Reset link is invalid or expired"},400,h);const salt=token(16),ph=await pw(p,salt);await e.DB.batch([e.DB.prepare("UPDATE tw_accounts SET password_hash=?,password_salt=?,password_iterations=100000,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(ph,salt,row.account_id),e.DB.prepare("DELETE FROM tw_auth_tokens WHERE id=?").bind(row.id),e.DB.prepare("DELETE FROM tw_sessions WHERE account_id=?").bind(row.account_id)]);return json({ok:true},200,h);}
+return json({error:"Not found"},404,h);}};

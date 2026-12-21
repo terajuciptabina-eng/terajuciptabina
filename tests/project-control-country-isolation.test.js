@@ -5,10 +5,12 @@ import handler from '../api/project-control.js';
 const originalFetch=globalThis.fetch;
 const originalToken=process.env.GITHUB_TOKEN;
 const originalRepo=process.env.GITHUB_REPO;
+const originalProxySecret=process.env.TERAJU_AUTH_PROXY_SECRET;
+const proxyHeaders={'x-teraju-auth-proxy-secret':'test-proxy-secret','x-teraju-account-role':'contractor','x-teraju-account-id':'CTR-TEST'};
 function response(status,data){return{ok:status>=200&&status<300,status,async text(){return JSON.stringify(data)}}}
 function makeRes(){return{statusCode:200,body:null,headers:{},setHeader(k,v){this.headers[k]=v;return this},status(n){this.statusCode=n;return this},json(v){this.body=v;return this},end(){return this}}}
 function setup(t,{account,existing=null,sourceEstimate=null,largeAccount=false}){
- process.env.GITHUB_TOKEN='test-token';process.env.GITHUB_REPO='terajuciptabina-eng/terajuciptabina';
+ process.env.GITHUB_TOKEN='test-token';process.env.GITHUB_REPO='terajuciptabina-eng/terajuciptabina';process.env.TERAJU_AUTH_PROXY_SECRET='test-proxy-secret';
  let writes=0;
  globalThis.fetch=async(urlValue,options={})=>{
   const url=String(urlValue);
@@ -29,9 +31,10 @@ function setup(t,{account,existing=null,sourceEstimate=null,largeAccount=false})
   if(url.includes('/contents/data/project-control/contractors/CTR-TEST/build/QT-SG-1.progress.json'))return response(404,{message:'Not found'});
   return response(404,{message:'Not found'});
  };
- t.after(()=>{globalThis.fetch=originalFetch;if(originalToken===undefined)delete process.env.GITHUB_TOKEN;else process.env.GITHUB_TOKEN=originalToken;if(originalRepo===undefined)delete process.env.GITHUB_REPO;else process.env.GITHUB_REPO=originalRepo});
+ t.after(()=>{globalThis.fetch=originalFetch;if(originalToken===undefined)delete process.env.GITHUB_TOKEN;else process.env.GITHUB_TOKEN=originalToken;if(originalRepo===undefined)delete process.env.GITHUB_REPO;else process.env.GITHUB_REPO=originalRepo;if(originalProxySecret===undefined)delete process.env.TERAJU_AUTH_PROXY_SECRET;else process.env.TERAJU_AUTH_PROXY_SECRET=originalProxySecret});
  return {get writes(){return writes}};
 }
+async function invoke(req,res){return handler({...req,headers:proxyHeaders},res);}
 function accountWith(country,estimate){return{role:'contractor',contractorId:'CTR-TEST',country,plannerRecords:{build:estimate?[estimate]:[],renovation:[]}}}
 function sgEstimate(extra={}){return{quotationId:'QT-SG-1',countryCode:'SG',currency:'SGD',plannerState:{countryCode:'SG',projectCountry:{countryCode:'SG',currency:'SGD'}},...extra}}
 
@@ -39,7 +42,7 @@ test('Project Control GET rejects a source estimate with conflicting country met
  const estimate=sgEstimate({plannerState:{countryCode:'MY',projectCountry:{countryCode:'SG',currency:'SGD'}}});
  setup(t,{account:accountWith('SG',estimate)});
  const res=makeRes();
- await handler({method:'GET',query:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1'}},res);
+ await invoke({method:'GET',query:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1'}},res);
  assert.equal(res.statusCode,409);
  assert.match(res.body.message,/country/i);
 });
@@ -48,7 +51,7 @@ test('Project Control PUT rejects contract currency mismatch before persistence'
  const state=sgEstimate();
  const mocked=setup(t,{account:accountWith('SG',state)});
  const res=makeRes();
- await handler({method:'PUT',body:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1',record:{contract:{contractNumber:'C-1',countryCode:'SG',currency:'MYR',projectCountry:{countryCode:'SG',currency:'MYR'}}}}},res);
+ await invoke({method:'PUT',body:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1',record:{contract:{contractNumber:'C-1',countryCode:'SG',currency:'MYR',projectCountry:{countryCode:'SG',currency:'MYR'}}}}},res);
  assert.equal(res.statusCode,409);
  assert.match(res.body.message,/currency/i);
  assert.equal(mocked.writes,0);
@@ -58,7 +61,7 @@ test('Project Control PUT accepts matching Singapore market and stamps SGD metad
  const estimate=sgEstimate();
  const mocked=setup(t,{account:accountWith('SG',estimate)});
  const res=makeRes();
- await handler({method:'PUT',body:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1',record:{contract:{contractNumber:'C-1',contractSum:1000,countryCode:'SG',currency:'SGD',projectCountry:{countryCode:'SG',currency:'SGD'}}}}},res);
+ await invoke({method:'PUT',body:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1',record:{contract:{contractNumber:'C-1',contractSum:1000,countryCode:'SG',currency:'SGD',projectCountry:{countryCode:'SG',currency:'SGD'}}}}},res);
  assert.equal(res.statusCode,200);
  assert.equal(mocked.writes,1);
  assert.equal(res.body.record.countryCode,'SG');
@@ -70,7 +73,7 @@ test('Project Control quarantines a legacy source estimate without country/curre
  const legacyEstimate={quotationId:'QT-SG-1',total:1000,items:[]};
  setup(t,{account:accountWith('SG',legacyEstimate)});
  const res=makeRes();
- await handler({method:'GET',query:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1'}},res);
+ await invoke({method:'GET',query:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1'}},res);
  assert.equal(res.statusCode,409);
  assert.match(res.body.message,/country/i);
 });
@@ -79,7 +82,7 @@ test('Project Control PUT rejects a currency symbol conflicting with the registe
  const estimate=sgEstimate();
  const mocked=setup(t,{account:accountWith('SG',estimate)});
  const res=makeRes();
- await handler({method:'PUT',body:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1',record:{contract:{contractNumber:'C-WRONG-SYMBOL',contractSum:1000,countryCode:'SG',currency:'SGD',currencySymbol:'RM',projectCountry:{countryCode:'SG',currency:'SGD',symbol:'S$'}}}}},res);
+ await invoke({method:'PUT',body:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1',record:{contract:{contractNumber:'C-WRONG-SYMBOL',contractSum:1000,countryCode:'SG',currency:'SGD',currencySymbol:'RM',projectCountry:{countryCode:'SG',currency:'SGD',symbol:'S$'}}}}},res);
  assert.equal(res.statusCode,409);
  assert.match(res.body.message,/currency symbol/i);
  assert.equal(mocked.writes,0);
@@ -90,7 +93,7 @@ test('Project Control reads large contractor account records through raw GitHub 
  const estimate=sgEstimate();
  const mocked=setup(t,{account:accountWith('SG',estimate),largeAccount:true});
  const res=makeRes();
- await handler({method:'PUT',body:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1',record:{contract:{contractNumber:'C-LARGE-ACCOUNT',contractSum:1000,countryCode:'SG',currency:'SGD',currencySymbol:'S$',projectCountry:{countryCode:'SG',currency:'SGD',symbol:'S$'}}}}},res);
+ await invoke({method:'PUT',body:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1',record:{contract:{contractNumber:'C-LARGE-ACCOUNT',contractSum:1000,countryCode:'SG',currency:'SGD',currencySymbol:'S$',projectCountry:{countryCode:'SG',currency:'SGD',symbol:'S$'}}}}},res);
  assert.equal(res.statusCode,200);
  assert.equal(mocked.writes,1);
  assert.equal(res.body.record.countryCode,'SG');

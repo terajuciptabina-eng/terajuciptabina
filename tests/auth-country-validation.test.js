@@ -6,6 +6,7 @@ const originalFetch = globalThis.fetch;
 const originalEnv = {
   GITHUB_TOKEN: process.env.GITHUB_TOKEN,
   GITHUB_REPO: process.env.GITHUB_REPO,
+  TERAJU_AUTH_PROXY_SECRET: process.env.TERAJU_AUTH_PROXY_SECRET,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   WHATSAPP_ACCESS_TOKEN: process.env.WHATSAPP_ACCESS_TOKEN,
   WHATSAPP_PHONE_NUMBER_ID: process.env.WHATSAPP_PHONE_NUMBER_ID,
@@ -23,7 +24,7 @@ function makeRes() {
     end() { return this; }
   };
 }
-function request(body) { return { method:'POST', body, headers:{} }; }
+function request(body) { return { method:'POST', body, headers:{'x-teraju-auth-proxy-secret':'test-proxy-secret'} }; }
 function restore(t) {
   t.after(() => {
     globalThis.fetch = originalFetch;
@@ -36,6 +37,7 @@ function setup(t) {
   restore(t);
   process.env.GITHUB_TOKEN='test-token';
   process.env.GITHUB_REPO='terajuciptabina-eng/terajuciptabina';
+  process.env.TERAJU_AUTH_PROXY_SECRET='test-proxy-secret';
   for (const key of ['RESEND_API_KEY','WHATSAPP_ACCESS_TOKEN','WHATSAPP_PHONE_NUMBER_ID','WHATSAPP_TEMPLATE_NAME']) delete process.env[key];
 }
 

@@ -5,6 +5,8 @@ import handler from '../api/quotations.js';
 const originalFetch = globalThis.fetch;
 const originalToken = process.env.GITHUB_TOKEN;
 const originalRepo = process.env.GITHUB_REPO;
+const originalProxySecret = process.env.TERAJU_AUTH_PROXY_SECRET;
+const proxyHeaders = {'x-teraju-auth-proxy-secret':'test-proxy-secret','x-teraju-account-role':'contractor','x-teraju-account-id':'CTR-TEST'};
 
 function response(status, data) {
   return { ok: status >= 200 && status < 300, status, async text() { return JSON.stringify(data); } };
@@ -15,6 +17,7 @@ function makeRes() {
 function setup(t, account) {
   process.env.GITHUB_TOKEN='test-token';
   process.env.GITHUB_REPO='terajuciptabina-eng/terajuciptabina';
+  process.env.TERAJU_AUTH_PROXY_SECRET='test-proxy-secret';
   globalThis.fetch=async (url, options={}) => {
     if(String(url).includes('/contents/data/users/contractors/CTR-TEST.json')) {
       return response(200,{sha:'account-sha',encoding:'base64',content:Buffer.from(JSON.stringify(account)).toString('base64')});
@@ -22,8 +25,10 @@ function setup(t, account) {
     if(options.method==='PUT') return response(200,{content:{sha:'saved-sha'}});
     return response(404,{message:'Not found'});
   };
-  t.after(()=>{globalThis.fetch=originalFetch;if(originalToken===undefined)delete process.env.GITHUB_TOKEN;else process.env.GITHUB_TOKEN=originalToken;if(originalRepo===undefined)delete process.env.GITHUB_REPO;else process.env.GITHUB_REPO=originalRepo;});
+  t.after(()=>{globalThis.fetch=originalFetch;if(originalToken===undefined)delete process.env.GITHUB_TOKEN;else process.env.GITHUB_TOKEN=originalToken;if(originalRepo===undefined)delete process.env.GITHUB_REPO;else process.env.GITHUB_REPO=originalRepo;if(originalProxySecret===undefined)delete process.env.TERAJU_AUTH_PROXY_SECRET;else process.env.TERAJU_AUTH_PROXY_SECRET=originalProxySecret;});
 }
+
+async function invoke(req,res){return handler({...req,headers:proxyHeaders},res);}
 
 test('Cost Estimate GET quarantines country-mismatched records instead of relabelling them', async t => {
   const account={role:'contractor',contractorId:'CTR-TEST',country:'SG',plannerRecords:{build:[
@@ -33,7 +38,7 @@ test('Cost Estimate GET quarantines country-mismatched records instead of relabe
   ]}};
   setup(t,account);
   const res=makeRes();
-  await handler({method:'GET',query:{role:'contractor',id:'CTR-TEST',plannerType:'build'}},res);
+  await invoke({method:'GET',query:{role:'contractor',id:'CTR-TEST',plannerType:'build'}},res);
   assert.equal(res.statusCode,200);
   assert.deepEqual(res.body.quotations.map(q=>q.quotationId),['SG-OK']);
   assert.equal(res.body.country,'SG');
@@ -50,7 +55,7 @@ test('Cost Estimate save rejects nested country or currency conflicts before wri
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await invoke({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'BAD-MARKET',countryCode:'SG',currency:'SGD',
     plannerState:{countryCode:'MY',projectCountry:{countryCode:'SG',currency:'SGD'},projectState:''}
   }}},res);
@@ -69,7 +74,7 @@ test('Cost Estimate save rejects missing country and currency metadata even for 
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await invoke({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'NO-MARKET-METADATA',items:[],plannerState:{projectState:'selangor'}
   }}},res);
   assert.equal(res.statusCode,400);
@@ -87,7 +92,7 @@ test('Cost Estimate save rejects country metadata without currency metadata', as
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await invoke({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'NO-CURRENCY-METADATA',countryCode:'SG',plannerState:{countryCode:'SG',projectCountry:{countryCode:'SG'}},items:[]
   }}},res);
   assert.equal(res.statusCode,400);
@@ -105,7 +110,7 @@ test('Cost Estimate save rejects a currency symbol that conflicts with the regis
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await invoke({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'WRONG-SYMBOL',countryCode:'SG',currency:'SGD',currencySymbol:'RM',
     plannerState:{countryCode:'SG',projectCountry:{countryCode:'SG',currency:'SGD',symbol:'S$'}},items:[]
   }}},res);

@@ -1,0 +1,22 @@
+name: TerajuWorks Auth Worker Checks
+on:
+  pull_request:
+    paths:
+      - "workers/auth/**"
+      - ".github/workflows/terajuworks-auth-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "workers/auth/**"
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check workers/auth/src/index.js
+      - run: node --check api/auth.js
+      - run: node --check api/quotations.js
+      - run: node --check api/project-control.js
