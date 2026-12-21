@@ -107,6 +107,7 @@ async function proxyLegacyApi(r,e,u,h){
  if(r.method==="GET")source=Object.fromEntries(u.searchParams.entries());
  else{try{source=await r.clone().json();if(r.method==="DELETE")source={...Object.fromEntries(u.searchParams.entries()),...source};}catch{return json({error:"Invalid JSON request"},400,h);}}
  let account=null;
+ if(route==="auth"&&r.method==="POST"&&!await rate(e,r,"legacy-signup"))return json({error:"Try again later"},429,h);
  if(!(route==="auth"&&r.method==="POST")){
   account=await current(r,e);
   if(!account)return json({error:"Authentication required"},401,h);
