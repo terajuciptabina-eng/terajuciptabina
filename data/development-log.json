@@ -132,6 +132,17 @@
     "updatedAt": "2026-12-21T17:52:03.852Z"
   },
   {
+    "id": "DEV-20261222-396bfe3",
+    "date": "2026-12-22",
+    "title": "Fix legacy activation batch sender",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "Fix legacy activation batch sender",
+    "details": "Automatic entry from commit 396bfe3. Changed files: .github/workflows/terajuworks-legacy-migration.yml.",
+    "commit": "396bfe34c8ba4471fe74aedbce6b29c9d26ffa6f",
+    "updatedAt": "2026-12-21T18:12:38.579Z"
+  },
+  {
     "id": "DEV-20261222-3779e44",
     "date": "2026-12-22",
     "title": "Run legacy D1 audit automatically after merge (#101)",
