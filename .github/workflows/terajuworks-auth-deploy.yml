@@ -1,6 +1,12 @@
 name: Deploy TerajuWorks Auth Worker
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "workers/auth/src/**"
+      - "workers/auth/wrangler.toml"
+      - ".github/workflows/terajuworks-auth-deploy.yml"
   workflow_dispatch:
     inputs:
       confirm_production:
@@ -17,7 +23,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ inputs.confirm_production == 'DEPLOY' }}
+    if: ${{ github.event_name == 'push' || inputs.confirm_production == 'DEPLOY' }}
     name: Deploy auth Worker to Cloudflare
     runs-on: ubuntu-latest
     steps:
