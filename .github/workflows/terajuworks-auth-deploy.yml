@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_production:
-        description: "Type DEPLOY to deploy the selected branch to production"
+        description: "Type DEPLOY to deploy the secure auth feature branch to production"
         required: true
         type: string
 
@@ -21,8 +21,10 @@ jobs:
     name: Deploy auth Worker to Cloudflare
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout selected branch
+      - name: Checkout secure auth branch
         uses: actions/checkout@v4
+        with:
+          ref: feat/terajuciptabina-secure-auth
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
