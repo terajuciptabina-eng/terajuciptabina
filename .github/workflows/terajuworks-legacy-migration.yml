@@ -1,6 +1,10 @@
 name: TerajuWorks Legacy Account Migration
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/terajuworks-legacy-migration.yml'
   workflow_dispatch:
     inputs:
       operation:
