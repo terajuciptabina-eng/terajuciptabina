@@ -352,6 +352,17 @@
     "updatedAt": "2026-12-21T18:17:34.830Z"
   },
   {
+    "id": "DEV-20261222-4fa1048",
+    "date": "2026-12-22",
+    "title": "Redirect duplicate company-domain Admin to canonical TerajuWorks Admin",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "Redirect duplicate company-domain Admin to canonical TerajuWorks Admin",
+    "details": "Automatic entry from commit 4fa1048. Changed files: TerajuWorks/admin.html.",
+    "commit": "4fa10485d57e3e044c0388144d1abb064152d890",
+    "updatedAt": "2026-12-21T19:41:21.589Z"
+  },
+  {
     "id": "DEV-20261222-4ede043",
     "date": "2026-12-22",
     "title": "fix(admin): remove redirect loop from admin control page",
