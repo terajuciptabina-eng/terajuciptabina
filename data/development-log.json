@@ -66,6 +66,17 @@
     "updatedAt": "2026-12-21T17:56:29.250Z"
   },
   {
+    "id": "DEV-20261222-c17015d",
+    "date": "2026-12-22",
+    "title": "ONE-TIME-LEGACY-SEND-ONE",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ONE-TIME-LEGACY-SEND-ONE",
+    "details": "Automatic entry from commit c17015d. Changed files: .github/workflows/terajuworks-legacy-migration.yml.",
+    "commit": "c17015d1ab99673fb0f3fdae2c5d795b25d690f0",
+    "updatedAt": "2026-12-21T18:08:31.370Z"
+  },
+  {
     "id": "DEV-20261222-bef59c0",
     "date": "2026-12-22",
     "title": "Use root-level hostname for TerajuWorks Auth (#96)",
