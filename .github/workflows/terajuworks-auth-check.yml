@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: 22
       - run: node --check workers/auth/src/index.js
+      - run: node --test tests/terajuworks-oauth-state.test.js
       - run: node --check api/auth.js
       - run: node --check api/quotations.js
       - run: node --check api/project-control.js
