@@ -5,10 +5,12 @@ import handler from '../api/project-control.js';
 const originalFetch=globalThis.fetch;
 const originalToken=process.env.GITHUB_TOKEN;
 const originalRepo=process.env.GITHUB_REPO;
+const originalProxySecret=process.env.TERAJU_AUTH_PROXY_SECRET;
+const proxyHeaders={'x-teraju-auth-proxy-secret':'test-proxy-secret','x-teraju-account-role':'contractor','x-teraju-account-id':'CTR-TEST'};
 function response(status,data){return{ok:status>=200&&status<300,status,async text(){return JSON.stringify(data)}}}
 function makeRes(){return{statusCode:200,body:null,headers:{},setHeader(k,v){this.headers[k]=v;return this},status(n){this.statusCode=n;return this},json(v){this.body=v;return this},end(){return this}}}
 function setup(t,{account,existing=null,sourceEstimate=null,largeAccount=false}){
- process.env.GITHUB_TOKEN='test-token';process.env.GITHUB_REPO='terajuciptabina-eng/terajuciptabina';
+ process.env.GITHUB_TOKEN='test-token';process.env.GITHUB_REPO='terajuciptabina-eng/terajuciptabina';process.env.TERAJU_AUTH_PROXY_SECRET='test-proxy-secret';
  let writes=0;
  globalThis.fetch=async(urlValue,options={})=>{
   const url=String(urlValue);
@@ -29,7 +31,7 @@ function setup(t,{account,existing=null,sourceEstimate=null,largeAccount=false})
   if(url.includes('/contents/data/project-control/contractors/CTR-TEST/build/QT-SG-1.progress.json'))return response(404,{message:'Not found'});
   return response(404,{message:'Not found'});
  };
- t.after(()=>{globalThis.fetch=originalFetch;if(originalToken===undefined)delete process.env.GITHUB_TOKEN;else process.env.GITHUB_TOKEN=originalToken;if(originalRepo===undefined)delete process.env.GITHUB_REPO;else process.env.GITHUB_REPO=originalRepo});
+ t.after(()=>{globalThis.fetch=originalFetch;if(originalToken===undefined)delete process.env.GITHUB_TOKEN;else process.env.GITHUB_TOKEN=originalToken;if(originalRepo===undefined)delete process.env.GITHUB_REPO;else process.env.GITHUB_REPO=originalRepo;if(originalProxySecret===undefined)delete process.env.TERAJU_AUTH_PROXY_SECRET;else process.env.TERAJU_AUTH_PROXY_SECRET=originalProxySecret});
  return {get writes(){return writes}};
 }
 function accountWith(country,estimate){return{role:'contractor',contractorId:'CTR-TEST',country,plannerRecords:{build:estimate?[estimate]:[],renovation:[]}}}
@@ -39,7 +41,7 @@ test('Project Control GET rejects a source estimate with conflicting country met
  const estimate=sgEstimate({plannerState:{countryCode:'MY',projectCountry:{countryCode:'SG',currency:'SGD'}}});
  setup(t,{account:accountWith('SG',estimate)});
  const res=makeRes();
- await handler({method:'GET',query:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1'}},res);
+ await handler({method:'GET',query:{id:'CTR-TEST',plannerType:'build',quotationId:'QT-SG-1'},headers:proxyHeaders},res);
  assert.equal(res.statusCode,409);
  assert.match(res.body.message,/country/i);
 });
