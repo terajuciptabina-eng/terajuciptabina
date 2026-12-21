@@ -32,6 +32,7 @@ concurrency:
 
 jobs:
 
+  # Post-import verification trigger: read-only D1 counts only.
   automatic-read-only-audit:
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     name: Automatically audit production D1 after migration workflow update
