@@ -1,5 +1,16 @@
 [
   {
+    "id": "DEV-20261221-dd8bf64",
+    "date": "2026-12-21",
+    "title": "ci: configure Resend API key for auth Worker",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ci: configure Resend API key for auth Worker",
+    "details": "Automatic entry from commit dd8bf64. Changed files: .github/workflows/terajuworks-auth-deploy.yml.",
+    "commit": "dd8bf642154c1adf774453be30fe928e73951152",
+    "updatedAt": "2026-12-21T14:39:56.244Z"
+  },
+  {
     "id": "DEV-20261221-be1ac3f",
     "date": "2026-12-21",
     "title": "Fix auth Worker paths relative to Wrangler config",
