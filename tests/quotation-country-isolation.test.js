@@ -55,7 +55,7 @@ test('Cost Estimate save rejects nested country or currency conflicts before wri
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await invoke({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'BAD-MARKET',countryCode:'SG',currency:'SGD',
     plannerState:{countryCode:'MY',projectCountry:{countryCode:'SG',currency:'SGD'},projectState:''}
   }}},res);
@@ -74,7 +74,7 @@ test('Cost Estimate save rejects missing country and currency metadata even for 
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await invoke({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'NO-MARKET-METADATA',items:[],plannerState:{projectState:'selangor'}
   }}},res);
   assert.equal(res.statusCode,400);
@@ -92,7 +92,7 @@ test('Cost Estimate save rejects country metadata without currency metadata', as
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await invoke({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'NO-CURRENCY-METADATA',countryCode:'SG',plannerState:{countryCode:'SG',projectCountry:{countryCode:'SG'}},items:[]
   }}},res);
   assert.equal(res.statusCode,400);
@@ -110,7 +110,7 @@ test('Cost Estimate save rejects a currency symbol that conflicts with the regis
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await invoke({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'WRONG-SYMBOL',countryCode:'SG',currency:'SGD',currencySymbol:'RM',
     plannerState:{countryCode:'SG',projectCountry:{countryCode:'SG',currency:'SGD',symbol:'S$'}},items:[]
   }}},res);
