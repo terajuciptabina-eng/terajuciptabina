@@ -44,6 +44,17 @@
     "updatedAt": "2026-12-21T13:51:08.555Z"
   },
   {
+    "id": "DEV-20261221-982181a",
+    "date": "2026-12-21",
+    "title": "Configure Facebook OAuth secrets for TerajuWorks auth Worker",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "Configure Facebook OAuth secrets for TerajuWorks auth Worker",
+    "details": "Automatic entry from commit 982181a. Changed files: .github/workflows/terajuworks-auth-deploy.yml.",
+    "commit": "982181aac861dea71db5d3d26c6b2a4ed6c8b704",
+    "updatedAt": "2026-12-21T15:04:08.874Z"
+  },
+  {
     "id": "DEV-20261221-8d8b4c4",
     "date": "2026-12-21",
     "title": "Add manual production deploy workflow for TerajuWorks auth Worker",
