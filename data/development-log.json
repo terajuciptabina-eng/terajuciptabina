@@ -132,6 +132,17 @@
     "updatedAt": "2026-12-21T17:58:16.004Z"
   },
   {
+    "id": "DEV-20261222-24cfe2c",
+    "date": "2026-12-22",
+    "title": "Post-import read-only D1 verification",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "Post-import read-only D1 verification",
+    "details": "Automatic entry from commit 24cfe2c. Changed files: .github/workflows/terajuworks-legacy-migration.yml.",
+    "commit": "24cfe2ccbed7d0b300d220701c3346e16be4fb5f",
+    "updatedAt": "2026-12-21T18:07:12.362Z"
+  },
+  {
     "id": "DEV-20261222-0daa9b3",
     "date": "2026-12-22",
     "title": "Fix legacy migration workflow confirmation mismatch",
