@@ -44,6 +44,17 @@
     "updatedAt": "2026-12-21T17:08:55.611Z"
   },
   {
+    "id": "DEV-20261222-7a32191",
+    "date": "2026-12-22",
+    "title": "Diagnose legacy import failures and add read-only D1 audit (#100)",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "Diagnose legacy import failures and add read-only D1 audit (#100)",
+    "details": "Automatic entry from commit 7a32191. Changed files: .github/workflows/terajuworks-legacy-migration.yml, workers/auth/src/index.js.",
+    "commit": "7a32191789b8dd563f5f9ce32c9dde2d5619420f",
+    "updatedAt": "2026-12-21T17:52:03.852Z"
+  },
+  {
     "id": "DEV-20261222-0daa9b3",
     "date": "2026-12-22",
     "title": "Fix legacy migration workflow confirmation mismatch",
