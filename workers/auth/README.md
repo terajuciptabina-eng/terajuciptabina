@@ -2,7 +2,7 @@
 
 ## Legacy-account continuity
 
-The legacy JSON records in `data/users/homeowners` and `data/users/contractors` remain the source records during migration. The importer reads them without deleting or rewriting them and preserves the complete source JSON in `tw_accounts.legacy_record_json`, with the profile separately retained in `profile_json`. The original `HME-...` / `CTR-...` ID is used as both the new account ID and `legacy_account_id`.
+The legacy JSON records in `data/users/homeowners` and `data/users/contractors` remain the source records during migration. The importer reads them without deleting or rewriting them and preserves the profile separately in `profile_json` and the complete source JSON in ordered `tw_legacy_record_chunks` (120,000 Unicode characters per chunk). This avoids D1's per-row size limit; one existing account record is over 5 MB. The original `HME-...` / `CTR-...` ID is used as both the new account ID and `legacy_account_id`.
 
 The migration is deliberately two-stage:
 
@@ -19,7 +19,9 @@ Create a D1 database named `terajuworks-auth`, then set its actual ID in `worker
 
 Set Worker secrets:
 - `MIGRATION_SECRET` — long random secret used only for migration admin endpoints.
-- `AUTH_PROXY_SECRET` — long random secret shared with the Vercel environment variable `TERAJU_AUTH_PROXY_SECRET`; this authenticates Worker-to-Vercel API proxy calls. Never expose it to browser code.\n\nThe Vercel API project must also have `TERAJU_AUTH_PROXY_SECRET` set to the exact same value. Without both copies, the authenticated proxy fails closed.
+- `AUTH_PROXY_SECRET` — long random secret shared with the Vercel environment variable `TERAJU_AUTH_PROXY_SECRET`; this authenticates Worker-to-Vercel API proxy calls. Never expose it to browser code.
+
+The Vercel API project must also have `TERAJU_AUTH_PROXY_SECRET` set to the exact same value. Without both copies, the authenticated proxy fails closed.
 - `RESEND_API_KEY` — verified Resend API key authorized to send from the TerajuWorks domain.
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — Google OAuth credentials with callback `https://auth.terajuworks.hellogomogie.com/auth/oauth/google/callback`.
 - `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` — Facebook OAuth credentials with callback `https://auth.terajuworks.hellogomogie.com/auth/oauth/facebook/callback`.
