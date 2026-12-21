@@ -37,11 +37,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           AUTH_PROXY_SECRET: ${{ secrets.AUTH_PROXY_SECRET }}
+          MIGRATION_SECRET: ${{ secrets.MIGRATION_SECRET }}
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID."; exit 1; }
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN."; exit 1; }
           test -n "$AUTH_PROXY_SECRET" || { echo "::error::Missing AUTH_PROXY_SECRET."; exit 1; }
+          test -n "$MIGRATION_SECRET" || { echo "::error::Missing MIGRATION_SECRET."; exit 1; }
 
       - name: Deploy Worker
         env:
@@ -58,3 +60,13 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$AUTH_PROXY_SECRET" | npx --yes wrangler@latest secret put AUTH_PROXY_SECRET --config workers/auth/wrangler.toml
+
+      - name: Set Worker migration secret
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MIGRATION_SECRET: ${{ secrets.MIGRATION_SECRET }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$MIGRATION_SECRET" | npx --yes wrangler@latest secret put MIGRATION_SECRET --config workers/auth/wrangler.toml
