@@ -1,0 +1,66 @@
+name: TerajuWorks Auth D1 Migrations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "workers/auth/sql/**"
+      - "workers/auth/wrangler.toml"
+      - ".github/workflows/terajuworks-auth-d1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terajuworks-auth-d1-production
+  cancel-in-progress: false
+
+jobs:
+  migrate-and-verify:
+    name: Apply and verify production D1 schema
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate Cloudflare credentials
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID repository secret."; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."; exit 1; }
+          grep -q 'database_name = "terajuworks-auth"' workers/auth/wrangler.toml
+          grep -q 'database_id = "840cd1a0-53f9-4303-99b1-dcf0976ca49b"' workers/auth/wrangler.toml
+
+      - name: Apply versioned D1 migrations
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@latest d1 migrations apply terajuworks-auth --remote --config workers/auth/wrangler.toml
+
+      - name: Verify production auth schema
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          result="$(npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT name FROM sqlite_master WHERE type='table' AND name IN ('tw_accounts','tw_sessions','tw_auth_tokens','tw_oauth_states','tw_oauth_identities','tw_rate_limits','tw_legacy_record_chunks') ORDER BY name;" --json)"
+          printf '%s' "$result"
+          for table in tw_accounts tw_sessions tw_auth_tokens tw_oauth_states tw_oauth_identities tw_rate_limits tw_legacy_record_chunks; do
+            printf '%s' "$result" | grep -q "$table" || { echo "::error::Missing expected D1 table: $table"; exit 1; }
+          done
+          columns="$(npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="PRAGMA table_info(tw_accounts);" --json)"
+          for column in profile_json legacy_record_json legacy_status activation_sent_at; do
+            printf '%s' "$columns" | grep -q "$column" || { echo "::error::Missing expected tw_accounts column: $column"; exit 1; }
+          done
+          echo "TerajuWorks Auth D1 schema verified successfully."
