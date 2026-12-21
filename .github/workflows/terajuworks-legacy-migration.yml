@@ -52,13 +52,29 @@ jobs:
           set -euo pipefail
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           test -n "$CLOUDFLARE_API_TOKEN"
-      - name: Read-only production D1 migration audit
+      - name: Verify Wrangler authentication
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
-          npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT 'legacy_accounts' AS metric, COUNT(*) AS value FROM tw_accounts WHERE legacy_account_id IS NOT NULL UNION ALL SELECT 'legacy_chunks', COUNT(*) FROM tw_legacy_record_chunks UNION ALL SELECT 'ready', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='ready' UNION ALL SELECT 'needs_review', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='needs_review' UNION ALL SELECT 'notified', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='notified' UNION ALL SELECT 'active', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='active' UNION ALL SELECT 'with_password', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND password_hash IS NOT NULL;" --json
+          npx --yes wrangler@4 whoami
+
+      - name: Read-only production D1 schema audit
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT name, type FROM sqlite_master WHERE type IN ('table','index') AND name IN ('tw_accounts','tw_legacy_record_chunks','tw_accounts_legacy_status','tw_legacy_record_chunks_account') ORDER BY type,name;" --json
+
+      - name: Read-only production D1 account counts
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT 'legacy_accounts' AS metric, COUNT(*) AS value FROM tw_accounts WHERE legacy_account_id IS NOT NULL UNION ALL SELECT 'legacy_chunks', COUNT(*) FROM tw_legacy_record_chunks UNION ALL SELECT 'ready', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='ready' UNION ALL SELECT 'needs_review', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='needs_review' UNION ALL SELECT 'notified', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='notified' UNION ALL SELECT 'active', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='active' UNION ALL SELECT 'with_password', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND password_hash IS NOT NULL;" --json
           echo "Read-only audit complete; no database rows modified."
   migration:
     if: ${{ github.event_name == 'workflow_dispatch' }}
