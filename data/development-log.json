@@ -110,6 +110,17 @@
     "updatedAt": "2026-12-21T18:51:40.984Z"
   },
   {
+    "id": "DEV-20261222-d98d26c",
+    "date": "2026-12-22",
+    "title": "fix(admin): send root admin URL directly to current panel",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "fix(admin): send root admin URL directly to current panel",
+    "details": "Automatic entry from commit d98d26c. Changed files: admin.html.",
+    "commit": "d98d26c56aeb78ae10a41b9fe487bd061527697c",
+    "updatedAt": "2026-12-21T19:04:06.449Z"
+  },
+  {
     "id": "DEV-20261222-cf8adc1",
     "date": "2026-12-22",
     "title": "ONE-TIME-LEGACY-IMPORT",
