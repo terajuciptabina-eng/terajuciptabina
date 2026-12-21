@@ -220,6 +220,17 @@
     "updatedAt": "2026-12-21T18:22:50.309Z"
   },
   {
+    "id": "DEV-20261222-6387469",
+    "date": "2026-12-22",
+    "title": "fix(admin): route public admin entry to current control panel",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "fix(admin): route public admin entry to current control panel",
+    "details": "Automatic entry from commit 6387469. Changed files: admin.html.",
+    "commit": "63874699ef5dead599a92a37e9080c579bf00eab",
+    "updatedAt": "2026-12-21T18:49:40.588Z"
+  },
+  {
     "id": "DEV-20261222-60ea759",
     "date": "2026-12-22",
     "title": "Trigger production D1 migration for legacy Admin settings",
