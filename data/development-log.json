@@ -154,6 +154,17 @@
     "updatedAt": "2026-12-21T19:04:06.449Z"
   },
   {
+    "id": "DEV-20261222-d0f567b",
+    "date": "2026-12-22",
+    "title": "Fix TERAJUWORKS account-to-planner data linking (#133)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Fix TERAJUWORKS account-to-planner data linking (#133)",
+    "details": "Automatic entry from commit d0f567b. Changed files: api/auth.js, workers/auth/src/index.js.",
+    "commit": "d0f567b9793df474987a7e0e94e26a24695fedbb",
+    "updatedAt": "2026-12-21T20:21:47.733Z"
+  },
+  {
     "id": "DEV-20261222-cf8adc1",
     "date": "2026-12-22",
     "title": "ONE-TIME-LEGACY-IMPORT",
