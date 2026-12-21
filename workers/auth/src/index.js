@@ -4,7 +4,7 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(
 const sha=async s=>hex(await crypto.subtle.digest("SHA-256",enc.encode(s)));
 const token=(n=32)=>hex(crypto.getRandomValues(new Uint8Array(n)));
 const json=(v,status=200,headers={})=>new Response(JSON.stringify(v),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...headers}});
-const cookie=(name,value,max)=>name+"="+encodeURIComponent(value)+"; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age="+max;
+const cookie=(name,value,max)=>name+"="+encodeURIComponent(value)+"; HttpOnly; Secure; SameSite=Lax; Domain=terajuworks.hellogomogie.com; Path=/; Max-Age="+max;
 const getCookie=(r,n)=>((r.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(n+"="))||"").slice(n.length+1);
 const cors=(r)=>{const o=r.headers.get("Origin");return ALLOWED_ORIGINS.has(o)?{"Access-Control-Allow-Origin":o,"Access-Control-Allow-Credentials":"true","Vary":"Origin"}:{}};
 const pw=async(p,s,i=100000)=>{const k=await crypto.subtle.importKey("raw",enc.encode(p),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode(s),iterations:i},k,256));};
