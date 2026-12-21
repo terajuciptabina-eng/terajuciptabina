@@ -187,6 +187,17 @@
     "updatedAt": "2026-12-21T17:58:16.004Z"
   },
   {
+    "id": "DEV-20261222-2b4d726",
+    "date": "2026-12-22",
+    "title": "ONE-TIME-LEGACY-SEND-BATCH-4",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ONE-TIME-LEGACY-SEND-BATCH-4",
+    "details": "Automatic entry from commit 2b4d726. Changed files: .github/workflows/terajuworks-legacy-migration.yml.",
+    "commit": "2b4d72658f33d280cba7d4a3c357a5f740ff053d",
+    "updatedAt": "2026-12-21T18:21:13.015Z"
+  },
+  {
     "id": "DEV-20261222-24cfe2c",
     "date": "2026-12-22",
     "title": "Post-import read-only D1 verification",
