@@ -36,7 +36,7 @@
 <script src="project-control-api.js"></script>
 <script>
 (() => {
- const API='https://terajuciptabina.vercel.app/api/quotations';
+ const API='https://auth.hellogomogie.com/api/quotations';
  const p=new URLSearchParams(location.search),ctx=window.TERAJU_WORKSPACE_CONTEXT||{};const role=(p.get('audience')||p.get('role')||ctx.role||'homeowner').toLowerCase()==='contractor'?'contractor':'homeowner';const brandLogo=document.getElementById('workspaceBrandLogo'),audienceLabel=document.getElementById('workspaceAudienceLabel');if(brandLogo){brandLogo.src=role==='contractor'?'../images/terajuworks-contractor.svg':'../images/terajuworks-homeowner.svg';brandLogo.alt=role==='contractor'?'TERAJUWORKS CONTRACTOR':'TERAJUWORKS HOMEOWNER';}if(audienceLabel)audienceLabel.textContent=role==='contractor'?'CONTRACTOR':'HOMEOWNER';const idKey=role==='contractor'?'contractorId':'homeownerId';const id=(p.get('id')||ctx.id||'').trim().toUpperCase();const type=(p.get('plannerType')||ctx.plannerType||'build').toLowerCase()==='renovation'?'renovation':'build';
  const list=document.getElementById('list'),status=document.getElementById('status'),back=document.getElementById('backLink'),newLink=document.getElementById('newQuotationLink');
  const plannerFile=type==='renovation'?'renovationplanner-v2.html':'buildplanner-v2.html';
@@ -97,14 +97,14 @@
    const quotationId=button.dataset.quotationId||'';const quotationNumber=button.dataset.quotationNumber||quotationId;if(!quotationId)return;
    if(!window.confirm(`Duplicate cost estimate ${quotationNumber}?\\n\\nA new independent estimate will be created. Existing Contract/Project Control for the original will not be copied.`))return;
    button.disabled=true;status.textContent=`Duplicating ${quotationNumber}…`;
-   try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'duplicate',role,id,plannerType:type,quotationId})});const data=await r.json().catch(()=>({}));if(!r.ok||!data.success)throw new Error(data.message||'Unable to duplicate cost estimate.');status.textContent=`Cost estimate ${quotationNumber} duplicated as ${data.quotation?.quotationNumber||'new estimate'}.`;await load();}
+   try{const r=await fetch(API,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'duplicate',role,id,plannerType:type,quotationId})});const data=await r.json().catch(()=>({}));if(!r.ok||!data.success)throw new Error(data.message||'Unable to duplicate cost estimate.');status.textContent=`Cost estimate ${quotationNumber} duplicated as ${data.quotation?.quotationNumber||'new estimate'}.`;await load();}
    catch(e){button.disabled=false;status.textContent=e.message||'Unable to duplicate cost estimate.';}
  }
  async function deleteQuotation(button){
    const quotationId=button.dataset.quotationId||'';const quotationNumber=button.dataset.quotationNumber||quotationId;if(!quotationId)return;
    if(!window.confirm(`Delete cost estimate ${quotationNumber}?\n\nThis action cannot be undone.`))return;
    const original=button.textContent;button.disabled=true;button.textContent='Deleting…';status.textContent=`Deleting ${quotationNumber}…`;
-   try{const r=await fetch(API,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({role,id,plannerType:type,quotationId})});const data=await r.json().catch(()=>({}));if(!r.ok||!data.success)throw new Error(data.message||'Unable to delete cost estimate.');document.querySelector(`[data-quotation-id="${CSS.escape(quotationId)}"]`)?.remove();const remaining=list.querySelectorAll('[data-quotation-id]').length;if(!remaining)render([]);status.textContent=`Cost estimate ${quotationNumber} deleted.`;if(window.TERAJU_GA_EVENT)window.TERAJU_GA_EVENT('quotation_deleted',{role,planner_type:type,quotation_id:quotationId,quotation_number:quotationNumber,page_path:location.pathname});}
+   try{const r=await fetch(API,{method:'DELETE',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({role,id,plannerType:type,quotationId})});const data=await r.json().catch(()=>({}));if(!r.ok||!data.success)throw new Error(data.message||'Unable to delete cost estimate.');document.querySelector(`[data-quotation-id="${CSS.escape(quotationId)}"]`)?.remove();const remaining=list.querySelectorAll('[data-quotation-id]').length;if(!remaining)render([]);status.textContent=`Cost estimate ${quotationNumber} deleted.`;if(window.TERAJU_GA_EVENT)window.TERAJU_GA_EVENT('quotation_deleted',{role,planner_type:type,quotation_id:quotationId,quotation_number:quotationNumber,page_path:location.pathname});}
    catch(e){button.disabled=false;button.textContent=original;status.textContent=e.message||'Unable to delete cost estimate.';}
  }
  list.addEventListener('click',event=>{const duplicate=event.target.closest?.('button[data-duplicate-quotation]');if(duplicate){duplicateQuotation(duplicate);return}const button=event.target.closest?.('button[data-delete-quotation]');if(button)deleteQuotation(button);});
@@ -112,7 +112,7 @@
    if(!id){status.textContent='No user ID was supplied. Open this page from the workspace.';return}
    status.textContent='Loading cost estimates…';
    try{
-     const r=await fetch(`${API}?role=${encodeURIComponent(role)}&id=${encodeURIComponent(id)}&plannerType=${encodeURIComponent(type)}`);
+     const r=await fetch(`${API}?role=${encodeURIComponent(role)}&id=${encodeURIComponent(id)}&plannerType=${encodeURIComponent(type)}`,{credentials:'include',cache:'no-store'});
      const data=await r.json().catch(()=>({}));
      if(!r.ok)throw new Error(data.message||'Unable to load cost estimates.');
      const items=Array.isArray(data.quotations)?data.quotations:[];
