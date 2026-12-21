@@ -66,6 +66,17 @@
     "updatedAt": "2026-12-21T17:08:55.611Z"
   },
   {
+    "id": "DEV-20261222-bbc0361",
+    "date": "2026-12-22",
+    "title": "Isolate legacy D1 audit count queries (#104)",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "Isolate legacy D1 audit count queries (#104)",
+    "details": "Automatic entry from commit bbc0361. Changed files: .github/workflows/terajuworks-legacy-migration.yml.",
+    "commit": "bbc03617cfc36bf36f67214466a34bb3a5b44f44",
+    "updatedAt": "2026-12-21T17:57:51.534Z"
+  },
+  {
     "id": "DEV-20261222-7a32191",
     "date": "2026-12-22",
     "title": "Diagnose legacy import failures and add read-only D1 audit (#100)",
