@@ -56,7 +56,7 @@ test('Cost Estimate save rejects nested country or currency conflicts before wri
   await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'BAD-MARKET',countryCode:'SG',currency:'SGD',
     plannerState:{countryCode:'MY',projectCountry:{countryCode:'SG',currency:'SGD'},projectState:''}
-  }}},res);
+  }}},headers:proxyHeaders},res);
   assert.equal(res.statusCode,409);
   assert.match(res.body.message,/country/i);
   assert.equal(writes,0,'conflicting market metadata must not be persisted');
