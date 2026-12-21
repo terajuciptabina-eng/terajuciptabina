@@ -262,10 +262,10 @@ jobs:
           MIGRATION_SECRET: ${{ secrets.MIGRATION_SECRET }}
         run: |
           set -euo pipefail
-          curl --silent --show-error --fail-with-body \\
-            -X POST "https://auth.hellogomogie.com/admin/legacy/notify" \\
-            -H "Authorization: Bearer ${MIGRATION_SECRET}" \\
-            -H "Content-Type: application/json" \\
+          curl --silent --show-error --fail-with-body \
+            -X POST "https://auth.hellogomogie.com/admin/legacy/notify" \
+            -H "Authorization: Bearer ${MIGRATION_SECRET}" \
+            -H "Content-Type: application/json" \
             --data '{"confirm":true,"limit":25}' | tee activation-batch-result.json
           echo
           echo "First activation batch request completed."
