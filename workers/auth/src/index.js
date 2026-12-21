@@ -46,7 +46,7 @@ await e.DB.prepare("INSERT OR IGNORE INTO tw_oauth_identities(provider,provider_
 const st=await session(e,a);const redirectHeaders=new Headers({Location:e.APP_BASE_URL+"/"+(s.role==="homeowner"?"homeowner.html":"contractor.html")+"?auth=success","Cache-Control":"no-store"});redirectHeaders.append("Set-Cookie",cookie("tw_session",st,2592000));redirectHeaders.append("Set-Cookie",cookie("tw_oauth","",0));return new Response(null,{status:302,headers:redirectHeaders});}
 
 const safeEq=(a,b)=>{if(!a||!b||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0;};
-async function adminOK(r,e){const got=(r.headers.get("Authorization")||"").replace(/^Bearer /i,"");return !!e.MIGRATION_SECRET&&safeEq(got,e.MIGRATION_SECRET);}
+async function adminOK(r,e){const got=(r.headers.get("Authorization")||"").replace(/^Bearer /i,""),bridge=r.headers.get("X-Teraju-Admin-Bridge")||"";return (!!e.MIGRATION_SECRET&&safeEq(got,e.MIGRATION_SECRET))|| (!!e.AUTH_PROXY_SECRET&&safeEq(bridge,e.AUTH_PROXY_SECRET));}
 async function legacyRecords(e){
  const repo=e.LEGACY_REPO||"terajuciptabina-eng/terajuciptabina",ref=e.LEGACY_REF||"main";
  const headers={"Accept":"application/vnd.github+json","User-Agent":"TerajuWorks-Legacy-Migration","X-GitHub-Api-Version":"2022-11-28"};
