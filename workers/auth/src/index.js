@@ -80,18 +80,21 @@ async function legacyPreview(e){
  const dup=new Set([...counts].filter(([,n])=>n>1).map(([email])=>email));
  return {total:rows.length,parsed:items.length,invalidJson:rows.length-items.length,homeowners:items.filter(x=>x.role==="homeowner").length,contractors:items.filter(x=>x.role==="contractor").length,missingOrInvalidEmail:items.filter(x=>!x.valid).length,duplicateEmailRecords:items.filter(x=>x.valid&&dup.has(x.email)).length,eligible:items.filter(x=>x.id&&x.valid&&!dup.has(x.email)).length,items,duplicateEmails:dup};
 }
-async function legacyImport(e){
+async function legacyImport(e,onStage=()=>{}){
+ onStage("load_legacy_source");
  const p=await legacyPreview(e),results={imported:0,needsReview:0,skipped:0};
  for(const x of p.items){
   if(!x.id){results.skipped++;continue;}
   let status=x.valid&&!p.duplicateEmails.has(x.email)?"ready":"needs_review";
   let email=x.email;
   if(status==="ready"){
+   onStage("check_existing_email");
    const occupied=await e.DB.prepare("SELECT id FROM tw_accounts WHERE email=? COLLATE NOCASE AND (legacy_account_id IS NULL OR legacy_account_id<>?)").bind(email,x.id).first();
    if(occupied)status="needs_review";
   }
   if(status==="needs_review")email="legacy-"+(await sha(x.id)).slice(0,24)+"@invalid.terajuworks.local";
   try{
+   onStage("check_existing_legacy_account");
    const existingLegacy=await e.DB.prepare("SELECT password_hash FROM tw_accounts WHERE legacy_account_id=?").bind(x.id).first();
    if(existingLegacy?.password_hash){results.skipped++;continue;}
    const fullRecord=JSON.stringify(x.record),chars=Array.from(fullRecord),chunkSize=120000,chunks=[];
@@ -101,9 +104,10 @@ async function legacyImport(e){
     e.DB.prepare("DELETE FROM tw_legacy_record_chunks WHERE account_id=?").bind(x.id)
    ];
    chunks.forEach((payload,index)=>statements.push(e.DB.prepare("INSERT INTO tw_legacy_record_chunks(account_id,chunk_index,chunk_count,payload) VALUES(?,?,?,?)").bind(x.id,index,chunks.length,payload)));
+   onStage("write_account_and_chunks");
    await e.DB.batch(statements);
    if(status==="ready")results.imported++;else results.needsReview++;
-  }catch(err){results.skipped++;}
+  }catch(err){console.error("Legacy import record failed",String(err));results.skipped++;}
  }
  return {...results,sourceRecords:p.total};
 }
@@ -140,7 +144,7 @@ async function proxyLegacyApi(r,e,u,h){
 export default {async fetch(r,e){const u=new URL(r.url),h=cors(r);if(r.method==="OPTIONS")return new Response(null,{headers:{...h,"Access-Control-Allow-Methods":"GET,POST,PATCH,PUT,DELETE,OPTIONS","Access-Control-Allow-Headers":"Content-Type"}});if(u.pathname.startsWith("/auth/oauth/")){const p=u.pathname.split("/")[3],cb=u.pathname.endsWith("/callback");if(!["google","facebook"].includes(p))return json({error:"Unknown provider"},404,h);if(!cb){const role=u.searchParams.get("role");if(!roleOK(role))return json({error:"Workspace required"},400,h);return oauthStart(r,e,p,role);}return oauthCallback(r,e,p);}
 
 if(u.pathname==="/admin/legacy/preview"&&r.method==="POST"){if(!await adminOK(r,e))return json({error:"Unauthorized"},401,h);try{const p=await legacyPreview(e);return json({total:p.total,parsed:p.parsed,invalidJson:p.invalidJson,homeowners:p.homeowners,contractors:p.contractors,missingOrInvalidEmail:p.missingOrInvalidEmail,duplicateEmailRecords:p.duplicateEmailRecords,eligible:p.eligible},200,h);}catch(err){const traceId=crypto.randomUUID();console.error("Legacy preview failed",traceId,err instanceof Error?err.message:String(err));return json({error:"Legacy preview failed",traceId},502,h);}}
-if(u.pathname==="/admin/legacy/import"&&r.method==="POST"){if(!await adminOK(r,e))return json({error:"Unauthorized"},401,h);const b=await r.json().catch(()=>({}));if(b.confirm!==true)return json({error:"Explicit confirm:true required"},400,h);const traceId=crypto.randomUUID();console.log("Legacy import started",traceId);try{const result=await legacyImport(e);console.log("Legacy import completed",traceId,JSON.stringify({sourceRecords:result.sourceRecords,imported:result.imported,needsReview:result.needsReview,skipped:result.skipped}));return json({ok:true,traceId,...result},200,h);}catch(err){console.error("Legacy import failed",traceId,err instanceof Error?err.stack||err.message:String(err));return json({error:"Legacy import failed",traceId},502,h);}}
+if(u.pathname==="/admin/legacy/import"&&r.method==="POST"){if(!await adminOK(r,e))return json({error:"Unauthorized"},401,h);const b=await r.json().catch(()=>({}));if(b.confirm!==true)return json({error:"Explicit confirm:true required"},400,h);const traceId=crypto.randomUUID();let stage="initialise";console.log("Legacy import started",traceId);try{const result=await legacyImport(e,value=>{stage=value;});console.log("Legacy import completed",traceId,JSON.stringify({sourceRecords:result.sourceRecords,imported:result.imported,needsReview:result.needsReview,skipped:result.skipped}));return json({ok:true,traceId,...result},200,h);}catch(err){const detail=err instanceof Error?err.message:String(err);console.error("Legacy import failed",traceId,JSON.stringify({stage,detail,stack:err instanceof Error?err.stack:undefined}));return json({error:"Legacy import failed",traceId,stage,detail},502,h);}}
 if(u.pathname==="/admin/legacy/notify"&&r.method==="POST"){if(!await adminOK(r,e))return json({error:"Unauthorized"},401,h);const b=await r.json().catch(()=>({}));if(b.confirm!==true)return json({error:"Explicit confirm:true required"},400,h);if(!e.RESEND_API_KEY||!e.EMAIL_FROM)return json({error:"Email delivery is not configured"},503,h);const limit=Math.min(25,Math.max(1,Number(b.limit)||10));const rows=await e.DB.prepare("SELECT id,legacy_account_id,role,full_name,email FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='ready' AND activation_sent_at IS NULL ORDER BY role,id LIMIT ?").bind(limit).all();let sent=0,failed=0;for(const a of rows.results||[]){try{const t=await issue(e,a,"legacy_activation",72),link=e.APP_BASE_URL+"/activate-account.html?token="+t;await send(e,a.email,"Activate your TERAJUWORKS account",'<p>Hello '+a.full_name.replace(/[&<>"]/g,"")+',</p><p>Your existing TERAJUWORKS account is ready. Activate it and choose a new password:</p><p><a href="'+link+'">Activate my account</a></p><p>Your existing account ID remains '+a.legacy_account_id+'.</p><p>This link expires in 72 hours and can only be used once.</p>');await e.DB.prepare("UPDATE tw_accounts SET activation_sent_at=CURRENT_TIMESTAMP,legacy_status='notified' WHERE id=?").bind(a.id).run();sent++;}catch(err){failed++;}}const remaining=await e.DB.prepare("SELECT COUNT(*) n FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='ready' AND activation_sent_at IS NULL").first();return json({ok:true,sent,failed,selected:(rows.results||[]).length,remaining:remaining?.n||0},200,h);}
 if(u.pathname==="/auth/activate-legacy"&&r.method==="POST"){const b=await r.json().catch(()=>({})),password=String(b.password||"");if(password.length<9)return json({error:"Password must be at least 9 characters"},400,h);const row=await e.DB.prepare("SELECT t.id token_id,a.* FROM tw_auth_tokens t JOIN tw_accounts a ON a.id=t.account_id WHERE t.token_hash=? AND t.purpose='legacy_activation' AND t.expires_at>CURRENT_TIMESTAMP AND a.legacy_account_id IS NOT NULL AND a.legacy_status='notified'").bind(await sha(String(b.token||""))).first();if(!row)return json({error:"Activation link is invalid or expired"},400,h);const salt=token(16),hash=await pw(password,salt);await e.DB.batch([e.DB.prepare("UPDATE tw_accounts SET password_hash=?,password_salt=?,password_iterations=100000,email_verified_at=COALESCE(email_verified_at,CURRENT_TIMESTAMP),legacy_status='active',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(hash,salt,row.id),e.DB.prepare("DELETE FROM tw_auth_tokens WHERE id=?").bind(row.token_id)]);const a={id:row.id,role:row.role,full_name:row.full_name,email:row.email},st=await session(e,a);return json({ok:true,account:{id:row.legacy_account_id,role:row.role,name:row.full_name,email:row.email}},200,{...h,"Set-Cookie":cookie("tw_session",st,2592000)});}
 
