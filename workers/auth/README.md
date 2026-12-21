@@ -20,14 +20,14 @@ Set Worker secrets:
 - `MIGRATION_SECRET` — long random secret used only for migration admin endpoints.
 - `AUTH_PROXY_SECRET` — long random secret shared with Vercel's `TERAJU_AUTH_PROXY_SECRET`. Never expose it to browser code.
 - `RESEND_API_KEY` — verified Resend API key authorized to send from the TerajuWorks domain.
-- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — Google OAuth credentials with callback `https://auth.terajuworks.hellogomogie.com/auth/oauth/google/callback`.
-- `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` — Facebook OAuth credentials with callback `https://auth.terajuworks.hellogomogie.com/auth/oauth/facebook/callback`.
+- `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — Google OAuth credentials with callback `https://auth.hellogomogie.com/auth/oauth/google/callback`.
+- `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` — Facebook OAuth credentials with callback `https://auth.hellogomogie.com/auth/oauth/facebook/callback`.
 
 The Vercel project must have `TERAJU_AUTH_PROXY_SECRET` set to exactly the same value as Worker `AUTH_PROXY_SECRET`. Without both copies, the proxy fails closed. The configured sender is `TERAJUWORKS <terajuworks@hellogomogie.com>`; verify the sender/domain in Resend before sending real activation email.
 
 ## Deployment sequence
 
-1. Verify the Cloudflare zone has the custom hostname `auth.terajuworks.hellogomogie.com`.
+1. Verify the Cloudflare zone has the custom hostname `auth.hellogomogie.com`.
 2. Set Worker secrets and the matching Vercel proxy secret.
 3. Apply migrations in order with `wrangler d1 migrations apply terajuworks-auth --remote --config workers/auth/wrangler.toml`.
 4. Deploy with `wrangler deploy --config workers/auth/wrangler.toml`.
