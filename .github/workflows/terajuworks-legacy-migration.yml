@@ -83,6 +83,31 @@ jobs:
           npx --yes wrangler@4 d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT 'with_password' AS metric, COUNT(*) AS value FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND password_hash IS NOT NULL;" --json
           echo "Read-only audit complete; no database rows modified."
 
+  one-time-import-after-worker-deploy:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, 'ONE-TIME-LEGACY-IMPORT') }}
+    name: One-time legacy import after verified Worker deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate migration secret
+        env:
+          MIGRATION_SECRET: ${{ secrets.MIGRATION_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$MIGRATION_SECRET"
+      - name: Import legacy accounts
+        env:
+          MIGRATION_SECRET: ${{ secrets.MIGRATION_SECRET }}
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --fail-with-body \
+            -X POST "https://auth.hellogomogie.com/admin/legacy/import" \
+            -H "Authorization: Bearer ${MIGRATION_SECRET}" \
+            -H "Content-Type: application/json" \
+            --data '{"confirm":true}' | tee migration-result.json
+          echo
+          echo "One-time legacy import request completed."
+
   migration:
     if: ${{ github.event_name == 'workflow_dispatch' }}
     name: Run one explicitly selected migration stage
