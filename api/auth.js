@@ -230,7 +230,7 @@ export default async function handler(req, res) {
         method: 'PUT',
         body: JSON.stringify({
           message: 'Provision TERAJUWORKS data account ' + id,
-          content: Buffer.from(JSON.stringify(record, null, 2) + '\\n').toString('base64')
+          content: Buffer.from(JSON.stringify(record, null, 2) + '\n').toString('base64')
         })
       });
       if (!created.response.ok) {
