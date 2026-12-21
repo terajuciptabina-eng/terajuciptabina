@@ -111,6 +111,17 @@ async function legacyImport(e,onStage=()=>{}){
 }
 
 
+async function provisionLegacyAccount(e,a){
+ if(a.legacy_account_id)return a.legacy_account_id;
+ if(!e.AUTH_PROXY_SECRET||!e.DATA_API_BASE)throw Error("Account data bridge is not configured");
+ const response=await fetch(new URL("/api/auth",e.DATA_API_BASE),{method:"POST",headers:{"Content-Type":"application/json","X-Teraju-Auth-Proxy-Secret":e.AUTH_PROXY_SECRET},body:JSON.stringify({action:"provision",id:a.id,role:a.role,name:a.full_name,email:a.email,country:"MY"})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.success||data.id!==a.id)throw Error(data.message||"Unable to link account data record");
+ await e.DB.prepare("UPDATE tw_accounts SET legacy_account_id=? WHERE id=? AND legacy_account_id IS NULL").bind(a.id,a.id).run();
+ a.legacy_account_id=a.id;
+ return a.id;
+}
+
 async function proxyLegacyApi(r,e,u,h){
  if(!e.AUTH_PROXY_SECRET||!e.DATA_API_BASE)return json({error:"Authenticated data API proxy is not configured"},503,h);
  const route=u.pathname.slice(5);
@@ -123,6 +134,10 @@ async function proxyLegacyApi(r,e,u,h){
  if(!(route==="auth"&&r.method==="POST")){
   account=await current(r,e);
   if(!account)return json({error:"Authentication required"},401,h);
+  if(!account.legacy_account_id){
+   try{await provisionLegacyAccount(e,account);}
+   catch(err){console.error("Legacy account provisioning failed",String(err));return json({error:"Account data is being prepared. Please try again shortly."},503,h);}
+  }
   const accountId=String(account.legacy_account_id||account.id).toUpperCase();
   const requestedId=String(source.id||"").trim().toUpperCase();
   const requestedRole=String(source.role||"").toLowerCase();
