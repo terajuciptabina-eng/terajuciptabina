@@ -32,15 +32,18 @@ jobs:
             exit 1
           fi
           verification="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/$zone_id/ssl/verification")"
-          printf '%s' "$verification" | jq '
+          packs="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/$zone_id/ssl/certificate_packs?status=all")"
+          echo "=== SSL verification response shape ==="
+          printf '%s' "$verification" | jq '{success,errors,result_type:(.result|type),result_keys:(.result|if type=="object" then keys else [] end)}'
+          echo "=== Matching certificate packs ==="
+          printf '%s' "$packs" | jq '
             {
-              success,
-              errors,
+              success,errors,
               certificates: [
                 .result[]?
                 | select(any(.hosts[]?; contains("auth.terajuworks.hellogomogie.com")))
                 | {
-                    id,status,validation_method,certificate_authority,hosts,validation_errors,
+                    id,status,type,validation_method,certificate_authority,hosts,validation_errors,
                     validation_records: [.validation_records[]? | {status,txt_name,cname,cname_target,http_url}]
                   }
               ]
