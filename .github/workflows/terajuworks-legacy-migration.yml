@@ -8,6 +8,7 @@ on:
         required: true
         type: choice
         options:
+          - audit
           - preview
           - import
           - send-one
@@ -42,6 +43,7 @@ jobs:
           set -euo pipefail
           test -n "$MIGRATION_SECRET" || { echo "::error::Missing repository secret MIGRATION_SECRET."; exit 1; }
           case "$OPERATION" in
+            audit) ;;
             preview) ;;
             import) ;;
             send-one) test -n "$RESEND_API_KEY" ;;
@@ -71,6 +73,15 @@ jobs:
           }
           echo "Resend sender domain verified."
 
+      - name: Audit existing D1 migration state (read-only)
+        if: ${{ inputs.operation == 'audit' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          result="$(npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT 'legacy_accounts' AS metric, COUNT(*) AS value FROM tw_accounts WHERE legacy_account_id IS NOT NULL UNION ALL SELECT 'legacy_chunks', COUNT(*) FROM tw_legacy_record_chunks UNION ALL SELECT 'ready', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='ready' UNION ALL SELECT 'needs_review', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='needs_review' UNION ALL SELECT 'notified', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='notified' UNION ALL SELECT 'active', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='active' UNION ALL SELECT 'with_password', COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND password_hash IS NOT NULL;" --json)"
+          printf '%s\\n' "$result"
+          echo "Read-only D1 audit completed; no rows were modified."
+
       - name: Run selected migration stage
         shell: bash
         env:
@@ -81,6 +92,7 @@ jobs:
           set -euo pipefail
           BASE_URL="https://auth.hellogomogie.com"
           case "$OPERATION" in
+            audit) echo "Audit runs in the dedicated read-only D1 step."; exit 0 ;;
             preview)
               PATH_SUFFIX="/admin/legacy/preview"
               BODY='{}'
