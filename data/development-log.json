@@ -275,6 +275,17 @@
     "updatedAt": "2026-12-21T17:52:03.852Z"
   },
   {
+    "id": "DEV-20261222-71fd806",
+    "date": "2026-12-22",
+    "title": "Enable first-time Facebook and Google sign-up (#132)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Enable first-time Facebook and Google sign-up (#132)",
+    "details": "Automatic entry from commit 71fd806. Changed files: tests/terajuworks-oauth-state.test.js, workers/auth/src/index.js.",
+    "commit": "71fd80641d7fadc235f19e3fbddc844e4acd4a8c",
+    "updatedAt": "2026-12-21T19:09:14.680Z"
+  },
+  {
     "id": "DEV-20261222-71fb569",
     "date": "2026-12-22",
     "title": "ONE-TIME-LEGACY-SEND-BATCH-5",
