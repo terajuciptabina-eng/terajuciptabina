@@ -8,6 +8,6 @@ database_name = "terajuworks-auth"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 migrations_dir = "workers/auth/sql"
 [vars]
-APP_BASE_URL = "https://terajuworks.hellogomogie.com"
+APP_BASE_URL = "https://terajuworks.hellogomogie.com"\nDATA_API_BASE = "https://terajuciptabina.vercel.app"
 PUBLIC_BASE_URL = "https://auth.terajuworks.hellogomogie.com"
 EMAIL_FROM = "TERAJUWORKS <terajuworks@hellogomogie.com>"
