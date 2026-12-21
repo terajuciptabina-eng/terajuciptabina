@@ -22,6 +22,17 @@
     "updatedAt": "2026-12-21T13:51:08.555Z"
   },
   {
+    "id": "DEV-20261221-8d8b4c4",
+    "date": "2026-12-21",
+    "title": "Add manual production deploy workflow for TerajuWorks auth Worker",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "Add manual production deploy workflow for TerajuWorks auth Worker",
+    "details": "Automatic entry from commit 8d8b4c4. Changed files: .github/workflows/terajuworks-auth-deploy.yml.",
+    "commit": "8d8b4c481300dc9863670f1a8970235125c3db4e",
+    "updatedAt": "2026-12-21T14:23:46.300Z"
+  },
+  {
     "id": "DEV-20261220-0cd581c",
     "date": "2026-12-20",
     "title": "Add Folio to Teraju Ciptabina products and digital solutions",
