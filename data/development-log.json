@@ -11,6 +11,17 @@
     "updatedAt": "2026-12-21T14:39:56.244Z"
   },
   {
+    "id": "DEV-20261221-c0a7d0c",
+    "date": "2026-12-21",
+    "title": "ci: configure shared Google OAuth credentials",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ci: configure shared Google OAuth credentials",
+    "details": "Automatic entry from commit c0a7d0c. Changed files: .github/workflows/terajuworks-auth-deploy.yml.",
+    "commit": "c0a7d0c4516de8901ff4d9d35e19034ea88cfdd4",
+    "updatedAt": "2026-12-21T14:55:50.761Z"
+  },
+  {
     "id": "DEV-20261221-be1ac3f",
     "date": "2026-12-21",
     "title": "Fix auth Worker paths relative to Wrangler config",
