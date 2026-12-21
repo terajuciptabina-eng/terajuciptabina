@@ -11,6 +11,17 @@
     "updatedAt": "2026-12-21T16:04:23.344Z"
   },
   {
+    "id": "DEV-20261222-cd43fc9",
+    "date": "2026-12-22",
+    "title": "Add staged legacy account migration workflow (#97)",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "Add staged legacy account migration workflow (#97)",
+    "details": "Automatic entry from commit cd43fc9. Changed files: .github/workflows/terajuworks-legacy-migration.yml.",
+    "commit": "cd43fc936d4eea58eba7a4f41679d1d5d1649915",
+    "updatedAt": "2026-12-21T17:30:08.438Z"
+  },
+  {
     "id": "DEV-20261222-bef59c0",
     "date": "2026-12-22",
     "title": "Use root-level hostname for TerajuWorks Auth (#96)",
