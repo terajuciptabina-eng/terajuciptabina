@@ -11,6 +11,17 @@
     "updatedAt": "2026-12-21T13:50:52.953Z"
   },
   {
+    "id": "DEV-20261221-a3b3902",
+    "date": "2026-12-21",
+    "title": "Remove premature auth Worker config from main",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Remove premature auth Worker config from main",
+    "details": "Automatic entry from commit a3b3902. Changed files: workers/auth/wrangler.toml.",
+    "commit": "a3b390276ca1d6e885aed0fc30ec0937e2f6c5c6",
+    "updatedAt": "2026-12-21T13:51:08.555Z"
+  },
+  {
     "id": "DEV-20261220-0cd581c",
     "date": "2026-12-20",
     "title": "Add Folio to Teraju Ciptabina products and digital solutions",
