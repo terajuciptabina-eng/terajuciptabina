@@ -16,4 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check workers/auth/src/index.js\n      - run: node --check api/auth.js\n      - run: node --check api/quotations.js\n      - run: node --check api/project-control.js
+      - run: node --check workers/auth/src/index.js
+      - run: node --check api/auth.js
+      - run: node --check api/quotations.js
+      - run: node --check api/project-control.js
