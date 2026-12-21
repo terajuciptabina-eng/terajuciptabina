@@ -36,7 +36,7 @@ test('Cost Estimate GET quarantines country-mismatched records instead of relabe
   ]}};
   setup(t,account);
   const res=makeRes();
-  await handler({method:'GET',query:{role:'contractor',id:'CTR-TEST',plannerType:'build'} ,headers:proxyHeaders},res);
+  await handler({headers:proxyHeaders,method:'GET',query:{role:'contractor',id:'CTR-TEST',plannerType:'build'} },res);
   assert.equal(res.statusCode,200);
   assert.deepEqual(res.body.quotations.map(q=>q.quotationId),['SG-OK']);
   assert.equal(res.body.country,'SG');
@@ -53,10 +53,10 @@ test('Cost Estimate save rejects nested country or currency conflicts before wri
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await handler({headers:proxyHeaders,method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'BAD-MARKET',countryCode:'SG',currency:'SGD',
     plannerState:{countryCode:'MY',projectCountry:{countryCode:'SG',currency:'SGD'},projectState:''}
-  }}},headers:proxyHeaders},res);
+  }}}},res);
   assert.equal(res.statusCode,409);
   assert.match(res.body.message,/country/i);
   assert.equal(writes,0,'conflicting market metadata must not be persisted');
@@ -72,7 +72,7 @@ test('Cost Estimate save rejects missing country and currency metadata even for 
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await handler({headers:proxyHeaders,method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'NO-MARKET-METADATA',items:[],plannerState:{projectState:'selangor'}
   }}},res);
   assert.equal(res.statusCode,400);
@@ -90,7 +90,7 @@ test('Cost Estimate save rejects country metadata without currency metadata', as
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await handler({headers:proxyHeaders,method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'NO-CURRENCY-METADATA',countryCode:'SG',plannerState:{countryCode:'SG',projectCountry:{countryCode:'SG'}},items:[]
   }}},res);
   assert.equal(res.statusCode,400);
@@ -108,7 +108,7 @@ test('Cost Estimate save rejects a currency symbol that conflicts with the regis
     return response(404,{message:'Not found'});
   };
   const res=makeRes();
-  await handler({method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
+  await handler({headers:proxyHeaders,method:'PUT',body:{role:'contractor',id:'CTR-TEST',plannerType:'build',quotation:{
     quotationId:'WRONG-SYMBOL',countryCode:'SG',currency:'SGD',currencySymbol:'RM',
     plannerState:{countryCode:'SG',projectCountry:{countryCode:'SG',currency:'SGD',symbol:'S$'}},items:[]
   }}},res);
