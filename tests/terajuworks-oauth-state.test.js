@@ -24,3 +24,10 @@ test("Facebook OAuth callback reports granular safe token-processing stages", as
   for (const stage of ["facebook_token_body_read", "facebook_token_json_parse", "facebook_appsecret_proof", "facebook_debug_token_fetch", "facebook_debug_token_parse", "facebook_profile_fetch", "facebook_profile_parse"]) assert.ok(source.includes(stage), "missing diagnostic stage: " + stage);
   assert.match(source, /Facebook token response missing required fields/);
 });
+
+
+test("Facebook App Secret Proof imports the HMAC key with the Web Crypto signature", async () => {
+  const source = await readFile(new URL("../workers/auth/src/index.js", import.meta.url), "utf8");
+  assert.match(source, /crypto\.subtle\.importKey\("raw",enc\.encode\(e\.FACEBOOK_APP_SECRET\),\{name:"HMAC",hash:"SHA-256"\},false,\["sign"\]\)/);
+  assert.doesNotMatch(source, /importKey\("raw",enc\.encode\(e\.FACEBOOK_APP_SECRET\),"HMAC",\{/);
+});
