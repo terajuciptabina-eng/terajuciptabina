@@ -27,9 +27,7 @@ stage="resolve_linked_account";let a=await e.DB.prepare("SELECT a.* FROM tw_oaut
 if(a&&a.role!==s.role)return json({error:"This login belongs to another workspace"},403);
 if(!a){
  stage="match_existing_email";const existing=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE").bind(profile.email).first();
- if(!existing)return new Response(null,{status:302,headers:{Location:e.APP_BASE_URL+"/"+(s.role==="homeowner"?"homeowner.html":"contractor.html")+"?oauth=signup_required","Set-Cookie":cookie("tw_oauth","",0),"Cache-Control":"no-store"}});
- if(existing.role!==s.role)return json({error:"This email is registered for another workspace"},409);
- a=existing;
+ if(!existing){stage="create_oauth_account";const accountId=(s.role==="homeowner"?"HME":"CTR")+"-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+token(3).slice(0,6).toUpperCase();await e.DB.prepare("INSERT OR IGNORE INTO tw_accounts(id,role,full_name,email,country,email_verified_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)").bind(accountId,s.role,profile.name||profile.email,profile.email,"MY").run();const created=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE").bind(profile.email).first();if(!created)return json({error:"Unable to create account from social identity"},500);if(created.role!==s.role)return json({error:"This email is registered for another workspace"},409);a=created;}else{if(existing.role!==s.role)return json({error:"This email is registered for another workspace"},409);a=existing;}
 }
 if(!a.email_verified_at){stage="verify_email";
  if(provider==="google"){
