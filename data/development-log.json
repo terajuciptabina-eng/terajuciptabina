@@ -143,6 +143,17 @@
     "updatedAt": "2026-12-21T17:52:03.852Z"
   },
   {
+    "id": "DEV-20261222-541037d",
+    "date": "2026-12-22",
+    "title": "ONE-TIME-LEGACY-SEND-BATCH-2",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ONE-TIME-LEGACY-SEND-BATCH-2",
+    "details": "Automatic entry from commit 541037d. Changed files: .github/workflows/terajuworks-legacy-migration.yml.",
+    "commit": "541037dde7f863b4d36e5e467d3d8767419193af",
+    "updatedAt": "2026-12-21T18:17:34.830Z"
+  },
+  {
     "id": "DEV-20261222-396bfe3",
     "date": "2026-12-22",
     "title": "Fix legacy activation batch sender",
