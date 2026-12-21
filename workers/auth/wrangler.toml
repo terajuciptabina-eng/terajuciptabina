@@ -2,7 +2,7 @@ name = "terajuworks-auth"
 main = "src/index.js"
 compatibility_date = "2026-12-21"
 workers_dev = false
-routes = [{ pattern = "auth.terajuworks.hellogomogie.com", custom_domain = true }]
+routes = [{ pattern = "auth.hellogomogie.com", custom_domain = true }]
 keep_vars = true
 [[d1_databases]]
 binding = "DB"
@@ -12,5 +12,5 @@ migrations_dir = "sql"
 [vars]
 APP_BASE_URL = "https://terajuworks.hellogomogie.com"
 DATA_API_BASE = "https://terajuciptabina.vercel.app"
-PUBLIC_BASE_URL = "https://auth.terajuworks.hellogomogie.com"
+PUBLIC_BASE_URL = "https://auth.hellogomogie.com"
 EMAIL_FROM = "TERAJUWORKS <terajuworks@hellogomogie.com>"
