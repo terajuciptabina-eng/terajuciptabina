@@ -352,6 +352,17 @@
     "updatedAt": "2026-12-21T19:03:04.389Z"
   },
   {
+    "id": "DEV-20261222-3ae5d62",
+    "date": "2026-12-22",
+    "title": "fix(pages): align GitHub Pages custom domain with TerajuWorks production host",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix(pages): align GitHub Pages custom domain with TerajuWorks production host",
+    "details": "Automatic entry from commit 3ae5d62. Changed files: CNAME.",
+    "commit": "3ae5d62574a968458f0532fcf4e1455a3e19aec4",
+    "updatedAt": "2026-12-21T19:09:49.084Z"
+  },
+  {
     "id": "DEV-20261222-396bfe3",
     "date": "2026-12-22",
     "title": "Fix legacy activation batch sender",
