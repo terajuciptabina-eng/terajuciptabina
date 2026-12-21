@@ -1,5 +1,5 @@
 name = "terajuworks-auth"
-main = "workers/auth/src/index.js"
+main = "src/index.js"
 compatibility_date = "2026-12-21"
 workers_dev = false
 routes = [{ pattern = "auth.terajuworks.hellogomogie.com", custom_domain = true }]
@@ -8,7 +8,7 @@ keep_vars = true
 binding = "DB"
 database_name = "terajuworks-auth"
 database_id = "840cd1a0-53f9-4303-99b1-dcf0976ca49b"
-migrations_dir = "workers/auth/sql"
+migrations_dir = "sql"
 [vars]
 APP_BASE_URL = "https://terajuworks.hellogomogie.com"
 DATA_API_BASE = "https://terajuciptabina.vercel.app"
