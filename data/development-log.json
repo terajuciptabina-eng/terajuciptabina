@@ -99,6 +99,17 @@
     "updatedAt": "2026-12-21T17:54:31.032Z"
   },
   {
+    "id": "DEV-20261222-e138650",
+    "date": "2026-12-22",
+    "title": "fix: route project control through authenticated Worker gateway",
+    "module": "Project Control",
+    "status": "Completed",
+    "summary": "fix: route project control through authenticated Worker gateway",
+    "details": "Automatic entry from commit e138650. Changed files: TerajuWorks/project-control-api.js.",
+    "commit": "e1386509ea14f409819fa59b059242d37a83c091",
+    "updatedAt": "2026-12-21T19:46:49.569Z"
+  },
+  {
     "id": "DEV-20261222-de734b7",
     "date": "2026-12-22",
     "title": "ONE-TIME-LEGACY-SEND-BATCH-1-RETRY",
