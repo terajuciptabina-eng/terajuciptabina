@@ -195,6 +195,54 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (req.method === 'POST' && String(req.body?.action || '') === 'provision') {
+      const role = String(req.body.role || '').toLowerCase();
+      const id = String(req.body.id || '').trim().toUpperCase();
+      const name = String(req.body.name || '').trim().slice(0,160);
+      const email = String(req.body.email || '').trim().toLowerCase();
+      const country = String(req.body.country || 'MY').trim().toUpperCase();
+      const expectedPrefix = role === 'homeowner' ? 'HME-' : role === 'contractor' ? 'CTR-' : '';
+      if (!expectedPrefix || !id.startsWith(expectedPrefix) || !/^(HME|CTR)-[A-Z0-9-]{6,40}$/.test(id) || !name || !validEmail(email) || !validCountry(country)) {
+        return res.status(400).json({ message: 'Invalid account provisioning details.' });
+      }
+      const existing = await github(pathFor(role, id));
+      if (existing.response.ok) {
+        let record;
+        try { record = JSON.parse(decodeGithubContent(existing.data)); } catch { return res.status(409).json({ message: 'Existing account record is invalid.' }); }
+        const storedId = String(record[idKey(role)] || '').toUpperCase();
+        const storedEmail = String(record.profile?.email || '').trim().toLowerCase();
+        if (record.role !== role || storedId !== id || (storedEmail && storedEmail !== email)) {
+          return res.status(409).json({ message: 'Account ID is already linked to a different account.' });
+        }
+        return res.status(200).json({ success: true, id, existing: true });
+      }
+      if (existing.response.status !== 404) return res.status(502).json({ message: 'Unable to check account data record.' });
+      const now = new Date().toISOString();
+      const record = {
+        schemaVersion: 1, recordType: 'user-account', storage: 'github-temporary',
+        role, country, [idKey(role)]: id,
+        profile: { name, email, phone: '' },
+        auth: { mode: 'cloudflare-auth', passwordStored: false },
+        state: 'active', plannerRecords: { build: [], renovation: [] },
+        createdAt: now, updatedAt: now
+      };
+      const created = await github(pathFor(role, id), {
+        method: 'PUT',
+        body: JSON.stringify({
+          message: 'Provision TERAJUWORKS data account ' + id,
+          content: Buffer.from(JSON.stringify(record, null, 2) + '\\n').toString('base64')
+        })
+      });
+      if (!created.response.ok) {
+        const check = await github(pathFor(role, id));
+        if (check.response.ok) {
+          let saved; try { saved = JSON.parse(decodeGithubContent(check.data)); } catch {}
+          if (saved?.role === role && String(saved[idKey(role)] || '').toUpperCase() === id && String(saved.profile?.email || '').toLowerCase() === email) return res.status(200).json({ success: true, id, existing: true });
+        }
+        return res.status(502).json({ message: 'Unable to create account data record.' });
+      }
+      return res.status(201).json({ success: true, id, existing: false });
+    }
     if (req.method === 'GET') {
       const role = String(req.query?.role || '').toLowerCase();
       const id = String(req.query?.id || '').trim().toUpperCase();
