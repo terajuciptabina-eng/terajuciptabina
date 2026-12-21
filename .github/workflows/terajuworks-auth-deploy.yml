@@ -1,0 +1,58 @@
+name: Deploy TerajuWorks Auth Worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: "Type DEPLOY to deploy the selected branch to production"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terajuworks-auth-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ inputs.confirm_production == 'DEPLOY' }}
+    name: Deploy auth Worker to Cloudflare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate deployment credentials
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AUTH_PROXY_SECRET: ${{ secrets.AUTH_PROXY_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID."; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN."; exit 1; }
+          test -n "$AUTH_PROXY_SECRET" || { echo "::error::Missing AUTH_PROXY_SECRET."; exit 1; }
+
+      - name: Deploy Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@latest deploy --config workers/auth/wrangler.toml
+
+      - name: Set Worker proxy secret
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AUTH_PROXY_SECRET: ${{ secrets.AUTH_PROXY_SECRET }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$AUTH_PROXY_SECRET" | npx --yes wrangler@latest secret put AUTH_PROXY_SECRET --config workers/auth/wrangler.toml
