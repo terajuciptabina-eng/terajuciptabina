@@ -26,7 +26,7 @@ test('legacy account GET defaults pre-country-feature accounts to Malaysia',asyn
 test('Cost Estimate API treats legacy account without country as Malaysia',async t=>{
  setup(t,legacy);
  const res=makeRes();
- await quotations({method:'GET',query:{role:'contractor',id:'CTR-TEST',plannerType:'build'},headers:{}},res);
+ await quotations({method:'GET',query:{role:'contractor',id:'CTR-TEST',plannerType:'build'},headers:{'x-teraju-auth-proxy-secret':'test-proxy-secret','x-teraju-account-role':'contractor','x-teraju-account-id':'CTR-TEST'}},res);
  assert.notEqual(res.statusCode,409);
 });
 
