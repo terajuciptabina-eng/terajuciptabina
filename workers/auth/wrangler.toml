@@ -7,7 +7,7 @@ keep_vars = true
 [[d1_databases]]
 binding = "DB"
 database_name = "terajuworks-auth"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "840cd1a0-53f9-4303-99b1-dcf0976ca49b"
 migrations_dir = "workers/auth/sql"
 [vars]
 APP_BASE_URL = "https://terajuworks.hellogomogie.com"
