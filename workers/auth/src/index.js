@@ -36,7 +36,7 @@ if(!a.email_verified_at){
  }
 }
 await e.DB.prepare("INSERT OR IGNORE INTO tw_oauth_identities(provider,provider_user_id,account_id) VALUES(?,?,?)").bind(provider,profile.id,a.id).run();
-const st=await session(e,a);return new Response(null,{status:302,headers:{Location:e.APP_BASE_URL+"/"+(s.role==="homeowner"?"homeowner.html":"contractor.html")+"?auth=success","Set-Cookie":cookie("tw_session",st,2592000)+"; "+cookie("tw_oauth","",0),"Cache-Control":"no-store"}});}
+const st=await session(e,a);const redirectHeaders=new Headers({Location:e.APP_BASE_URL+"/"+(s.role==="homeowner"?"homeowner.html":"contractor.html")+"?auth=success","Cache-Control":"no-store"});redirectHeaders.append("Set-Cookie",cookie("tw_session",st,2592000));redirectHeaders.append("Set-Cookie",cookie("tw_oauth","",0));return new Response(null,{status:302,headers:redirectHeaders});}
 
 const safeEq=(a,b)=>{if(!a||!b||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0;};
 async function adminOK(r,e){const got=(r.headers.get("Authorization")||"").replace(/^Bearer /i,"");return !!e.MIGRATION_SECRET&&safeEq(got,e.MIGRATION_SECRET);}
