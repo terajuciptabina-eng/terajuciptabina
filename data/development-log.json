@@ -1,5 +1,16 @@
 [
   {
+    "id": "DEV-20261222-08e54f8",
+    "date": "2026-12-22",
+    "title": "Use professional branded templates for account emails (#93)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Use professional branded templates for account emails (#93)",
+    "details": "Automatic entry from commit 08e54f8. Changed files: workers/auth/src/index.js.",
+    "commit": "08e54f8a314490b89cde76255ebc6c9905d0a570",
+    "updatedAt": "2026-12-21T16:00:34.774Z"
+  },
+  {
     "id": "DEV-20261221-dd8bf64",
     "date": "2026-12-21",
     "title": "ci: configure Resend API key for auth Worker",
