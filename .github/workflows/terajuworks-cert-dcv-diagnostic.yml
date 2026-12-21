@@ -1,4 +1,4 @@
-name: Diagnose TerajuWorks Auth Certificate
+name: Retry TerajuWorks Auth Certificate DCV
 
 on:
   push:
@@ -11,10 +11,10 @@ permissions:
   contents: read
 
 jobs:
-  inspect-certificate:
+  retry-dcv:
     runs-on: ubuntu-latest
     steps:
-      - name: Read Cloudflare certificate validation state
+      - name: Request another TXT validation attempt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
@@ -26,25 +26,22 @@ jobs:
           fi
           zones="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones?name=hellogomogie.com")"
           zone_id="$(printf '%s' "$zones" | jq -r '.result[0].id // empty')"
-          if [ -z "$zone_id" ]; then
-            printf '%s' "$zones" | jq '{success,errors,messages}'
-            echo "::error::Could not resolve zone"
+          [ -n "$zone_id" ] || { printf '%s' "$zones" | jq '{success,errors,messages}'; exit 1; }
+
+          pack_id="65c305a8-a298-4ec5-aaa1-8efc91053059"
+          before="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/$zone_id/ssl/certificate_packs/$pack_id")"
+          status="$(printf '%s' "$before" | jq -r '.result.status // empty')"
+          method="$(printf '%s' "$before" | jq -r '.result.validation_method // empty')"
+          hosts="$(printf '%s' "$before" | jq -c '.result.hosts // []')"
+          if [ "$status" != "pending_validation" ] || [ "$method" != "txt" ] || ! printf '%s' "$hosts" | grep -q 'auth.terajuworks.hellogomogie.com'; then
+            echo "::error::Certificate state changed; refusing to retry blindly"
+            printf '%s' "$before" | jq '{success,errors,result:{id:.result.id,status:.result.status,validation_method:.result.validation_method,hosts:.result.hosts}}'
             exit 1
           fi
-          verification="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/$zone_id/ssl/verification")"
-          packs="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/$zone_id/ssl/certificate_packs?status=all")"
-          echo "=== SSL verification response shape ==="
-          printf '%s' "$verification" | jq '{success,errors,result_type:(.result|type),result_keys:(.result|if type=="object" then keys else [] end)}'
-          echo "=== Matching certificate packs ==="
-          printf '%s' "$packs" | jq '
-            {
-              success,errors,
-              certificates: [
-                .result[]?
-                | select(any(.hosts[]?; contains("auth.terajuworks.hellogomogie.com")))
-                | {
-                    id,status,type,validation_method,certificate_authority,hosts,validation_errors,
-                    validation_records: [.validation_records[]? | {status,txt_name,cname,cname_target,http_url}]
-                  }
-              ]
-            }'
+
+          response="$(curl -fsS -X PATCH \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"validation_method":"txt"}' \
+            "https://api.cloudflare.com/client/v4/zones/$zone_id/ssl/verification/$pack_id")"
+          printf '%s' "$response" | jq '{success,errors,result:{id:.result.id,status:.result.status,validation_method:.result.validation_method,validation_errors:.result.validation_errors}}'
