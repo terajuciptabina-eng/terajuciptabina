@@ -77,6 +77,17 @@
     "updatedAt": "2026-12-21T18:12:59.452Z"
   },
   {
+    "id": "DEV-20261222-de5fc89",
+    "date": "2026-12-22",
+    "title": "fix(admin): show legacy migration panel above admin tools",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "fix(admin): show legacy migration panel above admin tools",
+    "details": "Automatic entry from commit de5fc89. Changed files: TerajuWorks/admin.html.",
+    "commit": "de5fc89bc547884b731e78b705a8389c2c84a29d",
+    "updatedAt": "2026-12-21T18:45:52.577Z"
+  },
+  {
     "id": "DEV-20261222-cf8adc1",
     "date": "2026-12-22",
     "title": "ONE-TIME-LEGACY-IMPORT",
