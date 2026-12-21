@@ -22,6 +22,17 @@
     "updatedAt": "2026-12-21T16:04:23.344Z"
   },
   {
+    "id": "DEV-20261222-e3059c3",
+    "date": "2026-12-22",
+    "title": "Skip manual migration job on automatic audit push (#102)",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "Skip manual migration job on automatic audit push (#102)",
+    "details": "Automatic entry from commit e3059c3. Changed files: .github/workflows/terajuworks-legacy-migration.yml.",
+    "commit": "e3059c3f8e46d68e4b35fbbc92adb6c9dee5602b",
+    "updatedAt": "2026-12-21T17:54:31.032Z"
+  },
+  {
     "id": "DEV-20261222-cd43fc9",
     "date": "2026-12-22",
     "title": "Add staged legacy account migration workflow (#97)",
