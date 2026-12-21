@@ -66,6 +66,17 @@
     "updatedAt": "2026-12-21T14:23:46.300Z"
   },
   {
+    "id": "DEV-20261221-8c51062",
+    "date": "2026-12-21",
+    "title": "TerajuWorks secure account authentication foundation",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "TerajuWorks secure account authentication foundation",
+    "details": "Automatic entry from commit 8c51062. Changed files: .github/workflows/terajuworks-auth-check.yml, .github/workflows/terajuworks-auth-d1.yml, api/auth.js, api/project-control.js, api/quotations.js, tests/auth-country-validation.test.js, tests/legacy-country-fail-closed.test.js, tests/project-control-country-isolation.test.js, tests/quotation-country-isolation.test.js, workers/auth/README.md, workers/auth/sql/0001_auth.sql, workers/auth/sql/0002_legacy_account_preservation.sql, workers/auth/sql/0003_legacy_activation_tracking.sql, workers/auth/sql/0004_legacy_record_chunks.sql, workers/auth/src/index.js, workers/auth/wrangler.toml.",
+    "commit": "8c51062cebc37f150f78fa2b7c324660a2bb0ce0",
+    "updatedAt": "2026-12-21T15:11:03.866Z"
+  },
+  {
     "id": "DEV-20261221-5fd03d2",
     "date": "2026-12-21",
     "title": "Configure auth Worker migration secret deployment",
