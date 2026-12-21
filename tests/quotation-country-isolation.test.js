@@ -5,6 +5,8 @@ import handler from '../api/quotations.js';
 const originalFetch = globalThis.fetch;
 const originalToken = process.env.GITHUB_TOKEN;
 const originalRepo = process.env.GITHUB_REPO;
+const originalProxySecret = process.env.TERAJU_AUTH_PROXY_SECRET;
+const proxyHeaders = {'x-teraju-auth-proxy-secret':'test-proxy-secret','x-teraju-account-role':'contractor','x-teraju-account-id':'CTR-TEST'};
 
 function response(status, data) {
   return { ok: status >= 200 && status < 300, status, async text() { return JSON.stringify(data); } };
@@ -15,6 +17,7 @@ function makeRes() {
 function setup(t, account) {
   process.env.GITHUB_TOKEN='test-token';
   process.env.GITHUB_REPO='terajuciptabina-eng/terajuciptabina';
+  process.env.TERAJU_AUTH_PROXY_SECRET='test-proxy-secret';
   globalThis.fetch=async (url, options={}) => {
     if(String(url).includes('/contents/data/users/contractors/CTR-TEST.json')) {
       return response(200,{sha:'account-sha',encoding:'base64',content:Buffer.from(JSON.stringify(account)).toString('base64')});
@@ -22,7 +25,7 @@ function setup(t, account) {
     if(options.method==='PUT') return response(200,{content:{sha:'saved-sha'}});
     return response(404,{message:'Not found'});
   };
-  t.after(()=>{globalThis.fetch=originalFetch;if(originalToken===undefined)delete process.env.GITHUB_TOKEN;else process.env.GITHUB_TOKEN=originalToken;if(originalRepo===undefined)delete process.env.GITHUB_REPO;else process.env.GITHUB_REPO=originalRepo;});
+  t.after(()=>{globalThis.fetch=originalFetch;if(originalToken===undefined)delete process.env.GITHUB_TOKEN;else process.env.GITHUB_TOKEN=originalToken;if(originalRepo===undefined)delete process.env.GITHUB_REPO;else process.env.GITHUB_REPO=originalRepo;if(originalProxySecret===undefined)delete process.env.TERAJU_AUTH_PROXY_SECRET;else process.env.TERAJU_AUTH_PROXY_SECRET=originalProxySecret;});
 }
 
 test('Cost Estimate GET quarantines country-mismatched records instead of relabelling them', async t => {
@@ -33,7 +36,7 @@ test('Cost Estimate GET quarantines country-mismatched records instead of relabe
   ]}};
   setup(t,account);
   const res=makeRes();
-  await handler({method:'GET',query:{role:'contractor',id:'CTR-TEST',plannerType:'build'}},res);
+  await handler({method:'GET',query:{role:'contractor',id:'CTR-TEST',plannerType:'build'} ,headers:proxyHeaders},res);
   assert.equal(res.statusCode,200);
   assert.deepEqual(res.body.quotations.map(q=>q.quotationId),['SG-OK']);
   assert.equal(res.body.country,'SG');
