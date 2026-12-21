@@ -2,7 +2,7 @@ name: TerajuWorks Auth D1 Migrations
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/terajuciptabina-secure-auth]
     paths:
       - "workers/auth/sql/**"
       - "workers/auth/wrangler.toml"
