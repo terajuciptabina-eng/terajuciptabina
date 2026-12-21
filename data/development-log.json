@@ -11,6 +11,17 @@
     "updatedAt": "2026-12-21T18:58:47.790Z"
   },
   {
+    "id": "DEV-20261222-fe214c3",
+    "date": "2026-12-22",
+    "title": "Fix Facebook App Secret Proof Web Crypto HMAC import (#131)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Fix Facebook App Secret Proof Web Crypto HMAC import (#131)",
+    "details": "Automatic entry from commit fe214c3. Changed files: tests/terajuworks-oauth-state.test.js, workers/auth/src/index.js.",
+    "commit": "fe214c3ffcdf03d135bb4cfab22acd34cb1657e4",
+    "updatedAt": "2026-12-21T19:05:18.380Z"
+  },
+  {
     "id": "DEV-20261222-f594e68",
     "date": "2026-12-22",
     "title": "Diagnose TerajuWorks legacy preview source failure",
