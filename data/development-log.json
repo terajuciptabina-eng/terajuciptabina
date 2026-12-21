@@ -220,6 +220,17 @@
     "updatedAt": "2026-12-21T18:11:34.138Z"
   },
   {
+    "id": "DEV-20261222-85d79b7",
+    "date": "2026-12-22",
+    "title": "fix(admin): serve current admin control panel at root entry",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "fix(admin): serve current admin control panel at root entry",
+    "details": "Automatic entry from commit 85d79b7. Changed files: admin.html.",
+    "commit": "85d79b712bbd505e494d15cf5a548ab71c5ee0bd",
+    "updatedAt": "2026-12-21T18:59:43.944Z"
+  },
+  {
     "id": "DEV-20261222-7a82399",
     "date": "2026-12-22",
     "title": "Expose safe OAuth callback stage diagnostics (#127)",
