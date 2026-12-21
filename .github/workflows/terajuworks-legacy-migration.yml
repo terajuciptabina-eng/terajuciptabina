@@ -81,7 +81,9 @@ jobs:
           npx --yes wrangler@4 d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT 'notified' AS metric, COUNT(*) AS value FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='notified';" --json
           npx --yes wrangler@4 d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT 'active' AS metric, COUNT(*) AS value FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND legacy_status='active';" --json
           npx --yes wrangler@4 d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT 'with_password' AS metric, COUNT(*) AS value FROM tw_accounts WHERE legacy_account_id IS NOT NULL AND password_hash IS NOT NULL;" --json
-          echo "Read-only audit complete; no database rows modified."  migration:
+          echo "Read-only audit complete; no database rows modified."
+
+  migration:
     if: ${{ github.event_name == 'workflow_dispatch' }}
     name: Run one explicitly selected migration stage
     runs-on: ubuntu-latest
