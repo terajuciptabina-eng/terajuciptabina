@@ -19,7 +19,7 @@ Create a D1 database named `terajuworks-auth`, then set its actual ID in `worker
 
 Set Worker secrets:
 - `MIGRATION_SECRET` — long random secret used only for migration admin endpoints.
-- `AUTH_PROXY_SECRET` — long random secret shared with the Vercel environment variable `TERAJU_AUTH_PROXY_SECRET`; this authenticates Worker-to-Vercel API proxy calls. Never expose it to browser code.
+- `AUTH_PROXY_SECRET` — long random secret shared with the Vercel environment variable `TERAJU_AUTH_PROXY_SECRET`; this authenticates Worker-to-Vercel API proxy calls. Never expose it to browser code.\n\nThe Vercel API project must also have `TERAJU_AUTH_PROXY_SECRET` set to the exact same value. Without both copies, the authenticated proxy fails closed.
 - `RESEND_API_KEY` — verified Resend API key authorized to send from the TerajuWorks domain.
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — Google OAuth credentials with callback `https://auth.terajuworks.hellogomogie.com/auth/oauth/google/callback`.
 - `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` — Facebook OAuth credentials with callback `https://auth.terajuworks.hellogomogie.com/auth/oauth/facebook/callback`.
