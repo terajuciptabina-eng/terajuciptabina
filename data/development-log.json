@@ -1,5 +1,16 @@
 [
   {
+    "id": "DEV-20261221-be1ac3f",
+    "date": "2026-12-21",
+    "title": "Fix auth Worker paths relative to Wrangler config",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Fix auth Worker paths relative to Wrangler config",
+    "details": "Automatic entry from commit be1ac3f. Changed files: workers/auth/wrangler.toml.",
+    "commit": "be1ac3f2a81bb01d29d7068584eef9b9c56c1b09",
+    "updatedAt": "2026-12-21T13:50:52.953Z"
+  },
+  {
     "id": "DEV-20261220-0cd581c",
     "date": "2026-12-20",
     "title": "Add Folio to Teraju Ciptabina products and digital solutions",
