@@ -31,3 +31,12 @@ test("Facebook App Secret Proof imports the HMAC key with the Web Crypto signatu
   assert.match(source, /crypto\.subtle\.importKey\("raw",enc\.encode\(e\.FACEBOOK_APP_SECRET\),\{name:"HMAC",hash:"SHA-256"\},false,\["sign"\]\)/);
   assert.doesNotMatch(source, /importKey\("raw",enc\.encode\(e\.FACEBOOK_APP_SECRET\),"HMAC",\{/);
 });
+
+
+test("First-time verified OAuth users are registered instead of redirected to password signup", async () => {
+  const source = await readFile(new URL("../workers/auth/src/index.js", import.meta.url), "utf8");
+  assert.match(source, /stage="create_oauth_account";const accountId=/);
+  assert.match(source, /INSERT OR IGNORE INTO tw_accounts\(id,role,full_name,email,country,email_verified_at\)/);
+  assert.doesNotMatch(source, /oauth=signup_required/);
+  assert.match(source, /stage="link_identity";await e\.DB\.prepare\("INSERT OR IGNORE INTO tw_oauth_identities/);
+});
