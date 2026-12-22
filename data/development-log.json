@@ -440,6 +440,17 @@
     "updatedAt": "2026-12-22T05:26:16.057Z"
   },
   {
+    "id": "DEV-20261222-ca22c50",
+    "date": "2026-12-22",
+    "title": "fix: accept existing admin password header on D1 APIs",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: accept existing admin password header on D1 APIs",
+    "details": "Automatic entry from commit ca22c50. Changed files: workers/api/src/contractor-market.js.",
+    "commit": "ca22c50752966684b0a086538140c97fadbecfdb",
+    "updatedAt": "2026-12-22T05:47:09.895Z"
+  },
+  {
     "id": "DEV-20261222-c7c726b",
     "date": "2026-12-22",
     "title": "ONE-TIME-LEGACY-SEND-BATCH-7",
