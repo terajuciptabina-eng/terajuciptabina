@@ -2277,6 +2277,17 @@
     "updatedAt": "2026-12-22T05:11:11.295Z"
   },
   {
+    "id": "DEV-20261222-1c973bb",
+    "date": "2026-12-22",
+    "title": "docs: record Cloudflare API cutover and retired serverless deployment surface",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: record Cloudflare API cutover and retired serverless deployment surface",
+    "details": "Automatic entry from commit 1c973bb. Changed files: docs/cloudflare-migration.md.",
+    "commit": "1c973bbd44adf24f1bd4edf2cea019392399c04c",
+    "updatedAt": "2026-12-22T06:14:36.545Z"
+  },
+  {
     "id": "DEV-20261222-1ae299c",
     "date": "2026-12-22",
     "title": "fix: distinguish project progress records from project control records",
