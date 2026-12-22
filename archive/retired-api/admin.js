@@ -40,11 +40,11 @@ export default async function handler(req,res){
       if(req.method==='POST'){
         stats.totalVisitors=Math.max(0,Number(stats.totalVisitors)||0)+1;
         stats.daily[today]=Math.max(0,Number(stats.daily[today])||0)+1;
-        // Vercel supplies coarse IP geolocation headers. Never persist the IP address.
+        // The retired adapter no longer collects provider-specific geolocation headers.
         const cleanLocation=value=>{try{return decodeURIComponent(String(value||'').replace(/\+/g,' ')).replace(/[<>\r\n]/g,'').trim().slice(0,80)}catch{return ''}};
-        const country=cleanLocation(req.headers['x-vercel-ip-country'])||'Unknown';
-        const region=cleanLocation(req.headers['x-vercel-ip-country-region']);
-        const city=cleanLocation(req.headers['x-vercel-ip-city']);
+        const country=cleanLocation(req.headers['cf-ipcountry'])||'Unknown';
+        const region=cleanLocation(req.headers['cf-region']);
+        const city=cleanLocation(req.headers['cf-ipcity']);
         const locationLabel=[city,region,country].filter(Boolean).join(', ')||'Unknown';
         stats.locations[locationLabel]=Math.max(0,Number(stats.locations[locationLabel])||0)+1;
         const payload={message:'Record Arqenvo visitor '+today,branch:analyticsBranch,content:Buffer.from(JSON.stringify(stats,null,2),'utf8').toString('base64')};
