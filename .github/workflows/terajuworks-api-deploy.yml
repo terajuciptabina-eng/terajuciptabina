@@ -85,6 +85,11 @@ jobs:
               API_STATUS="$(curl --silent --show-error --output /tmp/terajuworks-api-auth-smoke.json --write-out '%{http_code}' "$WORKER_URL/api/auth?role=contractor&id=CTR-00000000-TEST" -H "X-Teraju-Auth-Proxy-Secret: $AUTH_PROXY_SECRET" -H "X-Teraju-Account-Role: contractor" -H "X-Teraju-Account-Id: CTR-00000000-TEST")"
               test "$API_STATUS" = "404" || { cat /tmp/terajuworks-api-auth-smoke.json; echo "::error::D1 account API gateway smoke test expected 404 for a non-existent test ID, received $API_STATUS."; exit 1; }
               echo "TERAJUWORKS_API_HEALTH=$WORKER_URL/health"
+              CUSTOM_URL="https://api.hellogomogie.com"
+              curl --fail --silent --show-error "$CUSTOM_URL/health" -o /tmp/terajuworks-api-custom-health.json
+              cat /tmp/terajuworks-api-custom-health.json
+              grep -q '"ok":true' /tmp/terajuworks-api-custom-health.json
+              echo "TERAJUWORKS_API_CUSTOM_DOMAIN=$CUSTOM_URL"
               echo "TERAJUWORKS_API_AUTH_GATEWAY=PASS"
               for route in "/api/quotations?role=contractor&id=CTR-00000000-TEST&plannerType=build" "/api/project-control?role=contractor&id=CTR-00000000-TEST&plannerType=build&quotationId=QT-TEST"; do
                 status="$(curl --silent --output /dev/null --write-out '%{http_code}' "$WORKER_URL$route" -H "X-Teraju-Auth-Proxy-Secret: $AUTH_PROXY_SECRET" -H "X-Teraju-Account-Role: contractor" -H "X-Teraju-Account-Id: CTR-00000000-TEST")"
