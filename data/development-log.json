@@ -627,6 +627,17 @@
     "updatedAt": "2026-12-22T05:17:12.661Z"
   },
   {
+    "id": "DEV-20261222-b5a42a3",
+    "date": "2026-12-22",
+    "title": "feat: add Cloudflare custom API hostname for TerajuWorks",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: add Cloudflare custom API hostname for TerajuWorks",
+    "details": "Automatic entry from commit b5a42a3. Changed files: workers/api/wrangler.toml.",
+    "commit": "b5a42a380b800b86707a01674a4e9d4291a3b920",
+    "updatedAt": "2026-12-22T05:38:35.063Z"
+  },
+  {
     "id": "DEV-20261222-b4dd304",
     "date": "2026-12-22",
     "title": "Add stage diagnostics for legacy import failures (#106)",
