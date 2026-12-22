@@ -1089,6 +1089,17 @@
     "updatedAt": "2026-12-22T03:00:51.390Z"
   },
   {
+    "id": "DEV-20261222-03bfe9a",
+    "date": "2026-12-22",
+    "title": "ci: verify legacy owner column in application staging schema",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ci: verify legacy owner column in application staging schema",
+    "details": "Automatic entry from commit 03bfe9a. Changed files: .github/workflows/terajuworks-auth-d1.yml.",
+    "commit": "03bfe9a83759f8f96d92103d65f268475fb4a86e",
+    "updatedAt": "2026-12-22T04:56:57.980Z"
+  },
+  {
     "id": "DEV-20261221-dd8bf64",
     "date": "2026-12-21",
     "title": "ci: configure Resend API key for auth Worker",
