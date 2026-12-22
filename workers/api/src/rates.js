@@ -48,8 +48,9 @@ export async function handleRates(request,env,cors){
     let current=JSON.parse(stored.text);
     current=await normalizeLegacyRates(env,current);
     if(request.method==="GET")return json({rateSet:current,sha:stored.sha,state:state||"default",repo:"cloudflare-d1"},200,cors);
-    const supplied=String(request.headers.get("X-Admin-Key")||"").trim();
-    if(!env.ADMIN_KEY||!supplied||supplied!==env.ADMIN_KEY)return json({message:"Unauthorized."},401,cors);
+    const supplied=String(request.headers.get("X-Admin-Key")||request.headers.get("X-Admin-Password")||"").trim();
+    const expected=String(env.ADMIN_KEY||env.ADMIN_PASSWORD||"").trim();
+    if(!expected||!supplied||supplied!==expected)return json({message:"Unauthorized."},401,cors);
     const body=await request.json().catch(()=>({}));
     const incoming=body.rates;
     if(!incoming||typeof incoming!=="object"||Array.isArray(incoming))return json({message:"Invalid rates payload."},400,cors);
