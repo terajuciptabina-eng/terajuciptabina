@@ -1067,6 +1067,17 @@
     "updatedAt": "2026-12-22T06:00:53.444Z"
   },
   {
+    "id": "DEV-20261222-82718bc",
+    "date": "2026-12-22",
+    "title": "test: point legacy API contract checks at archived handlers",
+    "module": "General",
+    "status": "Completed",
+    "summary": "test: point legacy API contract checks at archived handlers",
+    "details": "Automatic entry from commit 82718bc. Changed files: tests/cors-origin.test.js.",
+    "commit": "82718bcdc508220cebde286d325cf96273417aa7",
+    "updatedAt": "2026-12-22T06:08:38.476Z"
+  },
+  {
     "id": "DEV-20261222-81d8518",
     "date": "2026-12-22",
     "title": "ci: configure auth proxy secret for D1 account API",
