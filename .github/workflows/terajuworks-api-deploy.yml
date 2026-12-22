@@ -62,10 +62,10 @@ jobs:
               test "$API_STATUS" = "404" || { cat /tmp/terajuworks-api-auth-smoke.json; echo "::error::D1 account API gateway smoke test expected 404 for a non-existent test ID, received $API_STATUS."; exit 1; }
               echo "TERAJUWORKS_API_HEALTH=$WORKER_URL/health"
               echo "TERAJUWORKS_API_AUTH_GATEWAY=PASS"
-              for route in "/api/quotations" "/api/project-control"; do
-                status="$(curl --silent --output /dev/null --write-out '%{http_code}' "$WORKER_URL$route")"
-                if [ "$status" != "401" ]; then
-                  echo "::error::Expected authenticated gateway HTTP 401 for $route, received $status."
+              for route in "/api/quotations?role=contractor&id=CTR-00000000-TEST&plannerType=build" "/api/project-control?role=contractor&id=CTR-00000000-TEST&plannerType=build&quotationId=QT-TEST"; do
+                status="$(curl --silent --output /dev/null --write-out '%{http_code}' "$WORKER_URL$route" -H "X-Teraju-Auth-Proxy-Secret: $AUTH_PROXY_SECRET" -H "X-Teraju-Account-Role: contractor" -H "X-Teraju-Account-Id: CTR-00000000-TEST")"
+                if [ "$status" != "404" ]; then
+                  echo "::error::Expected D1-backed not-found HTTP 404 for a non-existent test account, received $status for $route."
                   exit 1
                 fi
                 echo "TERAJUWORKS_API_ROUTE_READY=$route HTTP $status"
