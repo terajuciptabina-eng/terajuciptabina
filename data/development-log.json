@@ -902,6 +902,17 @@
     "updatedAt": "2026-12-22T05:18:41.034Z"
   },
   {
+    "id": "DEV-20261222-985bbb3",
+    "date": "2026-12-22",
+    "title": "test: point legacy API contract checks at archived handlers",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "test: point legacy API contract checks at archived handlers",
+    "details": "Automatic entry from commit 985bbb3. Changed files: tests/admin-insights-api.test.js.",
+    "commit": "985bbb359f36c42712bb745b3ba359654a8c5198",
+    "updatedAt": "2026-12-22T06:08:41.206Z"
+  },
+  {
     "id": "DEV-20261222-984d74e",
     "date": "2026-12-22",
     "title": "test: add live auth-gateway smoke check for D1 API Worker",
