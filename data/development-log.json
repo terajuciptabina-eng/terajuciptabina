@@ -792,6 +792,17 @@
     "updatedAt": "2026-12-21T18:21:13.015Z"
   },
   {
+    "id": "DEV-20261222-24d6b19",
+    "date": "2026-12-22",
+    "title": "ci: add read-only Cloudflare D1 and R2 preflight",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ci: add read-only Cloudflare D1 and R2 preflight",
+    "details": "Automatic entry from commit 24d6b19. Changed files: .github/workflows/terajuworks-cloudflare-preflight.yml.",
+    "commit": "24d6b198560a39113b6ea914933ca8b51f2f3391",
+    "updatedAt": "2026-12-22T04:47:25.337Z"
+  },
+  {
     "id": "DEV-20261222-24cfe2c",
     "date": "2026-12-22",
     "title": "Post-import read-only D1 verification",
