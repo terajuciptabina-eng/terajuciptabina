@@ -418,6 +418,17 @@
     "updatedAt": "2026-12-21T17:56:29.250Z"
   },
   {
+    "id": "DEV-20261222-c1bdbc6",
+    "date": "2026-12-22",
+    "title": "feat: port global calculation rules master to D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: port global calculation rules master to D1",
+    "details": "Automatic entry from commit c1bdbc6. Changed files: workers/api/src/calculation-rules.js.",
+    "commit": "c1bdbc6cedac89fe1a508c970873f230900ac840",
+    "updatedAt": "2026-12-22T05:23:14.674Z"
+  },
+  {
     "id": "DEV-20261222-c19fa64",
     "date": "2026-12-22",
     "title": "Delete contractor CTR-20261203-DU5G from admin database",
