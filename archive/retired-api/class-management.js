@@ -120,23 +120,8 @@ export default async function handler(req,res){
     throw new Error('Unable to update class registration.');
   }
 
-  async function uploadStudentDocument(item,document){
-    const token=String(process.env.BLOB_READ_WRITE_TOKEN||'').trim();
-    if(!token)throw new Error('Student document storage is not configured.');
-    const filename=String(document.name||'student-document').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,160);
-    const pathname='archicad-student-documents/'+item.id+'/'+filename;
-    const response=await fetch('https://blob.vercel-storage.com/?pathname='+encodeURIComponent(pathname),{
-      method:'PUT',
-      headers:{
-        Authorization:'Bearer '+token,
-        'x-api-version':'7',
-        'Content-Type':String(document.type||'application/octet-stream'),
-        'x-vercel-blob-access':'private'
-      },
-      body:Buffer.from(String(document.data||''),'base64')
-    });
-    if(!response.ok)throw new Error('Unable to store student verification document.');
-    return{pathname,uploadedAt:new Date().toISOString(),originalName:filename,mimeType:String(document.type||'')};
+  async function uploadStudentDocument(){
+    throw new Error('Legacy student document adapter is retired. Use the active Cloudflare R2 storage service.');
   }
 
   async function getRegistration(id){
