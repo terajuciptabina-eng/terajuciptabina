@@ -2156,6 +2156,17 @@
     "updatedAt": "2026-12-22T05:35:20.455Z"
   },
   {
+    "id": "DEV-20261222-2330be2",
+    "date": "2026-12-22",
+    "title": "chore: point legacy frontend mirror to Cloudflare API",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "chore: point legacy frontend mirror to Cloudflare API",
+    "details": "Automatic entry from commit 2330be2. Changed files: TerajuWorks/admin-insights.html.",
+    "commit": "2330be292f78d45c0e3558ba1af9e8e15a0c7932",
+    "updatedAt": "2026-12-22T06:13:45.979Z"
+  },
+  {
     "id": "DEV-20261222-21c7ea9",
     "date": "2026-12-22",
     "title": "Provision TERAJUWORKS data account HME-20261221-23DC62",
