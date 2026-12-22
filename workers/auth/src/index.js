@@ -154,7 +154,7 @@ async function provisionLegacyAccount(e,a){
 
 
 async function saveLegacyAccountRecord(e,a,record){
- const text=JSON.stringify(record,null,2)+"\\n",chars=Array.from(text),chunks=[];
+ const text=JSON.stringify(record,null,2)+"\n",chars=Array.from(text),chunks=[];
  for(let i=0;i<chars.length;i+=120000)chunks.push(chars.slice(i,i+120000).join(""));
  if(!chunks.length)chunks.push("");
  await e.DB.batch([
@@ -252,8 +252,8 @@ if(u.pathname==="/auth/logout"&&r.method==="POST"){const t=decodeURIComponent(ge
 
 if(u.pathname==="/auth/legacy-signup"&&r.method==="POST"){
  const b=await r.json().catch(()=>({})),role=String(b.role||"").toLowerCase(),email=String(b.email||"").trim().toLowerCase(),name=String(b.name||"").trim().slice(0,160),phone=String(b.phone||"").trim(),country=String(b.country||"").trim().toUpperCase();
- const dialCodes={MY:"60",SG:"65",ID:"62",TH:"66",PH:"63",VN:"84",BN:"673"},dial=dialCodes[country]||"",digits=phone.replace(/\\D/g,""),normalized=phone.startsWith("+")?"+"+digits:digits.startsWith(dial)?"+"+digits:"+"+dial+digits.replace(/^0+/,""),national=normalized.slice(dial.length+1);
- if(!roleOK(role)||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)||name.length<2||!dial||!normalized.startsWith("+"+dial)||!/^\\d{7,12}$/.test(national)||/^(\\d)\\1+$/.test(national)||(country==="MY"&&national==="123456789"))return json({error:"Enter a valid name, email, phone number and country."},400,h);
+ const dialCodes={MY:"60",SG:"65",ID:"62",TH:"66",PH:"63",VN:"84",BN:"673"},dial=dialCodes[country]||"",digits=phone.replace(/\D/g,""),normalized=phone.startsWith("+")?"+"+digits:digits.startsWith(dial)?"+"+digits:"+"+dial+digits.replace(/^0+/,""),national=normalized.slice(dial.length+1);
+ if(!roleOK(role)||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||name.length<2||!dial||!normalized.startsWith("+"+dial)||!/^\d{7,12}$/.test(national)||/^(\d)\1+$/.test(national)||(country==="MY"&&national==="123456789"))return json({error:"Enter a valid name, email, phone number and country."},400,h);
  if(!await rate(e,r,"legacy-signup"))return json({error:"Try again later."},429,h);
  if(await e.DB.prepare("SELECT id FROM tw_accounts WHERE email=? COLLATE NOCASE").bind(email).first())return json({error:"Unable to create account with these details."},409,h);
  let id="";
