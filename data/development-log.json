@@ -1133,6 +1133,17 @@
     "updatedAt": "2026-12-22T03:49:51.631Z"
   },
   {
+    "id": "DEV-20261222-6e519f1",
+    "date": "2026-12-22",
+    "title": "cutover: route authenticated TerajuWorks data API through Cloudflare Worker",
+    "module": "General",
+    "status": "Completed",
+    "summary": "cutover: route authenticated TerajuWorks data API through Cloudflare Worker",
+    "details": "Automatic entry from commit 6e519f1. Changed files: workers/auth/wrangler.toml.",
+    "commit": "6e519f152efb60b42a104747f78dba9723f84c79",
+    "updatedAt": "2026-12-22T05:42:17.695Z"
+  },
+  {
     "id": "DEV-20261222-6c97fc1",
     "date": "2026-12-22",
     "title": "backup: snapshot D1 after application data schema extension",
