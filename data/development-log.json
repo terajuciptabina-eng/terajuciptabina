@@ -473,6 +473,17 @@
     "updatedAt": "2026-12-21T18:02:59.293Z"
   },
   {
+    "id": "DEV-20261222-b12ca43",
+    "date": "2026-12-22",
+    "title": "fix: pass auth proxy secret to API Worker deployment",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "fix: pass auth proxy secret to API Worker deployment",
+    "details": "Automatic entry from commit b12ca43. Changed files: .github/workflows/terajuworks-api-deploy.yml.",
+    "commit": "b12ca43cc0048c422f3d04daa1e5f2a4eebf1f0f",
+    "updatedAt": "2026-12-22T05:08:50.153Z"
+  },
+  {
     "id": "DEV-20261222-aeb7556",
     "date": "2026-12-22",
     "title": "ci: back up TerajuWorks D1 into private R2",
