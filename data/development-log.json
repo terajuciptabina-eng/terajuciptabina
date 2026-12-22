@@ -495,6 +495,17 @@
     "updatedAt": "2026-12-21T18:12:38.579Z"
   },
   {
+    "id": "DEV-20261222-38278a0",
+    "date": "2026-12-22",
+    "title": "Delete homeowner HME-20261221-23DC62 from admin database",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Delete homeowner HME-20261221-23DC62 from admin database",
+    "details": "Automatic entry from commit 38278a0. Changed files: data/users/homeowners/HME-20261221-23DC62.json.",
+    "commit": "38278a07656f704d9fcd0043b491e5da54c869d6",
+    "updatedAt": "2026-12-22T03:01:25.205Z"
+  },
+  {
     "id": "DEV-20261222-37bab9c",
     "date": "2026-12-22",
     "title": "Fix intermittent TerajuWorks OAuth state lookup (#124)",
