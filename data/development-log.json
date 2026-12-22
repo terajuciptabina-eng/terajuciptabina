@@ -2057,6 +2057,17 @@
     "updatedAt": "2026-12-22T04:56:57.980Z"
   },
   {
+    "id": "DEV-20261222-0355a93",
+    "date": "2026-12-22",
+    "title": "test: cover Cloudflare legacy ID signup login and API cutover",
+    "module": "General",
+    "status": "Completed",
+    "summary": "test: cover Cloudflare legacy ID signup login and API cutover",
+    "details": "Automatic entry from commit 0355a93. Changed files: tests/terajuworks-oauth-state.test.js.",
+    "commit": "0355a93b90aaed8ae12ec5995f054cfe035ce266",
+    "updatedAt": "2026-12-22T05:42:22.241Z"
+  },
+  {
     "id": "DEV-20261221-dd8bf64",
     "date": "2026-12-21",
     "title": "ci: configure Resend API key for auth Worker",
