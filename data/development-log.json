@@ -869,6 +869,17 @@
     "updatedAt": "2026-12-22T05:16:02.443Z"
   },
   {
+    "id": "DEV-20261222-a727acc",
+    "date": "2026-12-22",
+    "title": "chore: replace legacy API origin with Cloudflare API",
+    "module": "Cost Estimate",
+    "status": "Completed",
+    "summary": "chore: replace legacy API origin with Cloudflare API",
+    "details": "Automatic entry from commit a727acc. Changed files: TerajuWorks/quotation-quantity-fix.js.",
+    "commit": "a727acc8bdef22a5c9e13c8b462097bed2fa97be",
+    "updatedAt": "2026-12-22T06:14:11.938Z"
+  },
+  {
     "id": "DEV-20261222-a507583",
     "date": "2026-12-22",
     "title": "test: verify D1-backed Archicad class slot reads",
