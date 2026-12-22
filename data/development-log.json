@@ -616,6 +616,17 @@
     "updatedAt": "2026-12-22T05:16:02.443Z"
   },
   {
+    "id": "DEV-20261222-a507583",
+    "date": "2026-12-22",
+    "title": "test: verify D1-backed Archicad class slot reads",
+    "module": "General",
+    "status": "Completed",
+    "summary": "test: verify D1-backed Archicad class slot reads",
+    "details": "Automatic entry from commit a507583. Changed files: tests/terajuworks-api-worker.test.js.",
+    "commit": "a50758371c24097e5731b070d7bd0aca5e02a5a8",
+    "updatedAt": "2026-12-22T05:22:06.526Z"
+  },
+  {
     "id": "DEV-20261222-a26341c",
     "date": "2026-12-22",
     "title": "Add TerajuWorks zero-Vercel migration foundation",
