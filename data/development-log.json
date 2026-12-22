@@ -594,6 +594,17 @@
     "updatedAt": "2026-12-21T18:59:43.944Z"
   },
   {
+    "id": "DEV-20261222-81d8518",
+    "date": "2026-12-22",
+    "title": "ci: configure auth proxy secret for D1 account API",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ci: configure auth proxy secret for D1 account API",
+    "details": "Automatic entry from commit 81d8518. Changed files: .github/workflows/terajuworks-api-deploy.yml.",
+    "commit": "81d85184ef16edabbcaf15cb0ee9c352c5eabfdb",
+    "updatedAt": "2026-12-22T05:08:35.518Z"
+  },
+  {
     "id": "DEV-20261222-802b2d8",
     "date": "2026-12-22",
     "title": "fix(auth): honour selected workspace for linked OAuth identities (#141)",
