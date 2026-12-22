@@ -297,6 +297,17 @@
     "updatedAt": "2026-12-21T19:18:32.224Z"
   },
   {
+    "id": "DEV-20261222-906734a",
+    "date": "2026-12-22",
+    "title": "Allow production works.hellogomogie.com origin for authenticated API (#134)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Allow production works.hellogomogie.com origin for authenticated API (#134)",
+    "details": "Automatic entry from commit 906734a. Changed files: workers/auth/src/index.js.",
+    "commit": "906734a1d21c9e61ba3644a4832f9b3562dff7ef",
+    "updatedAt": "2026-12-22T02:31:22.722Z"
+  },
+  {
     "id": "DEV-20261222-85d79b7",
     "date": "2026-12-22",
     "title": "fix(admin): serve current admin control panel at root entry",
