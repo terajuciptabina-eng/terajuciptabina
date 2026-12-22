@@ -484,6 +484,17 @@
     "updatedAt": "2026-12-22T03:05:01.793Z"
   },
   {
+    "id": "DEV-20261222-bad15a9",
+    "date": "2026-12-22",
+    "title": "feat: port floor plan extraction API to Cloudflare Worker",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: port floor plan extraction API to Cloudflare Worker",
+    "details": "Automatic entry from commit bad15a9. Changed files: workers/api/src/floor-plan-ai.js.",
+    "commit": "bad15a9ff3a5342762a9d9f9faf6f8581f87e443",
+    "updatedAt": "2026-12-22T05:22:04.171Z"
+  },
+  {
     "id": "DEV-20261222-b990698",
     "date": "2026-12-22",
     "title": "chore: verify completed D1 application-data import",
