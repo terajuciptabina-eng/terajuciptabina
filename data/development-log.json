@@ -308,6 +308,17 @@
     "updatedAt": "2026-12-21T19:04:06.449Z"
   },
   {
+    "id": "DEV-20261222-d8d2412",
+    "date": "2026-12-22",
+    "title": "feat: port TerajuWorks admin database operations to D1",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "feat: port TerajuWorks admin database operations to D1",
+    "details": "Automatic entry from commit d8d2412. Changed files: workers/api/src/admin.js.",
+    "commit": "d8d2412f30645068777d9be989740d40ce568a4b",
+    "updatedAt": "2026-12-22T05:26:00.050Z"
+  },
+  {
     "id": "DEV-20261222-d587bf9",
     "date": "2026-12-22",
     "title": "fix: write valid newline-terminated class records to D1",
