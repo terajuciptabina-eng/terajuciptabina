@@ -2156,6 +2156,17 @@
     "updatedAt": "2026-12-21T19:00:42.277Z"
   },
   {
+    "id": "DEV-20261222-2f71984",
+    "date": "2026-12-22",
+    "title": "chore: remove retired Vercel endpoint references",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "chore: remove retired Vercel endpoint references",
+    "details": "Automatic entry from commit 2f71984. Changed files: TerajuWorks/admin-rate-comparison.html.",
+    "commit": "2f719848c81be518e17ead40756d2936adf172a8",
+    "updatedAt": "2026-12-22T08:32:15.493Z"
+  },
+  {
     "id": "DEV-20261222-2e97ca5",
     "date": "2026-12-22",
     "title": "test: point legacy API contract checks at archived handlers",
