@@ -1298,6 +1298,17 @@
     "updatedAt": "2026-12-22T04:55:57.579Z"
   },
   {
+    "id": "DEV-20261222-289e1ca",
+    "date": "2026-12-22",
+    "title": "test: cover project control D1 missing-account response",
+    "module": "General",
+    "status": "Completed",
+    "summary": "test: cover project control D1 missing-account response",
+    "details": "Automatic entry from commit 289e1ca. Changed files: tests/terajuworks-api-worker.test.js.",
+    "commit": "289e1ca83e9025fe31e0bceb74a58dbeae116707",
+    "updatedAt": "2026-12-22T05:19:32.196Z"
+  },
+  {
     "id": "DEV-20261222-24d6b19",
     "date": "2026-12-22",
     "title": "ci: add read-only Cloudflare D1 and R2 preflight",
