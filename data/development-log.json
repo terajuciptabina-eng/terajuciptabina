@@ -429,6 +429,17 @@
     "updatedAt": "2026-12-21T18:59:43.944Z"
   },
   {
+    "id": "DEV-20261222-802b2d8",
+    "date": "2026-12-22",
+    "title": "fix(auth): honour selected workspace for linked OAuth identities (#141)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix(auth): honour selected workspace for linked OAuth identities (#141)",
+    "details": "Automatic entry from commit 802b2d8. Changed files: workers/auth/src/index.js.",
+    "commit": "802b2d8bd52835cf9cdd6d7a2232467fe80d22b7",
+    "updatedAt": "2026-12-22T03:55:57.331Z"
+  },
+  {
     "id": "DEV-20261222-7b2a5ed",
     "date": "2026-12-22",
     "title": "Make admin account deletion permanent across GitHub and Cloudflare (#139)",
