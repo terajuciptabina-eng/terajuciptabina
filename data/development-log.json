@@ -1166,6 +1166,17 @@
     "updatedAt": "2026-12-22T04:48:25.091Z"
   },
   {
+    "id": "DEV-20261222-7dc1788",
+    "date": "2026-12-22",
+    "title": "chore: retire serverless API deployment surface",
+    "module": "Cost Estimate",
+    "status": "Completed",
+    "summary": "chore: retire serverless API deployment surface",
+    "details": "Automatic entry from commit 7dc1788. Changed files: archive/retired-api/README.md, archive/retired-api/admin.js, archive/retired-api/auth.js, archive/retired-api/calculation-rules.js, archive/retired-api/class-management.js, archive/retired-api/contractor-market.js, archive/retired-api/contractor-rate-market.js, archive/retired-api/cors.js, archive/retired-api/floor-plan-ai.js, archive/retired-api/package.json, archive/retired-api/payment.js, archive/retired-api/project-control.js, archive/retired-api/quotations.js, archive/retired-api/rates.js, vercel.json.",
+    "commit": "7dc178822d3c2a5b3603b0f356d54df656b5d01f",
+    "updatedAt": "2026-12-22T06:10:03.683Z"
+  },
+  {
     "id": "DEV-20261222-7b2a5ed",
     "date": "2026-12-22",
     "title": "Make admin account deletion permanent across GitHub and Cloudflare (#139)",
