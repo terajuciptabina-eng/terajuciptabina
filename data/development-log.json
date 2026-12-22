@@ -913,6 +913,17 @@
     "updatedAt": "2026-12-22T05:13:06.577Z"
   },
   {
+    "id": "DEV-20261222-9470bff",
+    "date": "2026-12-22",
+    "title": "test: verify D1-backed Project Control route is mounted",
+    "module": "General",
+    "status": "Completed",
+    "summary": "test: verify D1-backed Project Control route is mounted",
+    "details": "Automatic entry from commit 9470bff. Changed files: tests/terajuworks-api-worker.test.js.",
+    "commit": "9470bff85b3d48e055097d39e7e1151cdb0f1496",
+    "updatedAt": "2026-12-22T06:05:08.196Z"
+  },
+  {
     "id": "DEV-20261222-93e883d",
     "date": "2026-12-22",
     "title": "fix: accept existing admin password header on D1 APIs",
