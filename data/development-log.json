@@ -253,6 +253,17 @@
     "updatedAt": "2026-12-21T19:04:06.449Z"
   },
   {
+    "id": "DEV-20261222-d346db4",
+    "date": "2026-12-22",
+    "title": "fix: simplify legacy account path matching",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "fix: simplify legacy account path matching",
+    "details": "Automatic entry from commit d346db4. Changed files: .github/workflows/terajuworks-cloudflare-preflight.yml.",
+    "commit": "d346db4149ad21a167c03d3b382a330f8f6e40b0",
+    "updatedAt": "2026-12-22T04:52:03.888Z"
+  },
+  {
     "id": "DEV-20261222-d0f567b",
     "date": "2026-12-22",
     "title": "Fix TERAJUWORKS account-to-planner data linking (#133)",
