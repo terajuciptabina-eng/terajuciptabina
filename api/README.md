@@ -1,21 +1,14 @@
-# Temporary GitHub Account API
+# Legacy API source reference
 
-`auth.js` is the temporary account bridge used by the Homeowner and Contractor Sign Up / Sign In pages.
+Production TerajuWorks API runtime is the Cloudflare Worker at:
 
-Required deployment environment variables:
+- API: `https://api.hellogomogie.com`
+- Auth gateway: `https://auth.hellogomogie.com`
+- Database: Cloudflare D1 database `terajuworks-auth`
+- Private documents: Cloudflare R2 bucket `terajuworks-private-documents`
 
-- `GITHUB_TOKEN` — a server-side GitHub token with repository Contents read/write permission.
-- `GITHUB_REPO` — optional; defaults to `terajuciptabina-eng/terajuciptabina`.
+The handlers in this `api/` directory are retained temporarily as migration reference material while the Cloudflare Worker route parity and production regression checks are completed. Do not deploy or add new production routes here. All new runtime work belongs in `workers/api/` or `workers/auth/`.
 
-The GitHub token must never be placed in frontend HTML or JavaScript.
+Production account, quotation, project-control, rates, calculation-rule, contractor-market, class-registration and admin data is being moved to D1. Private class documents use R2. GitHub remains the source-code repository and is not the production application database.
 
-API CORS allows both the production company domain (`https://terajuciptabina.hellogomogie.com`) and the separate TerajuWorks domain (`https://terajuworks.hellogomogie.com`), while retaining existing origins. Do not replace this allowlist with a wildcard.
-
-The deployed API remains on the Vercel backend:
-`https://terajuciptabina.vercel.app/api/auth`
-
-The company website is hosted on GitHub Pages at `https://terajuciptabina.hellogomogie.com/`. TerajuWorks frontend is hosted separately at `https://terajuworks.hellogomogie.com/`. Both use this Vercel API; GitHub Pages does not serve `/api/*` functions.
-
-`TERAJUWORKS_REPO` optionally selects the repository containing the TerajuWorks calculation-rule master files. It defaults to `terajuciptabina-eng/Terajuworks`. `GITHUB_REPO` remains the company repository for account, quotation, rate and project-control records.
-
-This is a temporary authentication bridge. Replace it later with the proper authentication/database system and migrate the JSON account records.
+Remove this legacy directory after all production callers have been verified against the Cloudflare Worker and the old runtime has been shut down.
