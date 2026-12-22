@@ -132,6 +132,17 @@
     "updatedAt": "2026-12-22T06:00:10.112Z"
   },
   {
+    "id": "DEV-20261222-efa48a4",
+    "date": "2026-12-22",
+    "title": "chore: point legacy frontend mirror to Cloudflare API",
+    "module": "BuildPlanner",
+    "status": "Completed",
+    "summary": "chore: point legacy frontend mirror to Cloudflare API",
+    "details": "Automatic entry from commit efa48a4. Changed files: TerajuWorks/buildplanner-payment.js.",
+    "commit": "efa48a499f12e342c1916981e2f31bac339ff854",
+    "updatedAt": "2026-12-22T06:13:39.500Z"
+  },
+  {
     "id": "DEV-20261222-ef98816",
     "date": "2026-12-22",
     "title": "feat: serve state and default rates from D1",
