@@ -1298,6 +1298,17 @@
     "updatedAt": "2026-12-22T04:47:21.068Z"
   },
   {
+    "id": "DEV-20261222-50ab94d",
+    "date": "2026-12-22",
+    "title": "[terajuworks-import-apply] import Arqenvo visitor analytics snapshot into D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "[terajuworks-import-apply] import Arqenvo visitor analytics snapshot into D1",
+    "details": "Automatic entry from commit 50ab94d. Changed files: scripts/terajuworks-import-application-data.mjs.",
+    "commit": "50ab94db09825e21374d43336c666cdf4302392c",
+    "updatedAt": "2026-12-22T05:33:44.126Z"
+  },
+  {
     "id": "DEV-20261222-4fa1048",
     "date": "2026-12-22",
     "title": "Redirect duplicate company-domain Admin to canonical TerajuWorks Admin",
