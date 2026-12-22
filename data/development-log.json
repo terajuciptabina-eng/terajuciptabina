@@ -1166,6 +1166,17 @@
     "updatedAt": "2026-12-22T05:41:11.211Z"
   },
   {
+    "id": "DEV-20261222-88abe7e",
+    "date": "2026-12-22",
+    "title": "chore: remove retired Vercel endpoint references",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "chore: remove retired Vercel endpoint references",
+    "details": "Automatic entry from commit 88abe7e. Changed files: archive/retired-api/admin.js.",
+    "commit": "88abe7e3a6d3083e0c66c6149e10a83220e67dfa",
+    "updatedAt": "2026-12-22T08:32:27.033Z"
+  },
+  {
     "id": "DEV-20261222-886c343",
     "date": "2026-12-22",
     "title": "chore: point legacy frontend mirror to Cloudflare API",
