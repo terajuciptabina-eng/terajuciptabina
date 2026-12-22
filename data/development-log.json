@@ -990,6 +990,17 @@
     "updatedAt": "2026-12-22T02:44:49.871Z"
   },
   {
+    "id": "DEV-20261222-5e6b102",
+    "date": "2026-12-22",
+    "title": "feat: port BuildPlanner payment endpoints to Cloudflare Worker",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: port BuildPlanner payment endpoints to Cloudflare Worker",
+    "details": "Automatic entry from commit 5e6b102. Changed files: workers/api/src/payment.js.",
+    "commit": "5e6b1029c23deec5b64c17bb8ed50357c3197d28",
+    "updatedAt": "2026-12-22T05:21:11.884Z"
+  },
+  {
     "id": "DEV-20261222-5e4b1b0",
     "date": "2026-12-22",
     "title": "Delete homeowner HME-20260911-O3EI from admin database",
