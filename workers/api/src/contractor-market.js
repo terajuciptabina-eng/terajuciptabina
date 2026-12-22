@@ -9,6 +9,18 @@ async function handler(req, res, env) {
   const path='data/contractors/database.json';
   const fakeResponse=(status)=>({status,ok:status>=200&&status<300});
   async function readFile(filePath){
+    const accountMatch=filePath.match(/^data\/users\/contractors\/([^/]+)\.json$/);
+    if(accountMatch){
+      const id=decodeURIComponent(accountMatch[1]).toUpperCase();
+      const account=await env.DB.prepare("SELECT id,legacy_account_id,role FROM tw_accounts WHERE (id=? OR legacy_account_id=?) AND role='contractor' LIMIT 1").bind(id,id).first();
+      if(!account)return{response:fakeResponse(404),data:null,text:""};
+      const rows=(await env.DB.prepare("SELECT chunk_index,chunk_count,payload FROM tw_legacy_record_chunks WHERE account_id=? ORDER BY chunk_index").bind(account.id).all())?.results||[];
+      if(!rows.length)return{response:fakeResponse(404),data:null,text:""};
+      const count=Number(rows[0].chunk_count);
+      if(!Number.isInteger(count)||rows.length!==count||rows.some((x,i)=>Number(x.chunk_index)!==i||Number(x.chunk_count)!==count))return{response:fakeResponse(409),data:null,text:""};
+      const text=rows.map(x=>x.payload).join("");
+      return{response:fakeResponse(200),data:{sha:"d1:"+account.id,content:Buffer.from(text,"utf8").toString("base64"),encoding:"base64"},text};
+    }
     const stored=await readStagedRecord(env,filePath);
     if(!stored)return{response:fakeResponse(404),data:null,text:""};
     return{response:fakeResponse(200),data:{sha:stored.sha,content:Buffer.from(stored.text,"utf8").toString("base64"),encoding:"base64"},text:stored.text};
@@ -37,7 +49,17 @@ async function handler(req, res, env) {
         const path=file.path,text=String(file.content||""),bytes=new TextEncoder().encode(text),digest=await crypto.subtle.digest("SHA-256",bytes),hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
         const chars=Array.from(text),chunks=[];for(let i=0;i<chars.length;i+=30000)chunks.push(chars.slice(i,i+30000).join(""));if(!chunks.length)chunks.push("");
         const match=path.match(/^data\/users\/contractors\/([^/]+)\.json$/),ownerId=match?decodeURIComponent(match[1]).toUpperCase():"";
-        const owner=ownerId?await env.DB.prepare("SELECT id FROM tw_accounts WHERE (id=? OR legacy_account_id=?) AND role='contractor' LIMIT 1").bind(ownerId,ownerId).first():null;
+        if(ownerId){
+          const owner=await env.DB.prepare("SELECT id,role FROM tw_accounts WHERE (id=? OR legacy_account_id=?) AND role='contractor' LIMIT 1").bind(ownerId,ownerId).first();
+          if(!owner)throw new Error("Contractor account not found in D1: "+ownerId);
+          let record;try{record=JSON.parse(text);}catch{throw new Error("Invalid contractor account JSON: "+ownerId);}
+          if(record.role!=="contractor"||String(record.contractorId||"").toUpperCase()!==ownerId)throw new Error("Contractor account identity mismatch: "+ownerId);
+          statements.push(env.DB.prepare("DELETE FROM tw_legacy_record_chunks WHERE account_id=?").bind(owner.id));
+          for(let i=0;i<chunks.length;i++)statements.push(env.DB.prepare("INSERT INTO tw_legacy_record_chunks(account_id,chunk_index,chunk_count,payload) VALUES(?,?,?,?)").bind(owner.id,i,chunks.length,chunks[i]));
+          statements.push(env.DB.prepare("UPDATE tw_accounts SET full_name=?,email=?,country=?,profile_json=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(String(record.profile?.name||""),String(record.profile?.email||""),String(record.country||"MY"),JSON.stringify(record.profile||{}),owner.id));
+          continue;
+        }
+        const owner=null;
         const type=path==="data/contractors/database.json"?"contractor_market":path.startsWith("data/rates/states/")?"state_rate":"legacy_json";
         statements.push(env.DB.prepare("INSERT INTO tw_app_records(source_path,record_type,owner_account_id,owner_legacy_id,owner_role,planner_type,source_commit_sha,source_sha256,payload_sha256,payload_bytes,chunk_count,migration_status,verified_at,updated_at) VALUES(?,?,?,?,?,NULL,NULL,?,?,?,?, 'active',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP) ON CONFLICT(source_path) DO UPDATE SET record_type=excluded.record_type,owner_account_id=excluded.owner_account_id,owner_legacy_id=excluded.owner_legacy_id,owner_role=excluded.owner_role,source_sha256=excluded.source_sha256,payload_sha256=excluded.payload_sha256,payload_bytes=excluded.payload_bytes,chunk_count=excluded.chunk_count,migration_status='active',verified_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP")
           .bind(path,type,owner?.id||null,ownerId||null,ownerId?"contractor":null,hash,hash,bytes.length,chunks.length));
