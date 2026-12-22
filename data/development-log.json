@@ -462,6 +462,17 @@
     "updatedAt": "2026-12-21T18:24:48.366Z"
   },
   {
+    "id": "DEV-20261222-c4c91be",
+    "date": "2026-12-22",
+    "title": "audit: inspect Cloudflare API hostname DNS before custom domain cutover",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "audit: inspect Cloudflare API hostname DNS before custom domain cutover",
+    "details": "Automatic entry from commit c4c91be. Changed files: .github/workflows/terajuworks-api-deploy.yml.",
+    "commit": "c4c91be01f83449284136191e82eb269c1e94818",
+    "updatedAt": "2026-12-22T05:36:11.329Z"
+  },
+  {
     "id": "DEV-20261222-c206e40",
     "date": "2026-12-22",
     "title": "Diagnose production D1 audit failures (#103)",
