@@ -1,7 +1,7 @@
 (() => {
   const role = document.body.dataset.role;
   if (!role) return;
-  const API_BASE = 'https://terajuciptabina.vercel.app';
+  const API_BASE = 'https://api.hellogomogie.com';
   const isHomeowner = role === 'homeowner';
   const idKey = isHomeowner ? 'homeownerId' : 'contractorId';
   const storageKey = `teraju.${role}.github.v1`;
