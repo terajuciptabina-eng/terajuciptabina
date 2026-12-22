@@ -284,3 +284,28 @@ test("contractor market endpoints require the configured admin key", async () =>
   assert.equal(market.status, 401);
   assert.equal(rateMarket.status, 401);
 });
+
+test("contractor market database is read from D1 for an authorized admin", async () => {
+  const payload = JSON.stringify({ schemaVersion: 2, databaseType: "contractor-quotation-database", contractors: [] });
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+  const hash = Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
+  const env = {
+    ADMIN_KEY: "admin-secret",
+    DB: {
+      prepare: sql => ({
+        bind: (...params) => ({
+          first: async () => params[0] === "data/contractors/database.json"
+            ? { source_sha256: hash, payload_sha256: hash, chunk_count: 1, migration_status: "verified" } : null,
+          all: async () => ({ results: [{ chunk_index: 0, chunk_count: 1, payload }] })
+        })
+      })
+    }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/contractor-market", {
+    headers: { "X-Admin-Key": "admin-secret" }
+  }), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.database.storage, "cloudflare-d1");
+  assert.deepEqual(body.database.contractors, []);
+});
