@@ -257,7 +257,7 @@ async function handleAccountApi(request, env, cors) {
         console.error("D1 account data deletion failed", error instanceof Error ? error.message : String(error));
         return responseJson({ message: "Unable to delete account application data." }, 502, cors);
       }
-      return responseJson({ success: true, id, role, githubDeleted: true, permanentlyAbsent: true }, 200, cors);
+      return responseJson({ success: true, id, role, storageDeleted: true, permanentlyAbsent: true }, 200, cors);
     }
     return responseJson({ message: "Unsupported account action." }, 400, cors);
   }
