@@ -160,7 +160,7 @@ async function load(){
 async function del(b){
   const s=adminSession();
   if(!confirm('Permanently delete '+b.dataset.role+' '+b.dataset.id+'?'))return;
-  const r=await fetch(API,{method:'DELETE',headers:{'X-Admin-Username':s.username,'X-Admin-Password':s.password,'Content-Type':'application/json'},body:JSON.stringify({id:b.dataset.id,role:b.dataset.role})});
+  const r=await fetch(API+'?permanent-account-delete=1',{method:'DELETE',headers:{'X-Admin-Username':s.username,'X-Admin-Password':s.password,'Content-Type':'application/json'},body:JSON.stringify({id:b.dataset.id,role:b.dataset.role})});
   let d={};try{d=await r.json()}catch{}
   if(!r.ok){status.textContent=d.message||'Delete failed.';return;}
   status.textContent='Deleted '+b.dataset.id;
