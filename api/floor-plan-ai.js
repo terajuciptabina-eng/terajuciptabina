@@ -317,7 +317,7 @@ function parseGroqInventory(text) {
 
 async function callGroq(images, fileName) {
   const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) throw new Error('Groq API is not configured. Add GROQ_API_KEY to the Vercel project environment.');
+  if (!apiKey) throw new Error('Groq API is not configured. Add GROQ_API_KEY to the Cloudflare Worker secrets.');
 
   // Single-pass Groq Vision. The model performs visual understanding and emits a
   // compact line-based inventory. We parse that inventory locally, avoiding a
@@ -421,7 +421,7 @@ Rules:
 
 async function callOpenRouter(images, fileName, model = OPENROUTER_MODEL) {
   const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) throw new Error('OpenRouter API is not configured. Add OPENROUTER_API_KEY to the Vercel project environment.');
+  if (!apiKey) throw new Error('OpenRouter API is not configured. Add OPENROUTER_API_KEY to the Cloudflare Worker secrets.');
 
   const content = [{
     type: 'text',
@@ -473,7 +473,7 @@ Use null when area or dimensions are unavailable. Do not add markdown or comment
 
 async function callOpenAI(images, fileName) {
   const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error('OpenAI API is not configured. Add OPENAI_API_KEY to the Vercel project environment.');
+  if (!apiKey) throw new Error('OpenAI API is not configured. Add OPENAI_API_KEY to the Cloudflare Worker secrets.');
 
   const content = [{
     type: 'input_text',
