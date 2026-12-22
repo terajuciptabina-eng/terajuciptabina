@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import auth from '../api/auth.js';
-import quotations from '../api/quotations.js';
-import projectControl from '../api/project-control.js';
+import auth from '../archive/retired-api/auth.js';
+import quotations from '../archive/retired-api/quotations.js';
+import projectControl from '../archive/retired-api/project-control.js';
 
 const originalFetch=globalThis.fetch;
 const originalEnv={GITHUB_TOKEN:process.env.GITHUB_TOKEN,GITHUB_REPO:process.env.GITHUB_REPO,TERAJU_AUTH_PROXY_SECRET:process.env.TERAJU_AUTH_PROXY_SECRET};
