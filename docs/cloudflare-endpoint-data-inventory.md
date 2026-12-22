@@ -42,6 +42,13 @@ The API Worker custom domain is deployed and health checks confirm D1, R2 and Au
 - Existing sessions, OAuth identities and activation tokens remain in D1.
 - Post-import D1 backup exported to private R2 and verified.
 
+## Legacy hosting project status
+
+- The old project named `terajuciptabina` was inspected in the connected hosting account and reports `live: false`.
+- Its old custom hostname `terajuciptabina.hellogomogie.com` is currently a Cloudflare DNS CNAME to `terajuciptabina-eng.github.io` (GitHub Pages), not to the old project.
+- The production frontend repository has no old-hosting references, no serverless `api/` folder and no rewrite configuration. The backend root deployment configuration is removed; legacy handlers are retained only under `archive/retired-api/` for regression reference.
+- The old project itself has not been deleted. The legacy private Blob object inventory is not yet available through the connected account tools, so do not delete the project or any Blob store until that inventory is completed and any remaining files are copied to R2.
+
 ## Required secrets
 
 The current API Worker secret inventory contains only `AUTH_PROXY_SECRET`. The Auth Worker has `AUTH_PROXY_SECRET`, Google/Facebook OAuth credentials, `MIGRATION_SECRET` and `RESEND_API_KEY`. Optional WhatsApp secrets are not configured.
