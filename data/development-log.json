@@ -1287,6 +1287,17 @@
     "updatedAt": "2026-12-22T04:59:27.997Z"
   },
   {
+    "id": "DEV-20261222-0ba0fa5",
+    "date": "2026-12-22",
+    "title": "feat: port project control and progress persistence to D1",
+    "module": "Project Control",
+    "status": "Completed",
+    "summary": "feat: port project control and progress persistence to D1",
+    "details": "Automatic entry from commit 0ba0fa5. Changed files: workers/api/src/project-control.js.",
+    "commit": "0ba0fa50c72c3753db86e409ff7937ac68558a8f",
+    "updatedAt": "2026-12-22T05:14:54.548Z"
+  },
+  {
     "id": "DEV-20261222-08e54f8",
     "date": "2026-12-22",
     "title": "Use professional branded templates for account emails (#93)",
