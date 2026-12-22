@@ -1,0 +1,63 @@
+name: TerajuWorks Cloudflare Read-Only Preflight
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/terajuworks-cloudflare-preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terajuworks-cloudflare-preflight
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Inspect production D1 and R2 without modifying data
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read-only Cloudflare preflight
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          D1_DATABASE_ID: "840cd1a0-53f9-4303-99b1-dcf0976ca49b"
+        run: |
+          node --input-type=module <<'NODE'
+          const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+          const token = process.env.CLOUDFLARE_API_TOKEN;
+          const database = process.env.D1_DATABASE_ID;
+          if (!account || !token || !database) throw new Error("Cloudflare account/token/D1 database configuration is missing.");
+          const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+          async function d1(sql) {
+            const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/d1/database/${database}/query`, {
+              method: "POST", headers, body: JSON.stringify({ sql })
+            });
+            const payload = await response.json();
+            if (!response.ok || payload.success !== true) throw new Error("D1 read failed: " + JSON.stringify(payload.errors || payload));
+            return payload.result?.[0]?.results || [];
+          }
+          const tables = await d1("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;");
+          console.log("D1_TABLES=" + JSON.stringify(tables.map(x => x.name)));
+          const expected = ["tw_accounts","tw_sessions","tw_auth_tokens","tw_oauth_states","tw_oauth_identities","tw_rate_limits","tw_legacy_record_chunks","tw_legacy_migration_settings","tw_app_records","tw_app_record_chunks","tw_data_migration_runs"];
+          const missing = expected.filter(name => !tables.some(row => row.name === name));
+          if (missing.length) throw new Error("Missing expected D1 tables: " + missing.join(", "));
+          const counts = await d1("SELECT 'tw_accounts' AS table_name, COUNT(*) AS row_count FROM tw_accounts UNION ALL SELECT 'tw_sessions', COUNT(*) FROM tw_sessions UNION ALL SELECT 'tw_auth_tokens', COUNT(*) FROM tw_auth_tokens UNION ALL SELECT 'tw_oauth_identities', COUNT(*) FROM tw_oauth_identities UNION ALL SELECT 'tw_legacy_record_chunks', COUNT(*) FROM tw_legacy_record_chunks UNION ALL SELECT 'tw_app_records', COUNT(*) FROM tw_app_records UNION ALL SELECT 'tw_app_record_chunks', COUNT(*) FROM tw_app_record_chunks UNION ALL SELECT 'tw_data_migration_runs', COUNT(*) FROM tw_data_migration_runs;");
+          console.log("D1_ROW_COUNTS=" + JSON.stringify(counts));
+          const r2 = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets`, { headers });
+          const r2Payload = await r2.json();
+          if (r2.ok && r2Payload.success === true) {
+            const buckets = r2Payload.result?.buckets || [];
+            console.log("R2_ACCESS=available");
+            console.log("R2_BUCKETS=" + JSON.stringify(buckets.map(x => ({ name: x.name, creation_date: x.creation_date }))));
+          } else {
+            console.log("R2_ACCESS=not_verified");
+            console.log("R2_RESPONSE=" + JSON.stringify({ status: r2.status, errors: r2Payload.errors || [] }));
+          }
+          console.log("READ_ONLY_PREFLIGHT=PASS");
+          NODE
