@@ -2387,6 +2387,17 @@
     "updatedAt": "2026-12-22T05:42:22.241Z"
   },
   {
+    "id": "DEV-20261222-020eb20",
+    "date": "2026-12-22",
+    "title": "ci: run legacy handler syntax checks from archive",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ci: run legacy handler syntax checks from archive",
+    "details": "Automatic entry from commit 020eb20. Changed files: .github/workflows/terajuworks-auth-check.yml.",
+    "commit": "020eb20295c3e2d16f330f983045b73f6bf223c5",
+    "updatedAt": "2026-12-22T06:09:14.468Z"
+  },
+  {
     "id": "DEV-20261221-dd8bf64",
     "date": "2026-12-21",
     "title": "ci: configure Resend API key for auth Worker",
