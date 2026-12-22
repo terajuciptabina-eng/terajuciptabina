@@ -1727,6 +1727,17 @@
     "updatedAt": "2026-12-22T05:11:55.008Z"
   },
   {
+    "id": "DEV-20261222-3bf85a2",
+    "date": "2026-12-22",
+    "title": "docs: record Cloudflare API cutover and remaining secret blockers",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: record Cloudflare API cutover and remaining secret blockers",
+    "details": "Automatic entry from commit 3bf85a2. Changed files: docs/zero-vercel-cloudflare-migration.md.",
+    "commit": "3bf85a271fc70c10e15e22b9e3b9712a531a065b",
+    "updatedAt": "2026-12-22T06:03:51.240Z"
+  },
+  {
     "id": "DEV-20261222-3b2a2c3",
     "date": "2026-12-22",
     "title": "feat: include Arqenvo visitor analytics branch in D1 migration",
