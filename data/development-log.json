@@ -814,6 +814,17 @@
     "updatedAt": "2026-12-22T04:57:09.498Z"
   },
   {
+    "id": "DEV-20261222-49293fb",
+    "date": "2026-12-22",
+    "title": "chore: expose D1 application migration progress in read-only preflight",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "chore: expose D1 application migration progress in read-only preflight",
+    "details": "Automatic entry from commit 49293fb. Changed files: .github/workflows/terajuworks-cloudflare-preflight.yml.",
+    "commit": "49293fb6993c2ee8b86b5af2e469123c718ba586",
+    "updatedAt": "2026-12-22T05:01:24.827Z"
+  },
+  {
     "id": "DEV-20261222-4853d29",
     "date": "2026-12-22",
     "title": "Pinpoint Facebook OAuth token response failure (#130)",
