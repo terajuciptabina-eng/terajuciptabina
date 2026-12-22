@@ -1188,6 +1188,17 @@
     "updatedAt": "2026-12-22T03:01:55.970Z"
   },
   {
+    "id": "DEV-20261222-063df4e",
+    "date": "2026-12-22",
+    "title": "feat: move account profile API reads and writes to D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: move account profile API reads and writes to D1",
+    "details": "Automatic entry from commit 063df4e. Changed files: workers/api/src/index.js.",
+    "commit": "063df4ed03a1a128d56462cfadb1c64e0694eb23",
+    "updatedAt": "2026-12-22T05:08:27.072Z"
+  },
+  {
     "id": "DEV-20261222-05524e6",
     "date": "2026-12-22",
     "title": "revert(pages): preserve company primary website domain",
