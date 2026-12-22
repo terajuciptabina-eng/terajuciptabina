@@ -605,6 +605,17 @@
     "updatedAt": "2026-12-22T03:05:32.388Z"
   },
   {
+    "id": "DEV-20261222-40f5d18",
+    "date": "2026-12-22",
+    "title": "Permanently delete TerajuWorks accounts across GitHub and D1 (#137)",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "Permanently delete TerajuWorks accounts across GitHub and D1 (#137)",
+    "details": "Automatic entry from commit 40f5d18. Changed files: api/admin.js, workers/auth/src/index.js.",
+    "commit": "40f5d1828a9c4af68e5d78f78910ae6054520f5b",
+    "updatedAt": "2026-12-22T03:39:09.728Z"
+  },
+  {
     "id": "DEV-20261222-3ff1b99",
     "date": "2026-12-22",
     "title": "Provision TERAJUWORKS data account CTR-20261222-CD68ED",
