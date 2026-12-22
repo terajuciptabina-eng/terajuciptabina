@@ -935,6 +935,17 @@
     "updatedAt": "2026-12-22T06:08:58.988Z"
   },
   {
+    "id": "DEV-20261222-986d8f5",
+    "date": "2026-12-22",
+    "title": "chore: point legacy frontend mirror to Cloudflare API",
+    "module": "General",
+    "status": "Completed",
+    "summary": "chore: point legacy frontend mirror to Cloudflare API",
+    "details": "Automatic entry from commit 986d8f5. Changed files: TerajuWorks/auth-github.js.",
+    "commit": "986d8f53352f6a197d1969d2a4e91bc267992a91",
+    "updatedAt": "2026-12-22T06:13:12.436Z"
+  },
+  {
     "id": "DEV-20261222-985bbb3",
     "date": "2026-12-22",
     "title": "test: point legacy API contract checks at archived handlers",
