@@ -2068,6 +2068,17 @@
     "updatedAt": "2026-12-22T06:03:51.240Z"
   },
   {
+    "id": "DEV-20261222-3bdb99e",
+    "date": "2026-12-22",
+    "title": "chore: retire remaining Vercel-specific legacy adapters",
+    "module": "General",
+    "status": "Completed",
+    "summary": "chore: retire remaining Vercel-specific legacy adapters",
+    "details": "Automatic entry from commit 3bdb99e. Changed files: archive/retired-api/class-management.js.",
+    "commit": "3bdb99e0d953e6abbf3a2f9744627a12f97a6372",
+    "updatedAt": "2026-12-22T08:33:27.997Z"
+  },
+  {
     "id": "DEV-20261222-3b2a2c3",
     "date": "2026-12-22",
     "title": "feat: include Arqenvo visitor analytics branch in D1 migration",
