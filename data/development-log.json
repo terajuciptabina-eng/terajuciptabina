@@ -44,6 +44,17 @@
     "updatedAt": "2026-12-22T04:50:06.290Z"
   },
   {
+    "id": "DEV-20261222-fbe381b",
+    "date": "2026-12-22",
+    "title": "test: preserve BuildPlanner free quotation payment flow on Worker",
+    "module": "General",
+    "status": "Completed",
+    "summary": "test: preserve BuildPlanner free quotation payment flow on Worker",
+    "details": "Automatic entry from commit fbe381b. Changed files: tests/terajuworks-api-worker.test.js.",
+    "commit": "fbe381bcc4786055142c7cbb38e52c90c037453d",
+    "updatedAt": "2026-12-22T05:21:28.499Z"
+  },
+  {
     "id": "DEV-20261222-fb55c8f",
     "date": "2026-12-22",
     "title": "chore: expand D1 migration integrity preflight",
