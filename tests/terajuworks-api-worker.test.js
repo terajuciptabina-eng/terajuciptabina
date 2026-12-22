@@ -187,3 +187,20 @@ test("project control API returns a D1 not-found response for an unknown contrac
   }), env);
   assert.equal(response.status, 404);
 });
+
+test("BuildPlanner payment alias preserves the active free detailed-quotation flow", async () => {
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/create-payment", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      clientOrderId: "ORDER-TEST-001",
+      customer: { name: "Test Customer", email: "test@example.com", phone: "0123456789" },
+      project: { projectType: "new house" }
+    })
+  }), {});
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.success, true);
+  assert.equal(body.bypass, true);
+  assert.equal(body.clientOrderId, "ORDER-TEST-001");
+});
