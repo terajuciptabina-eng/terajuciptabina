@@ -1496,6 +1496,17 @@
     "updatedAt": "2026-12-21T19:41:21.589Z"
   },
   {
+    "id": "DEV-20261222-4ee1773",
+    "date": "2026-12-22",
+    "title": "feat: preserve WhatsApp signup confirmation in Cloudflare Auth Worker",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: preserve WhatsApp signup confirmation in Cloudflare Auth Worker",
+    "details": "Automatic entry from commit 4ee1773. Changed files: workers/auth/src/index.js.",
+    "commit": "4ee17734679ce1601a4f19505e5e3ac4ba6b635c",
+    "updatedAt": "2026-12-22T06:00:05.164Z"
+  },
+  {
     "id": "DEV-20261222-4ede043",
     "date": "2026-12-22",
     "title": "fix(admin): remove redirect loop from admin control page",
