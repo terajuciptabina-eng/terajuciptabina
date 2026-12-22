@@ -341,6 +341,17 @@
     "updatedAt": "2026-12-22T04:52:03.888Z"
   },
   {
+    "id": "DEV-20261222-d25e037",
+    "date": "2026-12-22",
+    "title": "test: verify contractor market reads from D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "test: verify contractor market reads from D1",
+    "details": "Automatic entry from commit d25e037. Changed files: tests/terajuworks-api-worker.test.js.",
+    "commit": "d25e037a4fe9f57e4e4d57eee506f36d8a78faf5",
+    "updatedAt": "2026-12-22T05:28:52.472Z"
+  },
+  {
     "id": "DEV-20261222-d0f567b",
     "date": "2026-12-22",
     "title": "Fix TERAJUWORKS account-to-planner data linking (#133)",
