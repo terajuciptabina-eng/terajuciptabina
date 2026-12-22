@@ -1243,6 +1243,17 @@
     "updatedAt": "2026-12-22T05:11:11.295Z"
   },
   {
+    "id": "DEV-20261222-1ae299c",
+    "date": "2026-12-22",
+    "title": "fix: distinguish project progress records from project control records",
+    "module": "Project Control",
+    "status": "Completed",
+    "summary": "fix: distinguish project progress records from project control records",
+    "details": "Automatic entry from commit 1ae299c. Changed files: workers/api/src/project-control.js.",
+    "commit": "1ae299cdf940d916bcfeb54dca1826dd76a28480",
+    "updatedAt": "2026-12-22T05:15:46.418Z"
+  },
+  {
     "id": "DEV-20261222-18e1724",
     "date": "2026-12-22",
     "title": "ONE-TIME-LEGACY-SEND-BATCH-3",
