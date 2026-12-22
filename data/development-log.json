@@ -814,6 +814,17 @@
     "updatedAt": "2026-12-22T03:39:40.054Z"
   },
   {
+    "id": "DEV-20261222-9a94c80",
+    "date": "2026-12-22",
+    "title": "test: verify TerajuWorks API custom domain health after deployment",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "test: verify TerajuWorks API custom domain health after deployment",
+    "details": "Automatic entry from commit 9a94c80. Changed files: .github/workflows/terajuworks-api-deploy.yml.",
+    "commit": "9a94c80bb7c9f8cd225fd8d7bd4536ceecf9b68a",
+    "updatedAt": "2026-12-22T05:40:38.112Z"
+  },
+  {
     "id": "DEV-20261222-99d0ff5",
     "date": "2026-12-22",
     "title": "feat: port Archicad class management data and documents to D1 and R2",
