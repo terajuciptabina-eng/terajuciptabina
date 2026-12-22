@@ -88,6 +88,17 @@
     "updatedAt": "2026-12-22T03:05:09.330Z"
   },
   {
+    "id": "DEV-20261222-e7ae268",
+    "date": "2026-12-22",
+    "title": "Route verified social logins to their registered workspace (#135)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Route verified social logins to their registered workspace (#135)",
+    "details": "Automatic entry from commit e7ae268. Changed files: workers/auth/src/index.js.",
+    "commit": "e7ae2681b1a10b356e379beb5f4251bf4ac16744",
+    "updatedAt": "2026-12-22T03:23:02.337Z"
+  },
+  {
     "id": "DEV-20261222-e716d77",
     "date": "2026-12-22",
     "title": "Delete contractor CTR-20261217-6MDF from admin database",
