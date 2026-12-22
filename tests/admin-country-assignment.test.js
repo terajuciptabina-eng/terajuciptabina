@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import admin from '../api/admin.js';
+import admin from '../archive/retired-api/admin.js';
 
 const originalFetch=globalThis.fetch;
 const originalEnv={GITHUB_TOKEN:process.env.GITHUB_TOKEN,GITHUB_REPO:process.env.GITHUB_REPO,ADMIN_PASSWORD:process.env.ADMIN_PASSWORD,ADMIN_KEY:process.env.ADMIN_KEY,ADMIN_USERNAME:process.env.ADMIN_USERNAME};
