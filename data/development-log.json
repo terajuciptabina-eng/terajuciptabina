@@ -935,6 +935,17 @@
     "updatedAt": "2026-12-22T04:55:09.845Z"
   },
   {
+    "id": "DEV-20261222-28fd70b",
+    "date": "2026-12-22",
+    "title": "feat: add lossless D1 importer for TerajuWorks application data",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: add lossless D1 importer for TerajuWorks application data",
+    "details": "Automatic entry from commit 28fd70b. Changed files: scripts/terajuworks-import-application-data.mjs.",
+    "commit": "28fd70b673ae3137399583d51eb070dbfa60eb52",
+    "updatedAt": "2026-12-22T04:55:57.579Z"
+  },
+  {
     "id": "DEV-20261222-24d6b19",
     "date": "2026-12-22",
     "title": "ci: add read-only Cloudflare D1 and R2 preflight",
