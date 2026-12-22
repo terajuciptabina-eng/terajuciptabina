@@ -261,4 +261,4 @@ The development log is intended to remain part of the product's engineering reco
 
 Architecture, calculation rules, user workflows and project-control modules continue to evolve through source-level development and validated working baselines.
 
-<!-- Deployment source remains consolidated under api/admin.js for Vercel function-limit compliance. -->
+<!-- Production API and authentication runtimes are hosted on Cloudflare Workers. -->
