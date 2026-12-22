@@ -260,3 +260,20 @@ test("global calculation rules are served from the imported D1 source", async ()
   assert.equal(body.count, 1);
   assert.equal(body.rules[0].path, "PRELIMINARIES / Test");
 });
+
+test("public investor insights read account totals from D1", async () => {
+  const env = {
+    DB: {
+      prepare: () => ({
+        first: async () => ({ total: 187, homeowners: 82, contractors: 105 })
+      })
+    }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/admin?public=investor-insights"), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.registeredAccounts, 187);
+  assert.equal(body.homeowners, 82);
+  assert.equal(body.contractors, 105);
+  assert.equal(body.source, "Cloudflare D1");
+});
