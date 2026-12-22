@@ -67,7 +67,7 @@ async function handler(req,res,env){
       error.status=409;
       throw error;
     }
-    const result=await writeStagedRecord(env,path,JSON.stringify(items,null,2)+"\\n",{
+    const result=await writeStagedRecord(env,path,JSON.stringify(items,null,2)+"\n",{
       recordType:path===SLOTS_PATH?"class_slots":"class_registrations"
     });
     return{sha:result.sha,message};
