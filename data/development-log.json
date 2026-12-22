@@ -935,6 +935,17 @@
     "updatedAt": "2026-12-22T05:11:35.824Z"
   },
   {
+    "id": "DEV-20261222-75d7dcb",
+    "date": "2026-12-22",
+    "title": "fix: persist contractor account market updates to D1 account chunks",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: persist contractor account market updates to D1 account chunks",
+    "details": "Automatic entry from commit 75d7dcb. Changed files: workers/api/src/contractor-market.js.",
+    "commit": "75d7dcb325542be873f90412b7a463f19b1344aa",
+    "updatedAt": "2026-12-22T05:28:30.377Z"
+  },
+  {
     "id": "DEV-20261222-74e56ac",
     "date": "2026-12-22",
     "title": "test: cover D1-backed account API ownership and reads",
