@@ -13,12 +13,12 @@ Do not delete or disable the existing legacy hosting provider project until ever
 - Existing auth Worker: `workers/auth`, Worker name `terajuworks-auth`.
 - Existing D1 database: `terajuworks-auth` (database ID is already in `workers/auth/wrangler.toml`).
 - Existing auth hostname: `auth.hellogomogie.com`.
-- Existing Worker configuration still points `DATA_API_BASE` to `https://terajuciptabina.legacy hosting provider.app`.
-- Existing API handlers in `api/` still run as legacy hosting provider Functions.
-- Legacy account, quotation, project-control, rates and market data use GitHub Contents API / JSON files.
-- Class/student documents use legacy hosting provider Blob in `api/class-management.js`.
-- Frontend JavaScript contains direct `*.legacy hosting provider.app` API URLs.
-- ToyyibPay callbacks/default public URLs still reference legacy hosting provider in payment handlers.
+- Auth Worker `DATA_API_BASE` now points to `https://api.hellogomogie.com`.
+- Production API routes are deployed in `workers/api/` on the Cloudflare Worker; the old root `api/` handlers have been moved to `archive/retired-api/` and are not part of the deployment surface.
+- Production account, quotation and project-control data is stored in D1. Imported source snapshots remain only as preserved migration records.
+- Active class document uploads use the private R2 binding; legacy Blob handler code is retained only in the retired archive until its external object inventory is closed.
+- Production frontend repository no longer contains a serverless `api/` directory or deployment rewrite file; its Pages source uses Cloudflare API/Auth domains.
+- Worker payment routes use the Cloudflare API domain; provider secrets and callback E2E still require final validation.
 
 
 ## Separate frontend repository findings
@@ -26,9 +26,9 @@ Do not delete or disable the existing legacy hosting provider project until ever
 The production frontend is a separate repository, not a subfolder deployment of the backend repository:
 
 - Frontend repository: `terajuciptabina-eng/Terajuworks`.
-- Its README explicitly documents GitHub Pages as the frontend host and the backend API as `https://terajuciptabina.legacy hosting provider.app`.
-- Its root `legacy hosting provider.json` still contains rewrites for payment and class-management routes (`create-payment`, `verify-payment`, `payment-callback`, `class-slots`, `class-registration`, `class-payment`, `class-payment-callback`). These rewrites are legacy legacy hosting provider routing and must be replaced by equivalent Cloudflare Worker routes before the file can be retired.
-- The frontend repository also contains an `api/` directory and legacy source copies. GitHub Pages does not execute these functions. Their status and duplication must be reconciled with the backend repository; do not assume the frontend repository's `api/` folder is the deployed backend.
+- The frontend README now documents GitHub Pages plus `https://api.hellogomogie.com` and `https://auth.hellogomogie.com`.
+- The frontend root rewrite configuration and duplicate `api/` serverless handlers have been removed. Equivalent route aliases are implemented by the Cloudflare API Worker.
+- Backend-only regression tests now run in the backend repository; redundant API tests/workflows have been removed from the static frontend repository.
 - Calculation-rule master files are maintained in the frontend repository and are currently read/written by the backend through GitHub Contents API. They must move to an explicit Cloudflare-managed data model or controlled deployment artifact, not continue as mutable GitHub production data.
 
 The two repositories must be audited and cut over together. The frontend's static hosting can remain on GitHub Pages; the goal is to remove legacy hosting provider, not to force an unnecessary frontend hosting migration.
@@ -134,22 +134,22 @@ An additive D1 staging migration is now drafted: `workers/auth/sql/0006_applicat
 - [x] Remote D1 staging schema verified; production counts read through Cloudflare API.
 - [x] Dedicated private R2 bucket `terajuworks-private-documents` created and bound to the existing auth Worker.
 - [x] Compare all current GitHub account JSON files against D1 chunk snapshots: all 171 match exactly.
-- [ ] Reconcile 16 additional D1 legacy accounts absent from current GitHub source (13 retained chunk sets; 3 without chunks) before any account cleanup.
+- [ ] Reconcile 16 additional D1 legacy accounts absent from current source (13 retained chunk sets; 3 without chunks) before any account cleanup.
 - [x] Full production D1 backup stored in private R2 and checksum-verified.
 - [x] Import 56 non-account JSON files plus 2 calculation-rule source files and the Arqenvo visitor analytics snapshot into D1 staging: 59 records / 410 chunks, all checksum-verified.
 - [x] Preserve 3 project-control records whose owner account rows are absent by storing their original `owner_legacy_id`; do not invent account rows.
 - [ ] Reconcile 16 D1-only legacy accounts (all no password; 13 with retained chunks, 3 without) before any cleanup.
-- [x] Initial Cloudflare API Worker deployed and core D1-backed handlers implemented; route parity remains incomplete and is not production-cutover ready.
+- [x] Cloudflare API Worker deployed; account, quotation and Project Control route smoke tests pass. Full production E2E parity remains pending.
 - [x] Port D1-backed admin, contractor-market, contractor-rate-market, rates and calculation-rule handlers; Worker unit tests pass.
-- [x] Move active frontend API callers to Cloudflare API/Auth Worker endpoints; Pages deployment and country-market tests pass.
+- [x] Move active frontend API callers to Cloudflare API/Auth Worker endpoints; frontend Pages deployment passed.
 - [x] Deploy `api.hellogomogie.com`; health checks confirm D1, R2 and Auth Worker bindings.
 - [x] Switch Auth Worker `DATA_API_BASE` to `https://api.hellogomogie.com`.
 - [x] Move legacy account-ID signup/login into D1-backed Auth Worker routes.
 - [ ] Provision API Worker secrets: `ADMIN_KEY`, `TOYYIBPAY_SECRET_KEY`, `TOYYIBPAY_CATEGORY_CODE`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` (and `OPENAI_API_KEY` if selected). The deploy workflow syncs matching GitHub Actions secrets automatically.
 - [ ] Provision optional Auth Worker WhatsApp secrets if signup WhatsApp confirmations are required.
 - [ ] Inventory the legacy private Blob store and migrate any remaining objects to R2; current D1 class-registration records contain no student-document references.
-- [ ] Frontend endpoint cutover.
-- [ ] Production validation and zero-legacy hosting provider proof.
+- [x] Frontend endpoint cutover: active frontend repository uses Cloudflare API/Auth domains; legacy rewrite config and duplicate API handlers removed.
+- [ ] Production validation and zero-legacy runtime proof (including admin/payment/AI secrets, student-document inventory and end-to-end regression).
 - [ ] legacy hosting provider retirement.
 
 **Safety:** This migration plan does not itself change production routing, move data, send user emails, modify payment settings, or delete any existing records/services.
