@@ -1,3 +1,4 @@
+import { handleRates } from "./rates.js";
 import { handleProjectControl } from "./project-control.js";
 import { handleQuotations } from "./quotations.js";
 const ALLOWED_ORIGINS = new Set([
@@ -296,6 +297,7 @@ export default {
     if (url.pathname === "/api/auth") return handleAccountApi(request, env, cors);
     if (url.pathname === "/api/quotations") return handleQuotations(request, env, cors);
     if (url.pathname === "/api/project-control") return handleProjectControl(request, env, cors);
+    if (url.pathname === "/api/rates") return handleRates(request, env, cors);
     return responseJson({ error: "Route not found." }, 404, cors);
   }
 };
