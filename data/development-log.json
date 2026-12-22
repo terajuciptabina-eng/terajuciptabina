@@ -561,6 +561,17 @@
     "updatedAt": "2026-12-22T05:08:50.153Z"
   },
   {
+    "id": "DEV-20261222-aff2131",
+    "date": "2026-12-22",
+    "title": "feat: route floor plan extraction through Cloudflare Worker",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: route floor plan extraction through Cloudflare Worker",
+    "details": "Automatic entry from commit aff2131. Changed files: workers/api/src/index.js.",
+    "commit": "aff213159576d8422307877fe44048f572ce3937",
+    "updatedAt": "2026-12-22T05:22:10.177Z"
+  },
+  {
     "id": "DEV-20261222-af2c90b",
     "date": "2026-12-22",
     "title": "feat: add checksum-verified D1 rate data reader",
