@@ -1,6 +1,6 @@
 (() => {
   const PROMO_END = '31 October 2026';
-  const PAYMENT_API_BASE = 'https://terajuciptabina.vercel.app';
+  const PAYMENT_API_BASE = 'https://api.hellogomogie.com';
   const CREATE_PAYMENT_URL = `${PAYMENT_API_BASE}/api/create-payment`;
   const VERIFY_PAYMENT_URL = `${PAYMENT_API_BASE}/api/verify-payment`;
   const DETAILED_PRICE = 49;
