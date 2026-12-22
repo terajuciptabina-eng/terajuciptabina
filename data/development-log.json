@@ -55,6 +55,17 @@
     "updatedAt": "2026-12-22T04:49:18.268Z"
   },
   {
+    "id": "DEV-20261222-f84f70e",
+    "date": "2026-12-22",
+    "title": "fix: correct GitHub source reconciliation in preflight",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "fix: correct GitHub source reconciliation in preflight",
+    "details": "Automatic entry from commit f84f70e. Changed files: .github/workflows/terajuworks-cloudflare-preflight.yml.",
+    "commit": "f84f70e529e166166de16bdb98899d53e3da9faa",
+    "updatedAt": "2026-12-22T04:50:16.053Z"
+  },
+  {
     "id": "DEV-20261222-f594e68",
     "date": "2026-12-22",
     "title": "Diagnose TerajuWorks legacy preview source failure",
