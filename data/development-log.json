@@ -484,6 +484,17 @@
     "updatedAt": "2026-12-21T18:22:50.309Z"
   },
   {
+    "id": "DEV-20261222-696493f",
+    "date": "2026-12-22",
+    "title": "Fix TerajuWorks OAuth account identity matching (#136)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Fix TerajuWorks OAuth account identity matching (#136)",
+    "details": "Automatic entry from commit 696493f. Changed files: tests/terajuworks-oauth-state.test.js, workers/auth/src/index.js.",
+    "commit": "696493fc002008e482ad6038c8c1968c98ff426f",
+    "updatedAt": "2026-12-22T03:35:39.952Z"
+  },
+  {
     "id": "DEV-20261222-6387469",
     "date": "2026-12-22",
     "title": "fix(admin): route public admin entry to current control panel",
