@@ -946,6 +946,17 @@
     "updatedAt": "2026-12-22T05:04:59.689Z"
   },
   {
+    "id": "DEV-20261222-8e28017",
+    "date": "2026-12-22",
+    "title": "feat: route Project Control API to Cloudflare D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: route Project Control API to Cloudflare D1",
+    "details": "Automatic entry from commit 8e28017.",
+    "commit": "8e280171e4407dd6a13cdfdfa6f47428e9a92df1",
+    "updatedAt": "2026-12-22T06:04:45.624Z"
+  },
+  {
     "id": "DEV-20261222-8da45a2",
     "date": "2026-12-22",
     "title": "refactor: remove legacy GitHub adapter naming from D1 quotations API",
