@@ -99,6 +99,17 @@
     "updatedAt": "2026-12-21T18:28:33.807Z"
   },
   {
+    "id": "DEV-20261222-ef98816",
+    "date": "2026-12-22",
+    "title": "feat: serve state and default rates from D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: serve state and default rates from D1",
+    "details": "Automatic entry from commit ef98816. Changed files: workers/api/src/index.js.",
+    "commit": "ef988166c0e5aae45b04a61fa4a683ab27302582",
+    "updatedAt": "2026-12-22T05:18:00.668Z"
+  },
+  {
     "id": "DEV-20261222-edcf7f6",
     "date": "2026-12-22",
     "title": "Add legacy migration controls to Admin",
