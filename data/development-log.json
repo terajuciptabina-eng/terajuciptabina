@@ -583,6 +583,17 @@
     "updatedAt": "2026-12-21T18:02:59.293Z"
   },
   {
+    "id": "DEV-20261222-b1d7faf",
+    "date": "2026-12-22",
+    "title": "feat: route contractor rate market analytics through D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: route contractor rate market analytics through D1",
+    "details": "Automatic entry from commit b1d7faf. Changed files: workers/api/src/index.js.",
+    "commit": "b1d7faf35746f10bfb0b78952393b51b40f2cf59",
+    "updatedAt": "2026-12-22T05:26:50.170Z"
+  },
+  {
     "id": "DEV-20261222-b12ca43",
     "date": "2026-12-22",
     "title": "fix: pass auth proxy secret to API Worker deployment",
