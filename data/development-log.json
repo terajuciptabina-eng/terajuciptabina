@@ -1771,6 +1771,17 @@
     "updatedAt": "2026-12-21T19:00:42.277Z"
   },
   {
+    "id": "DEV-20261222-2e6403c",
+    "date": "2026-12-22",
+    "title": "docs: mark legacy API source as non-production and Cloudflare as runtime",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: mark legacy API source as non-production and Cloudflare as runtime",
+    "details": "Automatic entry from commit 2e6403c. Changed files: api/README.md.",
+    "commit": "2e6403c88c88818908bab0112e86ec2b2485e4b2",
+    "updatedAt": "2026-12-22T05:55:24.235Z"
+  },
+  {
     "id": "DEV-20261222-2d2714c",
     "date": "2026-12-22",
     "title": "test: verify checksum-protected D1 rates endpoint",
