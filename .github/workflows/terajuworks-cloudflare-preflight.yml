@@ -59,7 +59,7 @@ jobs:
           const treePayload = await treeResponse.json();
           if (!treeResponse.ok) throw new Error("GitHub source tree read failed: " + treeResponse.status);
           const sourceIds = new Set((treePayload.tree || []).map(x => {
-            const m = x.path.match(/^data\\/users\\/(homeowners|contractors)\\/([^/]+)\\.json$/);
+            const m = x.path.match(/^data\/users\/(homeowners|contractors)\/([^/]+)\.json$/);
             return m ? m[2].replace(/\\.json$/,"") : null;
           }).filter(Boolean));
           const d1Ids = new Set(accountRows.map(x => String(x.legacy_account_id || x.id).toUpperCase()));
