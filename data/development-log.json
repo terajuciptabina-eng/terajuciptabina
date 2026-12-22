@@ -726,6 +726,17 @@
     "updatedAt": "2026-12-21T18:59:43.944Z"
   },
   {
+    "id": "DEV-20261222-84b3edb",
+    "date": "2026-12-22",
+    "title": "feat: route Archicad class and payment endpoints to Cloudflare",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: route Archicad class and payment endpoints to Cloudflare",
+    "details": "Automatic entry from commit 84b3edb. Changed files: workers/api/src/index.js.",
+    "commit": "84b3edb0da55d5f0f7c0cf18675a5e761a6335fe",
+    "updatedAt": "2026-12-22T05:19:01.400Z"
+  },
+  {
     "id": "DEV-20261222-81d8518",
     "date": "2026-12-22",
     "title": "ci: configure auth proxy secret for D1 account API",
