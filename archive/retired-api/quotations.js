@@ -1,5 +1,5 @@
 import { applyCorsOrigin } from './cors.js';
-// Vercel deployment trigger: keep source behavior unchanged.
+// Retired API source; production runs on Cloudflare Workers.
 export default async function handler(req, res) {
   applyCorsOrigin(req, res);
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
