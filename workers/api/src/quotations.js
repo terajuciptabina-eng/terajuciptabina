@@ -1,4 +1,3 @@
-// Vercel deployment trigger: keep source behavior unchanged.
 async function handler(req, res, env) {
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -8,8 +7,6 @@ async function handler(req, res, env) {
   const proxyRole = String(req.headers['x-teraju-account-role'] || '').toLowerCase();
   const proxyId = String(req.headers['x-teraju-account-id'] || '').trim().toUpperCase();
   if (!['homeowner','contractor'].includes(proxyRole) || !proxyId) return res.status(401).json({ message: 'Authenticated account context required.' });
-  const repo = 'terajuciptabina-eng/terajuciptabina';
-  const headers = {};
   const validRole = role => role === 'homeowner' || role === 'contractor';
   const validPlanner = type => type === 'build' || type === 'renovation';
   const MARKET_META={MY:{name:'Malaysia',currency:'MYR',symbol:'RM',locale:'en-MY'},SG:{name:'Singapore',currency:'SGD',symbol:'S$',locale:'en-SG'},ID:{name:'Indonesia',currency:'IDR',symbol:'Rp',locale:'id-ID'},TH:{name:'Thailand',currency:'THB',symbol:'฿',locale:'th-TH'},PH:{name:'Philippines',currency:'PHP',symbol:'₱',locale:'en-PH'},VN:{name:'Vietnam',currency:'VND',symbol:'₫',locale:'vi-VN'},BN:{name:'Brunei',currency:'BND',symbol:'B$',locale:'en-BN'}};
@@ -27,7 +24,7 @@ async function handler(req, res, env) {
     const parts = String(path || '').split('/');
     if (parts.length !== 4 || parts[0] !== 'data' || parts[1] !== 'users') return { role: '', id: '', account: null };
     const role = parts[2] === 'homeowners' ? 'homeowner' : parts[2] === 'contractors' ? 'contractor' : '';
-    const id = decodeURIComponent(parts[3].replace(/\\.json$/i, '')).trim().toUpperCase();
+    const id = decodeURIComponent(parts[3].replace(/\.json$/i, '')).trim().toUpperCase();
     if (!validRole(role) || !id) return { role, id, account: null };
     const account = await env.DB.prepare("SELECT id, legacy_account_id, role, full_name, email, country, profile_json, updated_at FROM tw_accounts WHERE (id=? OR legacy_account_id=?) AND role=? LIMIT 1").bind(id,id,role).first();
     return { role, id, account };
@@ -48,7 +45,7 @@ async function handler(req, res, env) {
     }
     return record;
   }
-  function serializeRecord(record) { return JSON.stringify(record, null, 2) + '\\n'; }
+  function serializeRecord(record) { return JSON.stringify(record, null, 2) + '\n'; }
   async function recordSha(value) {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
     return Array.from(new Uint8Array(digest)).map(byte=>byte.toString(16).padStart(2,'0')).join('');
@@ -67,7 +64,7 @@ async function handler(req, res, env) {
     await env.DB.batch(statements);
     return await recordSha(serialized);
   }
-  async function github(path, options = {}) {
+  async function dataStore(path, options = {}) {
     const target = await accountForPath(path);
     if (!target.account) return { response: fakeResponse(404), data: null };
     if (options.method === 'PUT') {
@@ -95,8 +92,8 @@ async function handler(req, res, env) {
     const sha = await recordSha(serialized);
     return { response: fakeResponse(200), data: { sha, content: Buffer.from(serialized,'utf8').toString('base64'), encoding: 'base64' } };
   }
-  async function githubRaw(path) {
-    const result = await github(path);
+  async function readRawRecord(path) {
+    const result = await dataStore(path);
     if (!result.response.ok) return { response: result.response, text: '' };
     return { response: result.response, text: Buffer.from(result.data.content,'base64').toString('utf8') };
   }
@@ -113,7 +110,7 @@ async function handler(req, res, env) {
     // between 1 MB and 100 MB. Read the same blob through the raw media type
     // instead of attempting JSON.parse(''), which previously produced the
     // generic quotation-processing error.
-    const raw = await githubRaw(path);
+    const raw = await readRawRecord(path);
     if (!raw.response.ok || !raw.text.trim()) return { record: null, sha, status: 502 };
     return { record: JSON.parse(raw.text), sha, status: 200 };
   }
@@ -234,7 +231,7 @@ async function handler(req, res, env) {
       current.record.estimateRunningNumber = current.record.estimateRunningNumber || {};
       current.record.estimateRunningNumber[plannerType] = estimateBaseNumber;
       current.record.updatedAt = now;
-      const updated = await github(pathFor(role, id), { method: 'PUT', body: JSON.stringify({ message: `Duplicate ${plannerType} quotation ${sourceQuotation.quotationNumber} as ${duplicate.quotationNumber}`, content: Buffer.from(JSON.stringify(current.record, null, 2) + '\n').toString('base64'), sha: current.sha }) });
+      const updated = await dataStore(pathFor(role, id), { method: 'PUT', body: JSON.stringify({ message: `Duplicate ${plannerType} quotation ${sourceQuotation.quotationNumber} as ${duplicate.quotationNumber}`, content: Buffer.from(JSON.stringify(current.record, null, 2) + '\n').toString('base64'), sha: current.sha }) });
       if (!updated.response.ok) return res.status(502).json({ message: 'Unable to duplicate cost estimate.' });
       return res.status(200).json({ success: true, quotation: duplicate });
     }
