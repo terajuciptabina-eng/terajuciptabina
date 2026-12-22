@@ -1452,6 +1452,17 @@
     "updatedAt": "2026-12-21T18:17:34.830Z"
   },
   {
+    "id": "DEV-20261222-531f18a",
+    "date": "2026-12-22",
+    "title": "docs: document optional GitHub Actions secret synchronization",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: document optional GitHub Actions secret synchronization",
+    "details": "Automatic entry from commit 531f18a. Changed files: workers/api/README.md.",
+    "commit": "531f18a7c0144c86f635d8283f9ad1151a1a79a6",
+    "updatedAt": "2026-12-22T06:00:38.431Z"
+  },
+  {
     "id": "DEV-20261222-52cc5ac",
     "date": "2026-12-22",
     "title": "backup: snapshot D1 after verified visitor analytics import",
