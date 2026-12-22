@@ -121,6 +121,17 @@
     "updatedAt": "2026-12-21T18:28:33.807Z"
   },
   {
+    "id": "DEV-20261222-f1b7e34",
+    "date": "2026-12-22",
+    "title": "ci: sync optional WhatsApp secrets and audit Auth Worker secret names",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ci: sync optional WhatsApp secrets and audit Auth Worker secret names",
+    "details": "Automatic entry from commit f1b7e34. Changed files: .github/workflows/terajuworks-auth-deploy.yml.",
+    "commit": "f1b7e3465e8164ed38cfd49bf22134a2fc3aa430",
+    "updatedAt": "2026-12-22T06:00:10.112Z"
+  },
+  {
     "id": "DEV-20261222-ef98816",
     "date": "2026-12-22",
     "title": "feat: serve state and default rates from D1",
