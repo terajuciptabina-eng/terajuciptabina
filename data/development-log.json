@@ -1980,6 +1980,17 @@
     "updatedAt": "2026-12-21T19:00:42.277Z"
   },
   {
+    "id": "DEV-20261222-2e97ca5",
+    "date": "2026-12-22",
+    "title": "test: point legacy API contract checks at archived handlers",
+    "module": "Cost Estimate",
+    "status": "Completed",
+    "summary": "test: point legacy API contract checks at archived handlers",
+    "details": "Automatic entry from commit 2e97ca5. Changed files: tests/quotation-country-isolation.test.js.",
+    "commit": "2e97ca56b21d8e44ac98ef2df0bd826f4bb7ee34",
+    "updatedAt": "2026-12-22T06:09:03.879Z"
+  },
+  {
     "id": "DEV-20261222-2e6403c",
     "date": "2026-12-22",
     "title": "docs: mark legacy API source as non-production and Cloudflare as runtime",
