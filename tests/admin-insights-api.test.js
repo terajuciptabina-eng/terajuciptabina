@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import handler from '../api/admin.js';
+import handler from '../archive/retired-api/admin.js';
 
 const originalFetch = globalThis.fetch;
 const originalEnv = {
@@ -161,12 +161,12 @@ test('all changed country-market scripts parse and the rate dataset is complete'
   const readFile = (await import('node:fs/promises')).readFile;
   const { Script } = await import('node:vm');
   const paths = [
-    '../api/admin.js',
-    '../api/quotations.js',
-    '../api/project-control.js',
-    '../api/auth.js',
-    '../api/contractor-market.js',
-    '../api/contractor-rate-market.js',
+    '../archive/retired-api/admin.js',
+    '../archive/retired-api/quotations.js',
+    '../archive/retired-api/project-control.js',
+    '../archive/retired-api/auth.js',
+    '../archive/retired-api/contractor-market.js',
+    '../archive/retired-api/contractor-rate-market.js',
     '../TerajuWorks/auth-github.js',
     '../TerajuWorks/cost-per-sqft.js',
     '../TerajuWorks/quotation-quantity-fix.js',
