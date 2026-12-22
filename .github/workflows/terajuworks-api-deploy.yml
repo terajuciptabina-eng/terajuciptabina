@@ -117,6 +117,12 @@ jobs:
               grep -q '"ok":true' /tmp/terajuworks-api-custom-health.json
               echo "TERAJUWORKS_API_CUSTOM_DOMAIN=$CUSTOM_URL"
               echo "TERAJUWORKS_API_AUTH_GATEWAY=PASS"
+              AUTH_STATUS="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://auth.hellogomogie.com/auth/me")"
+              test "$AUTH_STATUS" = "401" || { echo "::error::Auth Worker TLS/route smoke test expected unauthenticated HTTP 401, received $AUTH_STATUS."; exit 1; }
+              echo "TERAJUWORKS_AUTH_CUSTOM_DOMAIN=PASS (unauthenticated request correctly returns 401)"
+              ADMIN_STATUS="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$CUSTOM_URL/api/admin?role=homeowner" -H "X-Admin-Key: $ADMIN_KEY")"
+              test "$ADMIN_STATUS" = "200" || { echo "::error::Admin key smoke test expected HTTP 200, received $ADMIN_STATUS."; exit 1; }
+              echo "TERAJUWORKS_ADMIN_KEY=PASS"
               for route in "/api/quotations?role=contractor&id=CTR-00000000-TEST&plannerType=build" "/api/project-control?role=contractor&id=CTR-00000000-TEST&plannerType=build&quotationId=QT-TEST"; do
                 status="$(curl --silent --output /dev/null --write-out '%{http_code}' "$WORKER_URL$route" -H "X-Teraju-Auth-Proxy-Secret: $AUTH_PROXY_SECRET" -H "X-Teraju-Account-Role: contractor" -H "X-Teraju-Account-Id: CTR-00000000-TEST")"
                 if [ "$status" != "404" ]; then
