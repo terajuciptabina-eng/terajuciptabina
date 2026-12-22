@@ -321,7 +321,7 @@ extract.onclick=async()=>{
   }
   if(!images.length)throw new Error('No page image could be prepared.');
   setStatus('Sending '+images.length+' page'+(images.length>1?'s':'')+' to AI Vision…');
-  const response=await fetch('https://terajuciptabina.vercel.app/api/floor-plan-ai',{
+  const response=await fetch('https://api.hellogomogie.com/api/floor-plan-ai',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({fileName:currentFile.name,images})
