@@ -748,6 +748,17 @@
     "updatedAt": "2026-12-22T05:37:05.664Z"
   },
   {
+    "id": "DEV-20261222-ad8ea35",
+    "date": "2026-12-22",
+    "title": "fix: route public Archicad class registration to Cloudflare API Worker",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: route public Archicad class registration to Cloudflare API Worker",
+    "details": "Automatic entry from commit ad8ea35. Changed files: kelas-archicad/register.html.",
+    "commit": "ad8ea35ba105478a5e51e36a843835539cef3fbd",
+    "updatedAt": "2026-12-22T05:58:19.330Z"
+  },
+  {
     "id": "DEV-20261222-ac7ca5c",
     "date": "2026-12-22",
     "title": "fix: report D1 storage deletion without implying GitHub deletion",
