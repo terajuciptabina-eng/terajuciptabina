@@ -86,3 +86,50 @@ test("account API blocks cross-account reads", async () => {
   }), { AUTH_PROXY_SECRET: "proxy-secret", DB: { prepare: () => ({ bind: () => ({ first: async () => null }) }) } });
   assert.equal(response.status, 403);
 });
+
+test("quotation API reads saved quotations from D1 account chunks", async () => {
+  const id = "CTR-20260101-ABCD";
+  const account = { id, legacy_account_id: id, role: "contractor", country: "MY", email: "sample@example.com" };
+  const record = {
+    role: "contractor",
+    contractorId: id,
+    country: "MY",
+    profile: { name: "Sample Contractor", email: "sample@example.com" },
+    plannerRecords: {
+      build: [{
+        quotationId: "QT-BLD-001",
+        quotationNumber: "Q-001",
+        estimateNumber: "EST-BLD-001-S",
+        countryCode: "MY",
+        currency: "MYR",
+        currencySymbol: "RM",
+        plannerState: { countryCode: "MY", projectCountry: { countryCode: "MY", currency: "MYR", symbol: "RM" } }
+      }],
+      renovation: []
+    }
+  };
+  const serialized = JSON.stringify(record);
+  const env = {
+    AUTH_PROXY_SECRET: "proxy-secret",
+    DB: {
+      prepare: sql => ({
+        bind: (...params) => ({
+          first: async () => sql.includes("FROM tw_accounts") && params[0] === id ? account : null,
+          all: async () => ({ results: [{ chunk_index: 0, chunk_count: 1, payload: serialized }] })
+        })
+      })
+    }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/quotations?role=contractor&id=" + id + "&plannerType=build", {
+    headers: {
+      "X-Teraju-Auth-Proxy-Secret": "proxy-secret",
+      "X-Teraju-Account-Role": "contractor",
+      "X-Teraju-Account-Id": id
+    }
+  }), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.quotations.length, 1);
+  assert.equal(body.quotations[0].quotationId, "QT-BLD-001");
+  assert.equal(body.country, "MY");
+});
