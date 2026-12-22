@@ -495,6 +495,17 @@
     "updatedAt": "2026-12-22T04:54:10.629Z"
   },
   {
+    "id": "DEV-20261222-ac7ca5c",
+    "date": "2026-12-22",
+    "title": "fix: report D1 storage deletion without implying GitHub deletion",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: report D1 storage deletion without implying GitHub deletion",
+    "details": "Automatic entry from commit ac7ca5c. Changed files: workers/api/src/index.js.",
+    "commit": "ac7ca5cbd40eea8daad0112e8ac366c074e49e18",
+    "updatedAt": "2026-12-22T05:08:54.382Z"
+  },
+  {
     "id": "DEV-20261222-a26341c",
     "date": "2026-12-22",
     "title": "Add TerajuWorks zero-Vercel migration foundation",
