@@ -43,6 +43,7 @@ async function handler(req, res, env) {
     return{ok:true,country:String(row.country||"").trim().toUpperCase()};
   }
   const CURRENCY_BY_COUNTRY={MY:"MYR",SG:"SGD",ID:"IDR",TH:"THB",PH:"PHP",VN:"VND",BN:"BND"};
+  const MALAYSIAN_STATES=new Set(["johor","kedah","kelantan","melaka","negeri-sembilan","pahang","perak","perlis","pulau-pinang","sabah","sarawak","selangor","terengganu","kuala-lumpur","putrajaya","labuan"]);
   async function enrichContractorMarkets(contractors){
     const result=new Array(contractors.length);let next=0;
     const workers=Array.from({length:Math.min(8,contractors.length)},async()=>{
