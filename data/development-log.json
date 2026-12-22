@@ -1485,6 +1485,17 @@
     "updatedAt": "2026-12-22T03:10:05.799Z"
   },
   {
+    "id": "DEV-20261222-354e80c",
+    "date": "2026-12-22",
+    "title": "fix: authorize contractor market admin reads before D1 access",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: authorize contractor market admin reads before D1 access",
+    "details": "Automatic entry from commit 354e80c. Changed files: workers/api/src/contractor-market.js.",
+    "commit": "354e80c7bf2ad579aeb20959965d1b7ed8eb2eec",
+    "updatedAt": "2026-12-22T05:29:15.165Z"
+  },
+  {
     "id": "DEV-20261222-31bffb8",
     "date": "2026-12-22",
     "title": "Fix migration workflow YAML job boundary (#105)",
