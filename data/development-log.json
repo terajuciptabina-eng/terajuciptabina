@@ -77,6 +77,17 @@
     "updatedAt": "2026-12-22T04:49:18.268Z"
   },
   {
+    "id": "DEV-20261222-f8d1778",
+    "date": "2026-12-22",
+    "title": "ci: verify Cloudflare DNS for corporate and API domains",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ci: verify Cloudflare DNS for corporate and API domains",
+    "details": "Automatic entry from commit f8d1778. Changed files: .github/workflows/terajuworks-api-deploy.yml.",
+    "commit": "f8d177868d9d599c8ceeadb00384f019b1889a2e",
+    "updatedAt": "2026-12-22T06:16:00.384Z"
+  },
+  {
     "id": "DEV-20261222-f84f70e",
     "date": "2026-12-22",
     "title": "fix: correct GitHub source reconciliation in preflight",
