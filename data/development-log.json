@@ -385,6 +385,17 @@
     "updatedAt": "2026-12-22T05:28:52.472Z"
   },
   {
+    "id": "DEV-20261222-d1a9277",
+    "date": "2026-12-22",
+    "title": "docs: add current Cloudflare endpoint and data inventory",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: add current Cloudflare endpoint and data inventory",
+    "details": "Automatic entry from commit d1a9277. Changed files: docs/cloudflare-endpoint-data-inventory.md.",
+    "commit": "d1a927792ebb3943d92e06c7bb66a552314770f9",
+    "updatedAt": "2026-12-22T06:04:48.384Z"
+  },
+  {
     "id": "DEV-20261222-d124fe2",
     "date": "2026-12-22",
     "title": "docs: remove legacy Vercel references from Auth Worker guide",
