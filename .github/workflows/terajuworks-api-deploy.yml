@@ -1,0 +1,63 @@
+name: Deploy TerajuWorks API Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "workers/api/**"
+      - "tests/terajuworks-api-worker.test.js"
+      - ".github/workflows/terajuworks-api-deploy.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terajuworks-api-worker
+  cancel-in-progress: false
+
+jobs:
+  test-and-deploy:
+    name: Test and deploy isolated Cloudflare API Worker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Run Worker tests
+        run: node --test tests/terajuworks-api-worker.test.js
+
+      - name: Validate Cloudflare credentials
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID."; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN."; exit 1; }
+
+      - name: Deploy API Worker to workers.dev
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@latest deploy --config workers/api/wrangler.toml 2>&1 | tee /tmp/terajuworks-api-deploy.log
+          WORKER_URL="$(grep -Eo 'https://terajuworks-api\.[a-z0-9-]+\.workers\.dev' /tmp/terajuworks-api-deploy.log | tail -1)"
+          test -n "$WORKER_URL" || { echo "::error::Unable to determine deployed workers.dev URL."; exit 1; }
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error "$WORKER_URL/health" -o /tmp/terajuworks-api-health.json; then
+              cat /tmp/terajuworks-api-health.json
+              grep -q '"ok":true' /tmp/terajuworks-api-health.json
+              echo "TERAJUWORKS_API_HEALTH=$WORKER_URL/health"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Deployed API Worker health check failed."
+          exit 1
