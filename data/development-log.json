@@ -429,6 +429,17 @@
     "updatedAt": "2026-12-22T05:20:36.667Z"
   },
   {
+    "id": "DEV-20261222-d51010d",
+    "date": "2026-12-22",
+    "title": "fix: expose safe upstream deletion failure diagnostics (#144)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: expose safe upstream deletion failure diagnostics (#144)",
+    "details": "Automatic entry from commit d51010d. Changed files: workers/auth/src/index.js.",
+    "commit": "d51010d7582babc2302f909c68997bdc0b8ea9e8",
+    "updatedAt": "2026-12-22T09:17:01.914Z"
+  },
+  {
     "id": "DEV-20261222-d3510e9",
     "date": "2026-12-22",
     "title": "docs: record retired hosting project and DNS verification",
