@@ -913,6 +913,17 @@
     "updatedAt": "2026-12-22T05:06:39.778Z"
   },
   {
+    "id": "DEV-20261222-8a1f16e",
+    "date": "2026-12-22",
+    "title": "feat: add D1-backed legacy ID signup and login routes",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: add D1-backed legacy ID signup and login routes",
+    "details": "Automatic entry from commit 8a1f16e. Changed files: workers/auth/src/index.js.",
+    "commit": "8a1f16e2ad8666e1f9bb9bff483f8b4fa8cde82b",
+    "updatedAt": "2026-12-22T05:41:11.211Z"
+  },
+  {
     "id": "DEV-20261222-85d79b7",
     "date": "2026-12-22",
     "title": "fix(admin): serve current admin control panel at root entry",
