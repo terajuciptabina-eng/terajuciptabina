@@ -283,7 +283,8 @@ async function handleAccountApi(request, env, cors) {
         return responseJson({ message: "Valid account ID and matching role are required." }, 400, cors);
       }
       const account = await getAccount(env, id, role);
-      const dataAccountId = account?.id || id;
+      if (!account) return responseJson({ message: "Account does not exist in the production D1 database; no deletion was reported." }, 404, cors);
+      const dataAccountId = account.id;
       try {
         await env.DB.batch([
           env.DB.prepare("DELETE FROM tw_legacy_record_chunks WHERE account_id = ?").bind(dataAccountId),
@@ -293,7 +294,14 @@ async function handleAccountApi(request, env, cors) {
         console.error("D1 account data deletion failed", error instanceof Error ? error.message : String(error));
         return responseJson({ message: "Unable to delete account application data." }, 502, cors);
       }
-      return responseJson({ success: true, id, role, storageDeleted: true, permanentlyAbsent: true }, 200, cors);
+      const [chunks, appRecords] = await Promise.all([
+        env.DB.prepare("SELECT COUNT(*) AS n FROM tw_legacy_record_chunks WHERE account_id = ?").bind(dataAccountId).first(),
+        env.DB.prepare("SELECT COUNT(*) AS n FROM tw_app_records WHERE owner_account_id = ? OR owner_legacy_id = ?").bind(dataAccountId, id).first()
+      ]);
+      if (Number(chunks?.n) || Number(appRecords?.n)) {
+        return responseJson({ message: "Account application data remains in D1 after deletion." }, 500, cors);
+      }
+      return responseJson({ success: true, id, role, storageDeleted: true, permanentlyAbsent: true, verified: true }, 200, cors);
     }
     return responseJson({ message: "Unsupported account action." }, 400, cors);
   }

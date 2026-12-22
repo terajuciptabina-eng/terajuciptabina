@@ -233,9 +233,9 @@ if(u.pathname==="/admin/accounts/delete"&&r.method==="DELETE"){
  const b=await r.json().catch(()=>({})),id=String(b.id||"").trim().toUpperCase(),role=String(b.role||"").toLowerCase();
  if(!/^(HME|CTR)-[A-Z0-9-]{6,40}$/.test(id)||!roleOK(role)||!id.startsWith(role==="homeowner"?"HME-":"CTR-"))return json({ok:false,error:"Valid account ID and matching role are required"},400,h);
  if(!e.AUTH_PROXY_SECRET||!e.DATA_API_BASE)return json({ok:false,error:"Permanent account storage deletion is not configured; no records were removed"},503,h);
- const account=await e.DB.prepare("SELECT id,legacy_account_id,role FROM tw_accounts WHERE id=? OR legacy_account_id=?").bind(id,id).first();
- if(account&&account.role!==role)return json({ok:false,error:"Account role does not match the requested role"},409,h);
- const legacyId=String(account?.legacy_account_id||id).trim().toUpperCase();
+ const account=await e.DB.prepare("SELECT id,legacy_account_id,role FROM tw_accounts WHERE (id=? OR legacy_account_id=?) AND role=? LIMIT 1").bind(id,id,role).first();
+ if(!account)return json({ok:false,error:"Account does not exist in the production D1 database. No deletion was reported."},404,h);
+ const legacyId=String(account.legacy_account_id||account.id).trim().toUpperCase();
  const upstream=await fetch(new URL("/api/auth",e.DATA_API_BASE).toString(),{
   method:"POST",
   headers:{"Accept":"application/json","Content-Type":"application/json","X-Teraju-Auth-Proxy-Secret":e.AUTH_PROXY_SECRET},
@@ -252,9 +252,15 @@ if(u.pathname==="/admin/accounts/delete"&&r.method==="DELETE"){
    e.DB.prepare("DELETE FROM tw_accounts WHERE id=?").bind(account.id)
   ]);
  }
- const remains=await e.DB.prepare("SELECT id FROM tw_accounts WHERE id=? OR legacy_account_id=?").bind(id,id).first();
- if(remains)return json({ok:false,error:"Cloudflare account record remains after deletion attempt"},500,h);
- return json({ok:true,id,role,d1Deleted:!!account,githubDeleted:upstreamBody.githubDeleted===true,githubAlreadyAbsent:upstreamBody.alreadyAbsent===true,permanent:true},200,h);
+ const remains=await e.DB.prepare("SELECT id FROM tw_accounts WHERE (id=? OR legacy_account_id=?) AND role=? LIMIT 1").bind(id,id,role).first();
+ const [sessions,tokens,identities,chunks]=await Promise.all([
+  e.DB.prepare("SELECT COUNT(*) AS n FROM tw_sessions WHERE account_id=?").bind(account.id).first(),
+  e.DB.prepare("SELECT COUNT(*) AS n FROM tw_auth_tokens WHERE account_id=?").bind(account.id).first(),
+  e.DB.prepare("SELECT COUNT(*) AS n FROM tw_oauth_identities WHERE account_id=?").bind(account.id).first(),
+  e.DB.prepare("SELECT COUNT(*) AS n FROM tw_legacy_record_chunks WHERE account_id=?").bind(account.id).first()
+ ]);
+ if(remains||Number(sessions?.n)||Number(tokens?.n)||Number(identities?.n)||Number(chunks?.n))return json({ok:false,error:"Permanent deletion could not be verified; linked D1 records remain."},500,h);
+ return json({ok:true,id,role,d1Deleted:true,githubDeleted:upstreamBody.githubDeleted===true,githubAlreadyAbsent:upstreamBody.alreadyAbsent===true,permanent:true,verified:true},200,h);
 }
 if(u.pathname==="/admin/legacy/status"&&r.method==="GET"){if(!await adminOK(r,e))return json({error:"Unauthorized"},401,h);try{const counts=await e.DB.prepare("SELECT COUNT(*) total,SUM(CASE WHEN legacy_status='ready' AND activation_sent_at IS NULL THEN 1 ELSE 0 END) ready,SUM(CASE WHEN legacy_status='needs_review' THEN 1 ELSE 0 END) needs_review,SUM(CASE WHEN legacy_status='notified' OR activation_sent_at IS NOT NULL THEN 1 ELSE 0 END) notified,SUM(CASE WHEN legacy_status='active' THEN 1 ELSE 0 END) active,SUM(CASE WHEN password_hash IS NOT NULL AND password_hash<>'' THEN 1 ELSE 0 END) with_password FROM tw_accounts WHERE legacy_account_id IS NOT NULL").first();const setting=await e.DB.prepare("SELECT value FROM tw_legacy_migration_settings WHERE key='notifications_paused'").first();return json({ok:true,counts:{total:counts?.total||0,ready:counts?.ready||0,needs_review:counts?.needs_review||0,notified:counts?.notified||0,active:counts?.active||0,with_password:counts?.with_password||0},notificationsPaused:setting?.value==="true",generatedAt:new Date().toISOString()},200,h);}catch(err){console.error("Legacy admin status failed",err);return json({error:"Unable to read migration status. Apply the latest D1 migration first."},503,h);}}
 if(u.pathname==="/admin/legacy/settings"&&r.method==="POST"){if(!await adminOK(r,e))return json({error:"Unauthorized"},401,h);const b=await r.json().catch(()=>({}));if(typeof b.notificationsPaused!=="boolean")return json({error:"notificationsPaused must be boolean"},400,h);await e.DB.prepare("INSERT INTO tw_legacy_migration_settings(key,value,updated_at) VALUES(?,?,CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=CURRENT_TIMESTAMP").bind("notifications_paused",String(b.notificationsPaused)).run();return json({ok:true,notificationsPaused:b.notificationsPaused},200,h);}
