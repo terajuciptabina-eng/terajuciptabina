@@ -374,6 +374,17 @@
     "updatedAt": "2026-12-22T05:11:32.236Z"
   },
   {
+    "id": "DEV-20261222-db9b641",
+    "date": "2026-12-22",
+    "title": "Fix Auth-to-API account deletion with Cloudflare service binding (#145)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Fix Auth-to-API account deletion with Cloudflare service binding (#145)",
+    "details": "Automatic entry from commit db9b641. Changed files: workers/auth/src/index.js, workers/auth/wrangler.toml.",
+    "commit": "db9b6415fd021e4d31ebf21d17126f7237a3dd03",
+    "updatedAt": "2026-12-22T09:22:30.571Z"
+  },
+  {
     "id": "DEV-20261222-da9c421",
     "date": "2026-12-22",
     "title": "chore: point legacy frontend mirror to Cloudflare API",
