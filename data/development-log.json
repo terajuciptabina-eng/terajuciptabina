@@ -1507,6 +1507,17 @@
     "updatedAt": "2026-12-22T04:55:09.845Z"
   },
   {
+    "id": "DEV-20261222-2960aaa",
+    "date": "2026-12-22",
+    "title": "feat: route contractor market database through D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: route contractor market database through D1",
+    "details": "Automatic entry from commit 2960aaa. Changed files: workers/api/src/index.js.",
+    "commit": "2960aaae7d4a69c7ded1da774b887c4939f992c5",
+    "updatedAt": "2026-12-22T05:27:46.336Z"
+  },
+  {
     "id": "DEV-20261222-28fd70b",
     "date": "2026-12-22",
     "title": "feat: add lossless D1 importer for TerajuWorks application data",
