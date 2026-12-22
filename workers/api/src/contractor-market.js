@@ -5,7 +5,7 @@ async function handler(req, res, env) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (!['GET', 'POST'].includes(req.method)) return res.status(405).json({ message: 'Method not allowed.' });
 
-
+  const adminKey = env.ADMIN_KEY;
   const path='data/contractors/database.json';
   const fakeResponse=(status)=>({status,ok:status>=200&&status<300});
   async function readFile(filePath){
