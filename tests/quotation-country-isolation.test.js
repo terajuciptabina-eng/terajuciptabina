@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler from '../api/quotations.js';
+import handler from '../archive/retired-api/quotations.js';
 
 const originalFetch = globalThis.fetch;
 const originalToken = process.env.GITHUB_TOKEN;
