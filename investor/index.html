@@ -214,7 +214,7 @@ html{scroll-behavior:smooth}body{font-family:Inter,ui-sans-serif,system-ui,-appl
 
 <script>
 (function(){
-const endpoint="https://terajuciptabina.vercel.app/api/admin?public=investor-insights";
+const endpoint="https://api.hellogomogie.com/api/admin?public=investor-insights";
 const e=id=>document.getElementById(id);
 function fmt(iso){const d=new Date(iso);return Number.isNaN(d.getTime())?"Live Admin Database":d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Kuala_Lumpur"})}
 fetch(endpoint,{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("unavailable");return r.json()}).then(d=>{
