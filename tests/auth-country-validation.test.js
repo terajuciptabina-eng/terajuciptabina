@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler from '../api/auth.js';
+import handler from '../archive/retired-api/auth.js';
 
 const originalFetch = globalThis.fetch;
 const originalEnv = {
