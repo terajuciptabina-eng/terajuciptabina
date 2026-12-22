@@ -20,6 +20,19 @@ Do not delete or disable the existing Vercel project until every cutover gate in
 - Frontend JavaScript contains direct `*.vercel.app` API URLs.
 - ToyyibPay callbacks/default public URLs still reference Vercel in payment handlers.
 
+
+## Separate frontend repository findings
+
+The production frontend is a separate repository, not a subfolder deployment of the backend repository:
+
+- Frontend repository: `terajuciptabina-eng/Terajuworks`.
+- Its README explicitly documents GitHub Pages as the frontend host and the backend API as `https://terajuciptabina.vercel.app`.
+- Its root `vercel.json` still contains rewrites for payment and class-management routes (`create-payment`, `verify-payment`, `payment-callback`, `class-slots`, `class-registration`, `class-payment`, `class-payment-callback`). These rewrites are legacy Vercel routing and must be replaced by equivalent Cloudflare Worker routes before the file can be retired.
+- The frontend repository also contains an `api/` directory and legacy source copies. GitHub Pages does not execute these functions. Their status and duplication must be reconciled with the backend repository; do not assume the frontend repository's `api/` folder is the deployed backend.
+- Calculation-rule master files are maintained in the frontend repository and are currently read/written by the backend through GitHub Contents API. They must move to an explicit Cloudflare-managed data model or controlled deployment artifact, not continue as mutable GitHub production data.
+
+The two repositories must be audited and cut over together. The frontend's static hosting can remain on GitHub Pages; the goal is to remove Vercel, not to force an unnecessary frontend hosting migration.
+
 ## Production data domains that must be inventoried and migrated
 
 1. Accounts, profiles, roles, email verification, password credentials, OAuth identities, sessions, auth tokens and rate limits.
