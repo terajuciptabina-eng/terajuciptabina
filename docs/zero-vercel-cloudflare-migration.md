@@ -125,12 +125,14 @@ The migration is NOT complete if any of these are true:
 
 ## Current execution status
 
+A route-by-route source inventory is now recorded in `docs/zero-vercel-endpoint-data-inventory.md`. It maps the API handlers, HTTP methods/selectors, legacy data paths, external providers and Vercel rewrite routes. It also records the remaining live-state facts that cannot be proven from GitHub source alone.
+
 - [x] Initial source inspection of the auth Worker, Worker configuration, API directory and frontend references.
 - [x] Confirmed existing D1/auth Worker setup and remaining Vercel API dependency.
 - [x] Confirmed Vercel Blob use in class-management.
-- [ ] Full endpoint/data-family inventory across both repositories.
-- [ ] D1 schema review and R2 bucket/binding verification.
-- [ ] Data counts, backup and migration tooling.
+- [x] Source-level endpoint/data-family inventory across both repositories (see `docs/zero-vercel-endpoint-data-inventory.md`).
+- [ ] Remote D1 schema/count verification and R2 bucket/binding verification (requires Cloudflare control-plane access).
+- [ ] Production data counts, backup and migration tooling.
 - [ ] Cloudflare API implementation and route parity.
 - [ ] Frontend endpoint cutover.
 - [ ] Production validation and zero-Vercel proof.
