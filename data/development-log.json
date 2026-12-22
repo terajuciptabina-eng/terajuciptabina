@@ -583,6 +583,17 @@
     "updatedAt": "2026-12-22T03:39:40.054Z"
   },
   {
+    "id": "DEV-20261222-984d74e",
+    "date": "2026-12-22",
+    "title": "test: add live auth-gateway smoke check for D1 API Worker",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "test: add live auth-gateway smoke check for D1 API Worker",
+    "details": "Automatic entry from commit 984d74e. Changed files: .github/workflows/terajuworks-api-deploy.yml.",
+    "commit": "984d74ebbe20a84de3cf02282a6dd816f8c50d42",
+    "updatedAt": "2026-12-22T05:13:06.577Z"
+  },
+  {
     "id": "DEV-20261222-906734a",
     "date": "2026-12-22",
     "title": "Allow production works.hellogomogie.com origin for authenticated API (#134)",
