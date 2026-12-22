@@ -82,7 +82,7 @@ function splitRecord(record) {
 
 async function getAccount(env, id, role) {
   return env.DB.prepare(
-    "SELECT id, legacy_account_id, role, full_name, email, country, profile_json, legacy_status, updated_at FROM tw_accounts WHERE (id = ? OR legacy_account_id = ?) AND role = ? LIMIT 1"
+    "SELECT id, legacy_account_id, role, full_name, email, phone, country, profile_json, legacy_status, created_at, updated_at FROM tw_accounts WHERE (id = ? OR legacy_account_id = ?) AND role = ? LIMIT 1"
   ).bind(id, id, role).first();
 }
 
