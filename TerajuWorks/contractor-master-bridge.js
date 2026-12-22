@@ -5,7 +5,7 @@
   const contractor = audience === 'contractor';
   const plannerType = /renovationplanner(?:-v2)?\.html/i.test(location.pathname) ? 'renovation' : 'build';
   const contractorId = (qs.get('contractorId') || localStorage.getItem('teraju.contractor.local.v1.activeContractorId') || '').trim();
-  const MARKET_API = 'https://terajuciptabina.vercel.app/api/contractor-market';
+  const MARKET_API = 'https://api.hellogomogie.com/api/contractor-market';
 
   const captureSignatures = new Map();
 
