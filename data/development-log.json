@@ -165,6 +165,17 @@
     "updatedAt": "2026-12-22T02:57:44.346Z"
   },
   {
+    "id": "DEV-20261222-eb9b53e",
+    "date": "2026-12-22",
+    "title": "test: point legacy API contract checks at archived handlers",
+    "module": "General",
+    "status": "Completed",
+    "summary": "test: point legacy API contract checks at archived handlers",
+    "details": "Automatic entry from commit eb9b53e. Changed files: tests/contractor-market-country-isolation.test.js.",
+    "commit": "eb9b53e82f713198b026a3ab4c3f770d1cbc8393",
+    "updatedAt": "2026-12-22T06:08:47.872Z"
+  },
+  {
     "id": "DEV-20261222-eb8fcf7",
     "date": "2026-12-22",
     "title": "Delete contractor CTR-20261014-SFZS from admin database",
