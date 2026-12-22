@@ -1,0 +1,59 @@
+name: Backup TerajuWorks D1 to Private R2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/terajuworks-d1-backup.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terajuworks-d1-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Export D1 and verify private R2 backup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Cloudflare credentials
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$CLOUDFLARE_API_TOKEN"
+
+      - name: Export production D1
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@latest d1 export terajuworks-auth --remote --output=/tmp/terajuworks-auth.sql --skip-confirmation --config workers/auth/wrangler.toml
+          test -s /tmp/terajuworks-auth.sql
+          sha256sum /tmp/terajuworks-auth.sql | awk '{print $1}' > /tmp/terajuworks-auth.sha256
+          wc -c /tmp/terajuworks-auth.sql
+          cat /tmp/terajuworks-auth.sha256
+
+      - name: Upload backup to private R2
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          KEY="backups/d1/terajuworks-auth-${GITHUB_RUN_ID}"
+          npx --yes wrangler@latest r2 object put "terajuworks-private-documents/${KEY}.sql" --file=/tmp/terajuworks-auth.sql --content-type=application/sql --remote
+          npx --yes wrangler@latest r2 object put "terajuworks-private-documents/${KEY}.sha256" --file=/tmp/terajuworks-auth.sha256 --content-type=text/plain --remote
+          npx --yes wrangler@latest r2 object get "terajuworks-private-documents/${KEY}.sql" --file=/tmp/terajuworks-auth-verify.sql --remote
+          sha256sum /tmp/terajuworks-auth-verify.sql | awk '{print $1}' > /tmp/terajuworks-auth-verify.sha256
+          cmp /tmp/terajuworks-auth.sha256 /tmp/terajuworks-auth-verify.sha256
+          echo "D1_BACKUP_R2_VERIFIED=${KEY}.sql"
