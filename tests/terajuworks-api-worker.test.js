@@ -141,3 +141,27 @@ test("project control API requires the authenticated contractor gateway", async 
   });
   assert.equal(response.status, 401);
 });
+
+test("rates endpoint reads checksum-verified default rate JSON from D1", async () => {
+  const payload = JSON.stringify({ schemaVersion: "1.0", currency: "MYR", rates: { test: 12.5 }, rateItems: {} });
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+  const hash = Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
+  const env = {
+    DB: {
+      prepare: sql => ({
+        bind: (...params) => ({
+          first: async () => sql.includes("FROM tw_app_records") && params[0] === "data/rates/default.json"
+            ? { source_sha256: "source-sha", payload_sha256: hash, chunk_count: 1, migration_status: "verified" }
+            : null,
+          all: async () => ({ results: [{ chunk_index: 0, chunk_count: 1, payload }] })
+        })
+      })
+    }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/rates"), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.rateSet.currency, "MYR");
+  assert.equal(body.rateSet.rates.test, 12.5);
+  assert.equal(body.sha, "source-sha");
+});
