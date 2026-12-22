@@ -38,7 +38,7 @@ Only `AUTH_PROXY_SECRET` was present in the API Worker secret inventory during t
 - `OPENROUTER_API_KEY` — floor-plan AI fallback provider.
 - `OPENAI_API_KEY` — only if `AI_PROVIDER=openai` is selected.
 
-Do not put any of these values in this repository, frontend code, issues, or chat messages. Set them using Cloudflare Dashboard → Workers & Pages → `terajuworks-api` → Settings → Variables and Secrets.
+Do not put any of these values in this repository, frontend code, issues, or chat messages. The deploy workflow syncs any matching GitHub Actions secrets to the Worker; otherwise set them using Cloudflare Dashboard → Workers & Pages → `terajuworks-api` → Settings → Variables and Secrets.
 
 ## Validation
 
