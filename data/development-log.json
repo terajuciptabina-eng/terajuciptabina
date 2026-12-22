@@ -451,6 +451,17 @@
     "updatedAt": "2026-12-22T04:52:03.888Z"
   },
   {
+    "id": "DEV-20261222-d26faff",
+    "date": "2026-12-22",
+    "title": "Fix permanent account deletion verification (#143)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Fix permanent account deletion verification (#143)",
+    "details": "Automatic entry from commit d26faff. Changed files: workers/api/src/index.js, workers/auth/src/index.js.",
+    "commit": "d26faff95ad1429a6e41295d5f5419ae21c6b165",
+    "updatedAt": "2026-12-22T09:10:26.390Z"
+  },
+  {
     "id": "DEV-20261222-d25e037",
     "date": "2026-12-22",
     "title": "test: verify contractor market reads from D1",
