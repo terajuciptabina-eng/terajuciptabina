@@ -1,5 +1,5 @@
 export default async function handler(req,res){
-  const allowedOrigins = new Set(['https://terajuciptabina-eng.github.io', 'https://terajuciptabina.vercel.app', 'https://terajuciptabina.hellogomogie.com', 'https://terajuworks.hellogomogie.com']);
+  const allowedOrigins = new Set(['https://terajuciptabina-eng.github.io', 'https://api.hellogomogie.com', 'https://terajuciptabina.hellogomogie.com', 'https://terajuworks.hellogomogie.com']);
   const requestOrigin = String(req?.headers?.origin || '');
   res.setHeader('Access-Control-Allow-Origin', allowedOrigins.has(requestOrigin) ? requestOrigin : 'https://terajuciptabina-eng.github.io');
   res.setHeader('Vary', 'Origin');
