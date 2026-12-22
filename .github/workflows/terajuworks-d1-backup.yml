@@ -1,5 +1,5 @@
 name: Backup TerajuWorks D1 to Private R2
-# Re-export after completed 58-record application data import.
+# Re-export after completed 59-record / 410-chunk application data import, including visitor analytics.
 
 on:
   push:
