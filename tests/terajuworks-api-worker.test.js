@@ -165,3 +165,25 @@ test("rates endpoint reads checksum-verified default rate JSON from D1", async (
   assert.equal(body.rateSet.rates.test, 12.5);
   assert.equal(body.sha, "source-sha");
 });
+
+test("project control API returns a D1 not-found response for an unknown contractor", async () => {
+  const env = {
+    AUTH_PROXY_SECRET: "proxy-secret",
+    DB: {
+      prepare: sql => ({
+        bind: () => ({
+          first: async () => null,
+          all: async () => ({ results: [] })
+        })
+      })
+    }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/project-control?role=contractor&id=CTR-00000000-TEST&plannerType=build&quotationId=QT-TEST", {
+    headers: {
+      "X-Teraju-Auth-Proxy-Secret": "proxy-secret",
+      "X-Teraju-Account-Role": "contractor",
+      "X-Teraju-Account-Id": "CTR-00000000-TEST"
+    }
+  }), env);
+  assert.equal(response.status, 404);
+});
