@@ -133,7 +133,7 @@ async function handler(req, res, env) {
     // treating a valid large account as an unreadable / unverifiable market.
     let accountText='';
     if(typeof result.data?.content==='string'&&result.data.content.length){
-      try{accountText=Buffer.from(result.data.content,'base64').toString('utf8')}catch{return{status:502,message:'Unable to decode contractor account record from GitHub storage.'}}
+      try{accountText=Buffer.from(result.data.content,'base64').toString('utf8')}catch{return{status:502,message:'Unable to decode contractor account record from D1 storage.'}}
     }else{
       let raw;
       try{raw=await githubRaw(path)}
@@ -194,11 +194,11 @@ async function handler(req, res, env) {
       if(updated.response.ok)return{progress,sha:updated.data?.content?.sha||latest.sha};
       if(updated.response.status!==409){
         const status=updated.response.status||502;
-        const message=typeof updated.data?.message==='string'?updated.data.message:'Unknown GitHub storage error.';
+        const message=typeof updated.data?.message==='string'?updated.data.message:'Unknown D1 storage error.';
         throw Object.assign(new Error(message),{githubStatus:status,githubData:updated.data});
       }
       latest=await readProgress(id,type,qid,true);
-      if(latest.status!==200&&latest.status!==404)throw Object.assign(new Error('Unable to refresh progress storage after a GitHub conflict.'),{githubStatus:502});
+      if(latest.status!==200&&latest.status!==404)throw Object.assign(new Error('Unable to refresh progress storage after a D1 conflict.'),{githubStatus:502});
     }
     throw Object.assign(new Error('Progress save conflicted repeatedly with another progress write.'),{githubStatus:409});
   }
@@ -270,7 +270,7 @@ async function handler(req, res, env) {
         return res.status(200).json({success:true,record:{...(current.record||{schemaVersion:1,recordType:'project-control',contractorId:id,plannerType:type,quotationId}),progress:saved.progress}});
       }catch(error){
         const githubStatus=Number(error?.githubStatus)||502;
-        const githubMessage=error?.message||'Unknown GitHub storage error.';
+        const githubMessage=error?.message||'Unknown D1 storage error.';
         console.error('Project progress write failed:',{status:githubStatus,message:githubMessage,github:error?.githubData});
         return res.status(githubStatus===409?409:502).json({message:'Unable to save project progress.',storage:{provider:'cloudflare-d1',status:githubStatus,detail:githubMessage}});
       }
@@ -371,7 +371,7 @@ async function handler(req, res, env) {
       latestRecord.plannerType=type;
       latestRecord.quotationId=quotationId;
       latestRecord.updatedAt=now;
-      const refreshedContent=Buffer.from(JSON.stringify(latestRecord,null,2)+'\\n').toString('base64');
+      const refreshedContent=Buffer.from(JSON.stringify(latestRecord,null,2)+'\n').toString('base64');
       body.content=refreshedContent;
     }
     if(!updated?.response?.ok){
@@ -380,7 +380,7 @@ async function handler(req, res, env) {
       console.error('Project control write failed:',{status:githubStatus,message:githubMessage,github:updated?.data});
       return res.status(githubStatus===409?409:502).json({
         message:'Unable to save project control record.',
-        storage:{provider:'github',status:githubStatus,detail:githubMessage}
+        storage:{provider:'cloudflare-d1',status:githubStatus,detail:githubMessage}
       });
     }
     return res.status(200).json({success:true,record:latestRecord});
