@@ -30,8 +30,26 @@ if(a){
  // OAuth from the other workspace's sign-in page.
  if(String(a.email||"").toLowerCase()!==String(profile.email||"").toLowerCase())return json({error:"The social account email no longer matches its linked TERAJUWORKS account. Sign in with the registered email or contact support."},403);
 }else{
- stage="match_existing_email";const existing=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE").bind(profile.email).first();
- if(!existing){stage="create_oauth_account";const accountId=(s.role==="homeowner"?"HME":"CTR")+"-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+token(3).slice(0,6).toUpperCase();await e.DB.prepare("INSERT OR IGNORE INTO tw_accounts(id,role,full_name,email,country,email_verified_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)").bind(accountId,s.role,profile.name||profile.email,profile.email,"MY").run();const created=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE").bind(profile.email).first();if(!created)return json({error:"Unable to create account from social identity"},500);a=created;}else{a=existing;}
+ stage="match_existing_email";
+ // Imported records with conflicting emails preserve the original profile email.
+ // Resolve that identity before creating another account; never change its role.
+ const matches=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE OR lower(json_extract(profile_json, '$.email'))=lower(?) ORDER BY CASE WHEN email=? COLLATE NOCASE THEN 0 ELSE 1 END LIMIT 3").bind(profile.email,profile.email,profile.email).all();
+ const candidates=matches.results||[];
+ if(candidates.length>1)return json({error:"More than one existing TERAJUWORKS account matches this social email. Contact support to verify the correct account before linking."},409);
+ if(!candidates.length){
+  stage="create_oauth_account";const accountId=(s.role==="homeowner"?"HME":"CTR")+"-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+token(3).slice(0,6).toUpperCase();
+  await e.DB.prepare("INSERT OR IGNORE INTO tw_accounts(id,role,full_name,email,country,email_verified_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)").bind(accountId,s.role,profile.name||profile.email,profile.email,"MY").run();
+  a=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE").bind(profile.email).first();
+  if(!a)return json({error:"Unable to create account from social identity"},500);
+ }else{
+  a=candidates[0];
+  if(a.email!==profile.email){
+   const occupied=await e.DB.prepare("SELECT id FROM tw_accounts WHERE email=? COLLATE NOCASE AND id<>?").bind(profile.email,a.id).first();
+   if(occupied)return json({error:"This social email is already linked to another TERAJUWORKS account."},409);
+   await e.DB.prepare("UPDATE tw_accounts SET email=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(profile.email,a.id).run();
+   a.email=profile.email;
+  }
+ }
 }
 if(!a.email_verified_at){stage="verify_email";
  if(provider==="google"){

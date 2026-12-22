@@ -40,3 +40,12 @@ test("First-time verified OAuth users are registered instead of redirected to pa
   assert.doesNotMatch(source, /oauth=signup_required/);
   assert.match(source, /stage="link_identity";await e\.DB\.prepare\("INSERT OR IGNORE INTO tw_oauth_identities/);
 });
+
+
+test("OAuth resolves imported legacy accounts by preserved profile email without changing workspace", async () => {
+  const source = await readFile(new URL("../workers/auth/src/index.js", import.meta.url), "utf8");
+  assert.match(source, /json_extract\(profile_json, '\$\.email'\)/);
+  assert.match(source, /never change its role/i);
+  assert.match(source, /candidates\.length>1/);
+  assert.match(source, /UPDATE tw_accounts SET email=\?,updated_at=CURRENT_TIMESTAMP WHERE id=\?/);
+});
