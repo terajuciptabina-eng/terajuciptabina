@@ -649,6 +649,17 @@
     "updatedAt": "2026-12-21T18:56:40.410Z"
   },
   {
+    "id": "DEV-20261222-4e2ff34",
+    "date": "2026-12-22",
+    "title": "fix: use scalar D1 count query in preflight",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "fix: use scalar D1 count query in preflight",
+    "details": "Automatic entry from commit 4e2ff34. Changed files: .github/workflows/terajuworks-cloudflare-preflight.yml.",
+    "commit": "4e2ff344dd5c0f93603599b6ee8d33882606d6f9",
+    "updatedAt": "2026-12-22T04:47:54.496Z"
+  },
+  {
     "id": "DEV-20261222-4853d29",
     "date": "2026-12-22",
     "title": "Pinpoint Facebook OAuth token response failure (#130)",
