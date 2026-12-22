@@ -1936,6 +1936,17 @@
     "updatedAt": "2026-12-22T05:15:03.131Z"
   },
   {
+    "id": "DEV-20261222-15f83d6",
+    "date": "2026-12-22",
+    "title": "fix: include new D1-only accounts in admin database without losing records",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "fix: include new D1-only accounts in admin database without losing records",
+    "details": "Automatic entry from commit 15f83d6. Changed files: workers/api/src/admin.js.",
+    "commit": "15f83d61b46d10483dc6cfa9ce7a13ff8077ec12",
+    "updatedAt": "2026-12-22T05:54:18.930Z"
+  },
+  {
     "id": "DEV-20261222-1344fb3",
     "date": "2026-12-22",
     "title": "Fix Cost Estimate History authenticated gateway requests",
