@@ -408,7 +408,7 @@ async function handler(req,res,env){
         if(!secret||!category)throw new Error('ToyyibPay payment configuration is incomplete.');
 
         const returnUrl='https://terajuciptabina.hellogomogie.com/kelas-archicad/register.html?payment=return&paymentType='+encodeURIComponent(type)+'&registration='+encodeURIComponent(item.id)+'&token='+encodeURIComponent(item.paymentToken);
-        const callbackBase=String(env.PUBLIC_BASE_URL||'https://terajuciptabina.vercel.app').replace(/\/$/,'');
+        const callbackBase=String(env.PUBLIC_BASE_URL||'https://terajuworks-api.terajuciptabina.workers.dev').replace(/\/$/,'');
         const form=new URLSearchParams();
         form.append('userSecretKey',secret);
         form.append('categoryCode',category);
