@@ -528,6 +528,17 @@
     "updatedAt": "2026-12-21T19:03:04.389Z"
   },
   {
+    "id": "DEV-20261222-428f547",
+    "date": "2026-12-22",
+    "title": "Delete homeowner HME-20261004-1ZDA from admin database",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Delete homeowner HME-20261004-1ZDA from admin database",
+    "details": "Automatic entry from commit 428f547. Changed files: data/users/homeowners/HME-20261004-1ZDA.json.",
+    "commit": "428f547a9c0238e404f5fa1434602fa4bbe349ed",
+    "updatedAt": "2026-12-22T03:05:32.388Z"
+  },
+  {
     "id": "DEV-20261222-3ff1b99",
     "date": "2026-12-22",
     "title": "Provision TERAJUWORKS data account CTR-20261222-CD68ED",
