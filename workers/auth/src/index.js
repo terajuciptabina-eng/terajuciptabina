@@ -232,11 +232,11 @@ if(u.pathname==="/admin/accounts/delete"&&r.method==="DELETE"){
  if(!await adminOK(r,e))return json({ok:false,error:"Unauthorized"},401,h);
  const b=await r.json().catch(()=>({})),id=String(b.id||"").trim().toUpperCase(),role=String(b.role||"").toLowerCase();
  if(!/^(HME|CTR)-[A-Z0-9-]{6,40}$/.test(id)||!roleOK(role)||!id.startsWith(role==="homeowner"?"HME-":"CTR-"))return json({ok:false,error:"Valid account ID and matching role are required"},400,h);
- if(!e.AUTH_PROXY_SECRET||!e.DATA_API_BASE)return json({ok:false,error:"Permanent account storage deletion is not configured; no records were removed"},503,h);
+ if(!e.AUTH_PROXY_SECRET||!e.API||typeof e.API.fetch!=="function")return json({ok:false,error:"Permanent account API service binding is not configured; no records were removed"},503,h);
  const account=await e.DB.prepare("SELECT id,legacy_account_id,role FROM tw_accounts WHERE (id=? OR legacy_account_id=?) AND role=? LIMIT 1").bind(id,id,role).first();
  if(!account)return json({ok:false,error:"Account does not exist in the production D1 database. No deletion was reported."},404,h);
  const legacyId=String(account.legacy_account_id||account.id).trim().toUpperCase();
- const upstream=await fetch(new URL("/api/auth",e.DATA_API_BASE).toString(),{
+ const upstream=await e.API.fetch("https://api.hellogomogie.com/api/auth",{
   method:"POST",
   headers:{"Accept":"application/json","Content-Type":"application/json","X-Teraju-Auth-Proxy-Secret":e.AUTH_PROXY_SECRET},
   body:JSON.stringify({action:"delete",id:legacyId,role})
