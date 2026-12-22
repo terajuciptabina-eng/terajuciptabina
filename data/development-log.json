@@ -968,6 +968,17 @@
     "updatedAt": "2026-12-22T03:12:16.260Z"
   },
   {
+    "id": "DEV-20261222-5e48b10",
+    "date": "2026-12-22",
+    "title": "fix: use Cloudflare Worker callback as class payment default",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: use Cloudflare Worker callback as class payment default",
+    "details": "Automatic entry from commit 5e48b10. Changed files: workers/api/src/class-management.js.",
+    "commit": "5e48b10f109189761df37c58d6c9187d859cee46",
+    "updatedAt": "2026-12-22T05:18:51.593Z"
+  },
+  {
     "id": "DEV-20261222-58d6467",
     "date": "2026-12-22",
     "title": "Delete homeowner HME-20261108-N59I from admin database",
