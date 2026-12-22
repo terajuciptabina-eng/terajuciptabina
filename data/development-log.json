@@ -572,6 +572,17 @@
     "updatedAt": "2026-12-22T03:03:49.613Z"
   },
   {
+    "id": "DEV-20261222-b79799f",
+    "date": "2026-12-22",
+    "title": "feat: restore admin rate updates and canonical rule normalization in D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: restore admin rate updates and canonical rule normalization in D1",
+    "details": "Automatic entry from commit b79799f. Changed files: workers/api/src/rates.js.",
+    "commit": "b79799f3f0e8eaaa1b9c73cf2c9adb1574484846",
+    "updatedAt": "2026-12-22T05:30:07.226Z"
+  },
+  {
     "id": "DEV-20261222-b6fdfab",
     "date": "2026-12-22",
     "title": "test: smoke-check D1 API routes with authenticated test identity",
