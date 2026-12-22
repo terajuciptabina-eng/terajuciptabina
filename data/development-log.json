@@ -946,6 +946,17 @@
     "updatedAt": "2026-12-22T05:10:55.319Z"
   },
   {
+    "id": "DEV-20261222-8d765e4",
+    "date": "2026-12-22",
+    "title": "docs: rename migration plan to Cloudflare-only documentation",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: rename migration plan to Cloudflare-only documentation",
+    "details": "Automatic entry from commit 8d765e4. Changed files: docs/cloudflare-migration.md.",
+    "commit": "8d765e413ac2e4c8102cc1984967d0ffb4e774cb",
+    "updatedAt": "2026-12-22T06:04:11.973Z"
+  },
+  {
     "id": "DEV-20261222-8b5984d",
     "date": "2026-12-22",
     "title": "feat: scaffold isolated TerajuWorks Cloudflare API Worker",
