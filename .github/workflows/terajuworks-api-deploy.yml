@@ -52,6 +52,8 @@ jobs:
           set -euo pipefail
           npx --yes wrangler@latest deploy --config workers/api/wrangler.toml 2>&1 | tee /tmp/terajuworks-api-deploy.log
           printf '%s' "$AUTH_PROXY_SECRET" | npx --yes wrangler@latest secret put AUTH_PROXY_SECRET --config workers/api/wrangler.toml
+          npx --yes wrangler@latest secret list --config workers/api/wrangler.toml > /tmp/terajuworks-worker-secret-names.json
+          node -e 'const x=require("/tmp/terajuworks-worker-secret-names.json"); console.log("TERAJUWORKS_CLOUDFLARE_SECRET_NAMES="+JSON.stringify((x||[]).map(v=>v.name).sort()))'
           WORKER_URL="$(grep -Eo 'https://terajuworks-api\.[a-z0-9-]+\.workers\.dev' /tmp/terajuworks-api-deploy.log | tail -1)"
           test -n "$WORKER_URL" || { echo "::error::Unable to determine deployed workers.dev URL."; exit 1; }
           for attempt in $(seq 1 12); do
