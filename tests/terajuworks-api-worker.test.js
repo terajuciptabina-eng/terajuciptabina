@@ -204,3 +204,37 @@ test("BuildPlanner payment alias preserves the active free detailed-quotation fl
   assert.equal(body.bypass, true);
   assert.equal(body.clientOrderId, "ORDER-TEST-001");
 });
+
+test("class slots endpoint reads the imported schedule from D1", async () => {
+  const values = {
+    "data/class-slots.json": JSON.stringify([{ id: "SLOT-1", date: "2027-01-15", startTime: "09:00", endTime: "17:00", mode: "Online", capacity: 10, active: true }]),
+    "data/class-registrations.json": "[]"
+  };
+  const hashes = {};
+  for (const [path,payload] of Object.entries(values)) {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+    hashes[path] = Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
+  }
+  const env = {
+    DB: {
+      prepare: sql => ({
+        bind: (...params) => ({
+          first: async () => {
+            const path = params[0];
+            return values[path] ? { source_sha256: hashes[path], payload_sha256: hashes[path], chunk_count: 1, migration_status: "verified" } : null;
+          },
+          all: async () => {
+            const path = params[0];
+            return { results: values[path] ? [{ chunk_index: 0, chunk_count: 1, payload: values[path] }] : [] };
+          }
+        })
+      })
+    }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/class-slots"), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.items.length, 1);
+  assert.equal(body.items[0].id, "SLOT-1");
+  assert.equal(body.items[0].remaining, 10);
+});
