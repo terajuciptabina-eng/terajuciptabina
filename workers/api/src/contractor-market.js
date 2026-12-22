@@ -1,6 +1,5 @@
 import { readStagedRecord } from "./records.js";
 async function handler(req, res, env) {
-  // Vercel deployment trigger: 2026-09-24 State Rate Matrix approval flow.
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Admin-Key');
   if (req.method === 'OPTIONS') return res.status(200).end();
@@ -17,12 +16,14 @@ async function handler(req, res, env) {
   async function github(options={}){
     const method=options.method||"GET";
     if(method==="GET")return readFile(path);
-    return writeFiles([{path,content:Buffer.from(JSON.parse(options.body||"{}").content||"","base64").toString("utf8")}],"Update contractor market");
+    const result=await writeFiles([{path,content:Buffer.from(JSON.parse(options.body||"{}").content||"","base64").toString("utf8")}],"Update contractor market");
+    return{response:fakeResponse(result.ok?200:502),data:result.ok?{sha:result.commit}:{message:result.message}};
   }
   async function githubFile(filePath,options={}){
     if(!options.method||options.method==="GET")return readFile(filePath);
     const body=JSON.parse(options.body||"{}");
-    return writeFiles([{path:filePath,content:Buffer.from(String(body.content||""),"base64").toString("utf8")}],"Update "+filePath);
+    const result=await writeFiles([{path:filePath,content:Buffer.from(String(body.content||""),"base64").toString("utf8")}],"Update "+filePath);
+    return{response:fakeResponse(result.ok?200:502),data:result.ok?{sha:result.commit}:{message:result.message}};
   }
   async function registeredContractorCountry(id){
     const row=await env.DB.prepare("SELECT id,legacy_account_id,role,country FROM tw_accounts WHERE (id=? OR legacy_account_id=?) AND role='contractor' LIMIT 1").bind(id,id).first();
@@ -58,7 +59,7 @@ async function handler(req, res, env) {
     try { database = JSON.parse(Buffer.from(current.data?.content || '', 'base64').toString('utf8')); } catch { database = {}; }
     database.schemaVersion = Math.max(2, Number(database.schemaVersion) || 1);
     database.databaseType = database.databaseType || 'contractor-quotation-database';
-    database.storage = 'github';
+    database.storage = 'cloudflare-d1';
     database.contractors = Array.isArray(database.contractors) ? database.contractors : [];
 
     if (req.method === 'GET') {
