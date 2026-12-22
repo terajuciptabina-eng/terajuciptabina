@@ -1826,6 +1826,17 @@
     "updatedAt": "2026-12-22T04:47:54.496Z"
   },
   {
+    "id": "DEV-20261222-4d5868e",
+    "date": "2026-12-22",
+    "title": "chore: remove retired Vercel endpoint references",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "chore: remove retired Vercel endpoint references",
+    "details": "Automatic entry from commit 4d5868e. Changed files: TerajuWorks/admin-calculation-rules.html.",
+    "commit": "4d5868efbae0d762675f03835be5282d7a00fe6b",
+    "updatedAt": "2026-12-22T08:32:08.201Z"
+  },
+  {
     "id": "DEV-20261222-4d01337",
     "date": "2026-12-22",
     "title": "docs: record verified 58-record application data import",
