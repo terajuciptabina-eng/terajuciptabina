@@ -1430,6 +1430,17 @@
     "updatedAt": "2026-12-22T05:33:44.126Z"
   },
   {
+    "id": "DEV-20261222-4fde020",
+    "date": "2026-12-22",
+    "title": "fix: accept existing admin password header on D1 APIs",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: accept existing admin password header on D1 APIs",
+    "details": "Automatic entry from commit 4fde020. Changed files: workers/api/src/rates.js.",
+    "commit": "4fde02051c65b781b8d74b595f04422813cbc6b8",
+    "updatedAt": "2026-12-22T05:47:03.378Z"
+  },
+  {
     "id": "DEV-20261222-4fa1048",
     "date": "2026-12-22",
     "title": "Redirect duplicate company-domain Admin to canonical TerajuWorks Admin",
