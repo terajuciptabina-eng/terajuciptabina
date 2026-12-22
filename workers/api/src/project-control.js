@@ -20,10 +20,10 @@ async function handler(req, res, env) {
     return Array.from(new Uint8Array(bytes)).map(x=>x.toString(16).padStart(2,"0")).join("");
   };
   const pathOwner = path => {
-    const match = String(path).match(/^data\\/project-control\\/contractors\\/([^/]+)\\/(build|renovation)\\/([^/]+)\\.json$/);
-    if (match) return {id:decodeURIComponent(match[1]).toUpperCase(),type:match[2],qid:decodeURIComponent(match[3]),kind:"project"};
     const progress = String(path).match(/^data\\/project-control\\/contractors\\/([^/]+)\\/(build|renovation)\\/([^/]+)\\.progress\\.json$/);
     if (progress) return {id:decodeURIComponent(progress[1]).toUpperCase(),type:progress[2],qid:decodeURIComponent(progress[3]),kind:"progress"};
+    const match = String(path).match(/^data\\/project-control\\/contractors\\/([^/]+)\\/(build|renovation)\\/([^/]+)\\.json$/);
+    if (match) return {id:decodeURIComponent(match[1]).toUpperCase(),type:match[2],qid:decodeURIComponent(match[3]),kind:"project"};
     const account = String(path).match(/^data\\/users\\/contractors\\/([^/]+)\\.json$/);
     if (account) return {id:decodeURIComponent(account[1]).toUpperCase(),kind:"account"};
     return null;
