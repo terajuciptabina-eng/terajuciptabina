@@ -30,8 +30,9 @@ const median=values=>{const sorted=values.slice().sort((a,b)=>a-b);if(!sorted.le
 
 export async function handleContractorRateMarket(request,env,cors){
   if(request.method!=="GET")return new Response(JSON.stringify({message:"Method not allowed."}),{status:405,headers:cors||{}});
-  const supplied=String(request.headers.get("X-Admin-Key")||"").trim();
-  if(!env.ADMIN_KEY||supplied!==env.ADMIN_KEY)return new Response(JSON.stringify({message:"Unauthorized."}),{status:401,headers:cors||{}});
+  const supplied=String(request.headers.get("X-Admin-Key")||request.headers.get("X-Admin-Password")||"").trim();
+  const expected=String(env.ADMIN_KEY||env.ADMIN_PASSWORD||"").trim();
+  if(!expected||supplied!==expected)return new Response(JSON.stringify({message:"Unauthorized."}),{status:401,headers:cors||{}});
   try{
     const rulesRecord=await readStagedRecord(env,"frontend:TerajuWorks/admin-calculation-rules.html");
     if(!rulesRecord)return new Response(JSON.stringify({message:"Global Calculation Rules are not available in D1."}),{status:503,headers:cors||{}});
