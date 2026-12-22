@@ -331,3 +331,32 @@ test("Arqenvo visitor insights read the migrated analytics record from D1", asyn
   assert.equal(body.totalVisitors, 10);
   assert.equal(body.locations["Kuala Lumpur, MY"], 3);
 });
+
+test("new D1-only accounts are lazily provisioned without overwriting existing records", async () => {
+  const id = "HME-20261221-23DC62";
+  const account = { id, legacy_account_id: id, role: "homeowner", full_name: "Test Homeowner", email: "homeowner@example.com", phone: "", country: "MY", legacy_status: "new", created_at: "2026-12-21T00:00:00.000Z" };
+  const env = {
+    AUTH_PROXY_SECRET: "proxy-secret",
+    DB: {
+      prepare: sql => ({
+        bind: (...params) => ({
+          first: async () => sql.includes("FROM tw_accounts") && params[0] === id ? account : null,
+          all: async () => ({ results: [] })
+        })
+      }),
+      batch: async () => []
+    }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/auth?role=homeowner&id=" + id, {
+    headers: {
+      "X-Teraju-Auth-Proxy-Secret": "proxy-secret",
+      "X-Teraju-Account-Role": "homeowner",
+      "X-Teraju-Account-Id": id
+    }
+  }), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.homeownerId, id);
+  assert.equal(body.profile.name, "Test Homeowner");
+  assert.deepEqual(body.plannerRecords, { build: [], renovation: [] });
+});
