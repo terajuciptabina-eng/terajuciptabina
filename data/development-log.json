@@ -495,6 +495,17 @@
     "updatedAt": "2026-12-22T04:54:10.629Z"
   },
   {
+    "id": "DEV-20261222-aea8e6f",
+    "date": "2026-12-22",
+    "title": "feat: port quotation API to D1-backed account records",
+    "module": "Cost Estimate",
+    "status": "Completed",
+    "summary": "feat: port quotation API to D1-backed account records",
+    "details": "Automatic entry from commit aea8e6f. Changed files: workers/api/src/quotations.js.",
+    "commit": "aea8e6f861b5a1ed80444de574167f4a78a332e9",
+    "updatedAt": "2026-12-22T05:10:29.484Z"
+  },
+  {
     "id": "DEV-20261222-ac7ca5c",
     "date": "2026-12-22",
     "title": "fix: report D1 storage deletion without implying GitHub deletion",
