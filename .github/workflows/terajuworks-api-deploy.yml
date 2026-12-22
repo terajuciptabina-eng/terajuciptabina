@@ -35,10 +35,13 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AUTH_PROXY_SECRET: ${{ secrets.AUTH_PROXY_SECRET }}
         run: |
           set -euo pipefail
+          test -n "$AUTH_PROXY_SECRET" || { echo "::error::Missing AUTH_PROXY_SECRET."; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID."; exit 1; }
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN."; exit 1; }
+          test -n "$AUTH_PROXY_SECRET" || { echo "::error::Missing AUTH_PROXY_SECRET."; exit 1; }
 
       - name: Deploy API Worker to workers.dev
         env:
@@ -48,6 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           npx --yes wrangler@latest deploy --config workers/api/wrangler.toml 2>&1 | tee /tmp/terajuworks-api-deploy.log
+          printf '%s' "$AUTH_PROXY_SECRET" | npx --yes wrangler@latest secret put AUTH_PROXY_SECRET --config workers/api/wrangler.toml
           WORKER_URL="$(grep -Eo 'https://terajuworks-api\.[a-z0-9-]+\.workers\.dev' /tmp/terajuworks-api-deploy.log | tail -1)"
           test -n "$WORKER_URL" || { echo "::error::Unable to determine deployed workers.dev URL."; exit 1; }
           for attempt in $(seq 1 12); do
