@@ -1254,6 +1254,17 @@
     "updatedAt": "2026-12-22T05:28:09.609Z"
   },
   {
+    "id": "DEV-20261222-5b8def2",
+    "date": "2026-12-22",
+    "title": "audit: list D1-only account IDs and chunk status without personal data",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "audit: list D1-only account IDs and chunk status without personal data",
+    "details": "Automatic entry from commit 5b8def2. Changed files: .github/workflows/terajuworks-cloudflare-preflight.yml.",
+    "commit": "5b8def27ccffb872e5ebb0733b49284c4d648d2e",
+    "updatedAt": "2026-12-22T05:35:52.699Z"
+  },
+  {
     "id": "DEV-20261222-58d6467",
     "date": "2026-12-22",
     "title": "Delete homeowner HME-20261108-N59I from admin database",
