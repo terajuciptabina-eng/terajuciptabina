@@ -95,6 +95,16 @@ async function handler(req, res, env) {
     const result=await readD1Path(path);
     return {response:{status:result.status,ok:result.status>=200&&result.status<300},text:result.text};
   }
+
+  async function read(id,type,qid){
+    const path=pathFor(id,type,qid);
+    const result=await github(path,{ref:dataBranch});
+    if(result.response.status===404)return{record:null,sha:null,status:404};
+    if(!result.response.ok)return{record:null,sha:null,status:502};
+    const content=result.data?.content?Buffer.from(result.data.content,'base64').toString('utf8'):'';
+    try{return{record:content?JSON.parse(content):null,sha:result.data?.sha||null,status:200};}
+    catch{return{record:null,sha:null,status:502};}
+  }
   const CURRENCY_BY_COUNTRY={MY:{name:'Malaysia',currency:'MYR',symbol:'RM',locale:'en-MY'},SG:{name:'Singapore',currency:'SGD',symbol:'S$',locale:'en-SG'},ID:{name:'Indonesia',currency:'IDR',symbol:'Rp',locale:'id-ID'},TH:{name:'Thailand',currency:'THB',symbol:'฿',locale:'th-TH'},PH:{name:'Philippines',currency:'PHP',symbol:'₱',locale:'en-PH'},VN:{name:'Vietnam',currency:'VND',symbol:'₫',locale:'vi-VN'},BN:{name:'Brunei',currency:'BND',symbol:'B$',locale:'en-BN'}};
   function rawCountryOf(value){
     const values=[value?.countryCode,value?.country,value?.projectCountry?.countryCode,value?.plannerState?.projectCountry?.countryCode,value?.plannerState?.countryCode,value?.contract?.countryCode,value?.contract?.projectCountry?.countryCode,value?.workProgram?.countryCode,value?.workProgram?.projectCountry?.countryCode].map(v=>String(v||'').trim().toUpperCase()).filter(Boolean);
