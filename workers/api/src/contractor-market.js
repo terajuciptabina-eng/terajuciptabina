@@ -75,6 +75,10 @@ async function handler(req, res, env) {
   function clean(value, max=500) { return String(value ?? '').trim().slice(0, max); }
 
   try {
+    if (req.method === 'GET') {
+      const supplied = clean(req.headers['x-admin-key'], 200);
+      if (!adminKey || supplied !== adminKey) return res.status(401).json({ message: 'Unauthorized.' });
+    }
     const current = await github();
     if (!current.response.ok) return res.status(502).json({ message: current.data?.message || 'Unable to read contractor database.' });
     let database = {};
