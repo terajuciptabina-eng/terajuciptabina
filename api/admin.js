@@ -94,6 +94,29 @@ export default async function handler(req,res){
   const suppliedUser=String(req.headers['x-admin-username']||'').trim();
   const suppliedPass=String(req.headers['x-admin-password']||req.headers['x-admin-key']||'').trim();
   if(!password||suppliedPass!==password||(suppliedUser&&suppliedUser!==username))return res.status(401).json({message:'Unauthorized.'});
+  if(String(req.query?.['permanent-account-delete']||'')==='1'){
+    if(req.method!=='DELETE')return res.status(405).json({ok:false,message:'DELETE method required.'});
+    const bridgeSecret=process.env.TERAJU_AUTH_PROXY_SECRET;
+    if(!bridgeSecret)return res.status(503).json({ok:false,message:'Auth bridge is not configured.'});
+    const body=typeof req.body==='string'?JSON.parse(req.body||'{}'):(req.body||{});
+    const role=String(body.role||'').toLowerCase(),id=String(body.id||'').trim();
+    if(!['homeowner','contractor'].includes(role)||!id)return res.status(400).json({ok:false,message:'Valid account ID and role are required.'});
+    try{
+      const upstream=await fetch('https://auth.hellogomogie.com/admin/accounts/delete',{method:'DELETE',headers:{'X-Teraju-Admin-Bridge':bridgeSecret,'Content-Type':'application/json'},body:JSON.stringify({id,role}),cache:'no-store'});
+      const raw=await upstream.text();let payload;try{payload=raw?JSON.parse(raw):{}}catch{payload={message:'Invalid response from auth service.'}}
+      if(!upstream.ok)return res.status(upstream.status).json(payload);
+      const folder=role==='homeowner'?'homeowners':'contractors';
+      const path=`data/users/${folder}/${encodeURIComponent(id)}.json`;
+      const existing=await github(path);
+      if(existing.response.ok){
+        const deleted=await github(path,{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:`Permanently delete ${role} account ${id} from admin database`,sha:existing.data.sha})});
+        if(!deleted.response.ok)return res.status(502).json({ok:false,id,role,d1Deleted:true,message:'Authentication account and sessions deleted, but the GitHub account record could not be deleted. Retry this delete to finish.'});
+      }else if(existing.response.status!==404){
+        return res.status(502).json({ok:false,id,role,d1Deleted:true,message:'Authentication account deleted, but GitHub deletion status could not be verified. Retry this delete.'});
+      }
+      return res.status(200).json({ok:true,id,role,permanent:true,message:'Account and linked authentication data permanently deleted.'});
+    }catch(error){console.error('Permanent account deletion failed:',error);return res.status(502).json({ok:false,message:'Unable to complete permanent account deletion. Retry safely.'});}
+  }
   if(String(req.query?.['legacy-migration']||'')==='1'){
     const action=String(req.query?.action||'status');
     const allowed=(action==='status'&&req.method==='GET')||((action==='settings'||action==='notify')&&req.method==='POST');
