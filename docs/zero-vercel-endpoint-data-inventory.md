@@ -50,6 +50,27 @@ These paths must be implemented as explicit Cloudflare Worker routes before the 
 - Class/student documents: uploaded to Vercel Blob under `archicad-student-documents/{registrationId}/{filename}`.
 - Auth D1 already contains `tw_accounts`, `tw_sessions`, `tw_auth_tokens`, `tw_oauth_states`, `tw_oauth_identities`, `tw_rate_limits`, `tw_legacy_record_chunks` and `tw_legacy_migration_settings` after its ordered migrations. The chunk table preserves legacy account JSON but current API reads/writes still proxy to GitHub.
 
+
+## Repository data snapshot sizing (main branch tree, 2026-12-22)
+
+The backend repository tree contains **230 files under `data/`, totalling 22,227,925 bytes (~22.2 MB)**. This is the committed source snapshot, not a live Cloudflare/Vercel database export.
+
+| Data family | Files | Bytes |
+|---|---:|---:|
+| Homeowner + contractor account JSON | 171 | 10,806,737 |
+| Project-control primary JSON | 27 | 7,288,899 |
+| Project-control progress JSON | 4 | 2,831,917 |
+| All `data/` files (including rates, classes, logs and market data) | 230 | 22,227,925 |
+
+Largest observed source files:
+- Contractor account `data/users/contractors/CTR-20260923-SAOE.json`: 5,653,670 bytes.
+- Project progress `data/project-control/contractors/CTR-20261008-L7AT/build/QT-BLD-MUZM6XBO-O0M3P.progress.json`: 1,713,083 bytes.
+- Project-control record `data/project-control/contractors/CTR-20260925-9Z7R/build/QT-BLD-MUGQSFCN-42TH4.json`: 877,042 bytes.
+
+**Migration implication:** do not assume one D1 TEXT row per legacy JSON file is safe. The existing auth importer already chunks legacy account JSON into 120,000-character pieces in `tw_legacy_record_chunks`. The new project-control and other large records need an equivalent chunked import/read/write strategy or a normalized relational representation. Validate actual UTF-8 byte sizes, JSON round-trip and SHA-256 after reassembly. Do not truncate, split blindly by bytes, or store oversized documents in a single column.
+
+This source-tree snapshot must be re-counted from the production export before cutover; repository data can lag live production.
+
 ## Important implementation constraints
 
 1. Do not create a second account store or change account IDs. Existing `HME-` / `CTR-` identifiers and D1 session/OAuth identity links must remain stable.
