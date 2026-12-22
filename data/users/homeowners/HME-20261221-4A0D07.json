@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordType": "user-account",
+  "storage": "github-temporary",
+  "role": "homeowner",
+  "country": "MY",
+  "homeownerId": "HME-20261221-4A0D07",
+  "profile": {
+    "name": "teraju ciptabina",
+    "email": "terajuciptabina@gmail.com",
+    "phone": ""
+  },
+  "auth": {
+    "mode": "cloudflare-auth",
+    "passwordStored": false
+  },
+  "state": "active",
+  "plannerRecords": {
+    "build": [],
+    "renovation": []
+  },
+  "createdAt": "2026-12-22T02:44:37.636Z",
+  "updatedAt": "2026-12-22T02:44:37.636Z"
+}
