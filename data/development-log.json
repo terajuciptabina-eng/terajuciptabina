@@ -385,6 +385,17 @@
     "updatedAt": "2026-12-22T03:05:01.793Z"
   },
   {
+    "id": "DEV-20261222-b7f0160",
+    "date": "2026-12-22",
+    "title": "fix: correct path matcher in D1 source reconciliation",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "fix: correct path matcher in D1 source reconciliation",
+    "details": "Automatic entry from commit b7f0160. Changed files: .github/workflows/terajuworks-cloudflare-preflight.yml.",
+    "commit": "b7f0160daa1456bb49f2997267b5c593bd2f2d1e",
+    "updatedAt": "2026-12-22T04:50:22.702Z"
+  },
+  {
     "id": "DEV-20261222-b7b1a6f",
     "date": "2026-12-22",
     "title": "Delete homeowner HME-20261203-89IE from admin database",
