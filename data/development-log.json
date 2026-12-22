@@ -825,6 +825,17 @@
     "updatedAt": "2026-12-22T04:47:54.496Z"
   },
   {
+    "id": "DEV-20261222-4d01337",
+    "date": "2026-12-22",
+    "title": "docs: record verified 58-record application data import",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: record verified 58-record application data import",
+    "details": "Automatic entry from commit 4d01337. Changed files: docs/zero-vercel-cloudflare-migration.md.",
+    "commit": "4d01337596764f0f030c2976062966cd7bb269ee",
+    "updatedAt": "2026-12-22T05:04:52.521Z"
+  },
+  {
     "id": "DEV-20261222-4cc7005",
     "date": "2026-12-22",
     "title": "feat: preserve legacy owner IDs for orphaned app records",
