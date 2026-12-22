@@ -1,5 +1,5 @@
 name: TerajuWorks Cloudflare Read-Only Preflight
-# Read-only progress check after initial application-record staging.
+# Read-only progress check after initial application-record staging and checksum verification.
 
 on:
   push:
