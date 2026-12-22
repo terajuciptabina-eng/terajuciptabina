@@ -277,3 +277,10 @@ test("public investor insights read account totals from D1", async () => {
   assert.equal(body.contractors, 105);
   assert.equal(body.source, "Cloudflare D1");
 });
+
+test("contractor market endpoints require the configured admin key", async () => {
+  const market = await worker.fetch(new Request("https://api.example.workers.dev/api/contractor-market"), {});
+  const rateMarket = await worker.fetch(new Request("https://api.example.workers.dev/api/contractor-rate-market"), {});
+  assert.equal(market.status, 401);
+  assert.equal(rateMarket.status, 401);
+});
