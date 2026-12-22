@@ -396,6 +396,17 @@
     "updatedAt": "2026-12-21T17:30:08.438Z"
   },
   {
+    "id": "DEV-20261222-cc42333",
+    "date": "2026-12-22",
+    "title": "test: verify investor account insights read from D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "test: verify investor account insights read from D1",
+    "details": "Automatic entry from commit cc42333. Changed files: tests/terajuworks-api-worker.test.js.",
+    "commit": "cc423338149fa4e018fd961cab2adc7450faa48e",
+    "updatedAt": "2026-12-22T05:26:16.057Z"
+  },
+  {
     "id": "DEV-20261222-c7c726b",
     "date": "2026-12-22",
     "title": "ONE-TIME-LEGACY-SEND-BATCH-7",
