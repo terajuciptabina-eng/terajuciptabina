@@ -42,6 +42,28 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN."; exit 1; }
           test -n "$AUTH_PROXY_SECRET" || { echo "::error::Missing AUTH_PROXY_SECRET."; exit 1; }
 
+      - name: Inspect api.hellogomogie.com DNS without changing it
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          ZONES="$(curl --silent --show-error --fail "https://api.cloudflare.com/client/v4/zones?name=hellogomogie.com&status=active" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" || true)"
+          if [ -z "$ZONES" ]; then
+            echo "CLOUDFLARE_ZONE_READ=UNAVAILABLE"
+            exit 0
+          fi
+          ZONE_ID="$(printf '%s' "$ZONES" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);process.stdout.write(j.result?.[0]?.id||"")})')"
+          if [ -z "$ZONE_ID" ]; then
+            echo "CLOUDFLARE_ZONE_READ=UNAVAILABLE"
+            exit 0
+          fi
+          DNS="$(curl --silent --show-error --fail "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/dns_records?name=api.hellogomogie.com" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" || true)"
+          if [ -z "$DNS" ]; then
+            echo "CLOUDFLARE_API_DNS_READ=UNAVAILABLE"
+            exit 0
+          fi
+          printf '%s' "$DNS" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log("CLOUDFLARE_API_DNS_RECORDS="+JSON.stringify((j.result||[]).map(x=>({type:x.type,name:x.name,content:x.content,proxied:x.proxied}))))})'
+
       - name: Deploy API Worker to workers.dev
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
