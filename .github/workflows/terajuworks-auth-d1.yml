@@ -64,7 +64,7 @@ jobs:
             printf '%s' "$columns" | grep -q "$column" || { echo "::error::Missing expected tw_accounts column: $column"; exit 1; }
           done
           app_columns="$(npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="PRAGMA table_info(tw_app_records);" --json)"
-          for column in source_path record_type owner_account_id source_sha256 payload_sha256 payload_bytes chunk_count migration_status; do
+          for column in source_path record_type owner_account_id owner_legacy_id source_sha256 payload_sha256 payload_bytes chunk_count migration_status; do
             printf '%s' "$app_columns" | grep -q "$column" || { echo "::error::Missing expected tw_app_records column: $column"; exit 1; }
           done
           chunk_columns="$(npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="PRAGMA table_info(tw_app_record_chunks);" --json)"
