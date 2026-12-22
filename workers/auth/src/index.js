@@ -241,8 +241,14 @@ if(u.pathname==="/admin/accounts/delete"&&r.method==="DELETE"){
   headers:{"Accept":"application/json","Content-Type":"application/json","X-Teraju-Auth-Proxy-Secret":e.AUTH_PROXY_SECRET},
   body:JSON.stringify({action:"delete",id:legacyId,role})
  });
- const upstreamBody=await upstream.json().catch(()=>({}));
- if(!upstream.ok||upstreamBody.success!==true||upstreamBody.id!==legacyId||upstreamBody.role!==role)return json({ok:false,error:upstreamBody.message||"Permanent GitHub account deletion failed; Cloudflare account was retained"},502,h);
+ const upstreamText=await upstream.text();
+ let upstreamBody={};
+ try{upstreamBody=JSON.parse(upstreamText)}catch{}
+ if(!upstream.ok||upstreamBody.success!==true||String(upstreamBody.id||"").trim().toUpperCase()!==legacyId||String(upstreamBody.role||"").toLowerCase()!==role){
+  const detail=String(upstreamBody.message||upstreamBody.error||upstreamText||"No response body").replace(/[\\r\\n\\t]+/g," ").slice(0,360);
+  console.error("Permanent account upstream deletion rejected",{status:upstream.status,contentType:upstream.headers.get("content-type")||"",detail});
+  return json({ok:false,error:"Permanent account deletion upstream failed; Cloudflare account was retained.",upstreamStatus:upstream.status,upstreamContentType:upstream.headers.get("content-type")||"unknown",upstreamDetail:detail},502,h);
+ }
  if(account){
   await e.DB.batch([
    e.DB.prepare("DELETE FROM tw_sessions WHERE account_id=?").bind(account.id),
