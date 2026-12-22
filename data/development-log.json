@@ -418,6 +418,17 @@
     "updatedAt": "2026-12-22T05:20:36.667Z"
   },
   {
+    "id": "DEV-20261222-d3510e9",
+    "date": "2026-12-22",
+    "title": "docs: record retired hosting project and DNS verification",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: record retired hosting project and DNS verification",
+    "details": "Automatic entry from commit d3510e9. Changed files: docs/cloudflare-endpoint-data-inventory.md.",
+    "commit": "d3510e954706fca40689cb20e5f62a38561f70f7",
+    "updatedAt": "2026-12-22T06:17:26.744Z"
+  },
+  {
     "id": "DEV-20261222-d346db4",
     "date": "2026-12-22",
     "title": "fix: simplify legacy account path matching",
