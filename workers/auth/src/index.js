@@ -43,6 +43,7 @@ if(a){
   if(!a)return json({error:"Unable to create account from social identity"},500);
  }else{
   a=candidates[0];
+  if(a.role!==s.role)return json({error:"This email is registered in the "+a.role+" workspace. The requested "+s.role+" workspace does not match the existing account. Contact admin to correct the account role; no workspace switch was made."},409);
   if(a.email!==profile.email){
    const occupied=await e.DB.prepare("SELECT id FROM tw_accounts WHERE email=? COLLATE NOCASE AND id<>?").bind(profile.email,a.id).first();
    if(occupied)return json({error:"This social email is already linked to another TERAJUWORKS account."},409);
