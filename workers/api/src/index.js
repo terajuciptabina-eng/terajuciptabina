@@ -1,3 +1,4 @@
+import { handleContractorRateMarket } from "./contractor-rate-market.js";
 import { handleAdmin } from "./admin.js";
 import { handleCalculationRules } from "./calculation-rules.js";
 import { handleFloorPlanAI } from "./floor-plan-ai.js";
@@ -308,6 +309,7 @@ export default {
     if (url.pathname === "/api/floor-plan-ai") return handleFloorPlanAI(request, env, cors);
     if (url.pathname === "/api/calculation-rules") return handleCalculationRules(request, env, cors);
     if (url.pathname === "/api/admin") return handleAdmin(request, env, cors);
+    if (url.pathname === "/api/contractor-rate-market") return handleContractorRateMarket(request, env, cors);
     if (url.pathname === "/api/create-payment") { url.searchParams.set("route","create"); return handlePayment(new Request(url,request),env,cors); }
     if (url.pathname === "/api/verify-payment") { url.searchParams.set("route","verify"); return handlePayment(new Request(url,request),env,cors); }
     if (url.pathname === "/api/payment-callback") { url.searchParams.set("route","callback"); return handlePayment(new Request(url,request),env,cors); }
