@@ -125,7 +125,7 @@ The migration is NOT complete if any of these are true:
 
 ## Current execution status
 
-A route-by-route source inventory is now recorded in `docs/zero-vercel-endpoint-data-inventory.md`. It maps the API handlers, HTTP methods/selectors, legacy data paths, external providers and Vercel rewrite routes. It also records the remaining live-state facts that cannot be proven from GitHub source alone.
+An additive D1 staging migration is now drafted: `workers/auth/sql/0006_application_data_staging.sql` adds a chunked application-record staging store, indexed ownership/type/status metadata, and migration-run checkpoints. It was syntax/constraint smoke-tested against SQLite locally; it has NOT been applied to remote D1. A route-by-route source inventory is now recorded in `docs/zero-vercel-endpoint-data-inventory.md`. It maps the API handlers, HTTP methods/selectors, legacy data paths, external providers and Vercel rewrite routes. It also records the remaining live-state facts that cannot be proven from GitHub source alone.
 
 - [x] Initial source inspection of the auth Worker, Worker configuration, API directory and frontend references.
 - [x] Confirmed existing D1/auth Worker setup and remaining Vercel API dependency.
