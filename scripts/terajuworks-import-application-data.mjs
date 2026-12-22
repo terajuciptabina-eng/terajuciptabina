@@ -1,4 +1,5 @@
 // Production import authorized after dry-run, owner reconciliation and verified private R2 backup.
+// Adds the Arqenvo visitor analytics snapshot from its dedicated source branch.
 import { createHash } from "node:crypto";
 
 const args = process.argv.slice(2);
