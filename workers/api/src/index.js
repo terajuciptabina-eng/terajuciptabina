@@ -1,3 +1,4 @@
+import { handleClassManagement } from "./class-management.js";
 import { handleRates } from "./rates.js";
 import { handleProjectControl } from "./project-control.js";
 import { handleQuotations } from "./quotations.js";
@@ -298,6 +299,11 @@ export default {
     if (url.pathname === "/api/quotations") return handleQuotations(request, env, cors);
     if (url.pathname === "/api/project-control") return handleProjectControl(request, env, cors);
     if (url.pathname === "/api/rates") return handleRates(request, env, cors);
+    if (url.pathname === "/api/class-management") return handleClassManagement(request, env, cors);
+    if (url.pathname === "/api/class-slots") { url.searchParams.set("resource","slots"); return handleClassManagement(new Request(url,request),env,cors); }
+    if (url.pathname === "/api/class-registration") { url.searchParams.set("resource","registration"); return handleClassManagement(new Request(url,request),env,cors); }
+    if (url.pathname === "/api/class-payment") { url.searchParams.set("resource","payment"); return handleClassManagement(new Request(url,request),env,cors); }
+    if (url.pathname === "/api/class-payment-callback") { url.searchParams.set("resource","payment"); url.searchParams.set("operation","callback"); return handleClassManagement(new Request(url,request),env,cors); }
     return responseJson({ error: "Route not found." }, 404, cors);
   }
 };
