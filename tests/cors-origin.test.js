@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyCorsOrigin } from '../api/cors.js';
+import { applyCorsOrigin } from '../archive/retired-api/cors.js';
 
 function response() {
   const headers = {};
