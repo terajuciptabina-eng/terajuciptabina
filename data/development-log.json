@@ -1617,6 +1617,17 @@
     "updatedAt": "2026-12-22T03:10:05.799Z"
   },
   {
+    "id": "DEV-20261222-35fecd5",
+    "date": "2026-12-22",
+    "title": "fix: lazily provision new D1 accounts without legacy data chunks",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: lazily provision new D1 accounts without legacy data chunks",
+    "details": "Automatic entry from commit 35fecd5. Changed files: workers/api/src/index.js.",
+    "commit": "35fecd5200b449a54f37bc90bde9758eebee33fe",
+    "updatedAt": "2026-12-22T05:37:10.847Z"
+  },
+  {
     "id": "DEV-20261222-354e80c",
     "date": "2026-12-22",
     "title": "fix: authorize contractor market admin reads before D1 access",
