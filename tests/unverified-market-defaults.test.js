@@ -3,18 +3,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const countryContext = readFileSync(new URL('../TerajuWorks/country-context.js', import.meta.url), 'utf8');
-const projectControl = readFileSync(new URL('../api/project-control.js', import.meta.url), 'utf8');
+const projectControl = readFileSync(new URL('../archive/retired-api/project-control.js', import.meta.url), 'utf8');
 const adminDatabase = readFileSync(new URL('../TerajuWorks/admin-database.html', import.meta.url), 'utf8');
 const contractPage = readFileSync(new URL('../TerajuWorks/contract.html', import.meta.url), 'utf8');
 const workProgramPage = readFileSync(new URL('../TerajuWorks/work-program.html', import.meta.url), 'utf8');
 const progressPage = readFileSync(new URL('../TerajuWorks/progress.html', import.meta.url), 'utf8');
 const sCurvePage = readFileSync(new URL('../TerajuWorks/s-curve.html', import.meta.url), 'utf8');
 
-const authApi = readFileSync(new URL('../api/auth.js', import.meta.url), 'utf8');
+const authApi = readFileSync(new URL('../archive/retired-api/auth.js', import.meta.url), 'utf8');
 const quotationRecords = readFileSync(new URL('../TerajuWorks/quotation-records.js', import.meta.url), 'utf8');
 const buildPlanner = readFileSync(new URL('../TerajuWorks/buildplanner-v2.html', import.meta.url), 'utf8');
 const renovationPlanner = readFileSync(new URL('../TerajuWorks/renovationplanner-v2.html', import.meta.url), 'utf8');
-const quotationsApi = readFileSync(new URL('../api/quotations.js', import.meta.url), 'utf8');
+const quotationsApi = readFileSync(new URL('../archive/retired-api/quotations.js', import.meta.url), 'utf8');
 const quotationsPage = readFileSync(new URL('../TerajuWorks/quotations.html', import.meta.url), 'utf8');
 const snapshotSource = readFileSync(new URL('../TerajuWorks/quotation-records.js', import.meta.url), 'utf8');
 const costPerSqft = readFileSync(new URL('../TerajuWorks/cost-per-sqft.js', import.meta.url), 'utf8');
