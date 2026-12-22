@@ -238,3 +238,25 @@ test("class slots endpoint reads the imported schedule from D1", async () => {
   assert.equal(body.items[0].id, "SLOT-1");
   assert.equal(body.items[0].remaining, 10);
 });
+
+test("global calculation rules are served from the imported D1 source", async () => {
+  const source = 'let rules=[["PRELIMINARIES","PRELIMINARIES / Test","Test description","FIXED","1 LS","Quantity = 1","LS","One item","Note"]];';
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
+  const hash = Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
+  const env = {
+    DB: {
+      prepare: sql => ({
+        bind: (...params) => ({
+          first: async () => params[0] === "frontend:TerajuWorks/admin-calculation-rules.html"
+            ? { source_sha256: hash, payload_sha256: hash, chunk_count: 1, migration_status: "verified" } : null,
+          all: async () => ({ results: [{ chunk_index: 0, chunk_count: 1, payload: source }] })
+        })
+      })
+    }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/calculation-rules"), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.count, 1);
+  assert.equal(body.rules[0].path, "PRELIMINARIES / Test");
+});
