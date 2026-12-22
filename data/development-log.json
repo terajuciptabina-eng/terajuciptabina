@@ -429,6 +429,17 @@
     "updatedAt": "2026-12-21T18:04:32.427Z"
   },
   {
+    "id": "DEV-20261222-cef0073",
+    "date": "2026-12-22",
+    "title": "docs: remove obsolete migration document filename",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: remove obsolete migration document filename",
+    "details": "Automatic entry from commit cef0073. Changed files: docs/zero-vercel-cloudflare-migration.md.",
+    "commit": "cef007377b1ce8b275a880f2eceee721edf43be7",
+    "updatedAt": "2026-12-22T06:04:19.381Z"
+  },
+  {
     "id": "DEV-20261222-ceb76a0",
     "date": "2026-12-22",
     "title": "ci: add gated TerajuWorks application data import workflow",
