@@ -110,22 +110,24 @@ Project Insight is intended to convert project-control data into useful informat
 
 ## Data & Persistence Architecture
 
-The current architecture uses:
+The production architecture uses:
 
-- **GitHub** as the primary source repository
-- **GitHub main** as the source and project-control data foundation
-- **GitHub Pages** for the public corporate website and the separated TerajuWorks frontend
-- **Vercel** for API/server functions that require server-side execution and secrets
+- **GitHub** as the source-code repository and CI/CD control plane
+- **GitHub Pages** for the corporate website and TerajuWorks frontend
+- **Cloudflare Workers** for the API and authentication runtime
+- **Cloudflare D1** for account, quotation, project-control, rate, calculation-rule, contractor-market, class and admin data
+- **Cloudflare R2** for private class documents and uploaded files
+- **Resend** for transactional email
+- **ToyyibPay** for supported payment flows
+
+Production endpoints:
+
 - Corporate website: `https://terajuciptabina.hellogomogie.com/`
-- TerajuWorks frontend: `https://terajuworks.hellogomogie.com/` (repository: `terajuciptabina-eng/Terajuworks`)
-- Shared API origin: `https://terajuciptabina.vercel.app`
-- TerajuWorks calculation-rule master source: `terajuciptabina-eng/Terajuworks`; the existing account, quotation, rate and project-control records remain in this repository.
+- TerajuWorks frontend: `https://terajuworks.hellogomogie.com/`
+- Auth gateway: `https://auth.hellogomogie.com`
+- API Worker: `https://api.hellogomogie.com`
 
-Production Project Control API (Vercel backend):
-
-`https://terajuciptabina.vercel.app/api/project-control`
-
-Important project-control data is designed not to depend only on browser localStorage. Server persistence is used so project information can survive browser/device changes.
+GitHub stores source code and deployment workflows only. It is not the production application database. Application records are stored in D1, while private documents are stored in R2. Authenticated browser requests pass through the Auth Worker; the server-side API Worker enforces account ownership and uses the D1/R2 bindings.
 
 ## Admin
 
@@ -144,7 +146,7 @@ Current areas include:
 
 ### Development Log
 
-The Development Log records the development history of TerajuWorks directly in the repository data layer, including date, module, feature/milestone, status, summary, implementation details and related commit.
+The Development Log records the development history of TerajuWorks in Cloudflare D1, including date, module, feature/milestone, status, summary, implementation details and related commit.
 
 Its purpose is to make the development history traceable instead of relying only on chat history or developer memory.
 
