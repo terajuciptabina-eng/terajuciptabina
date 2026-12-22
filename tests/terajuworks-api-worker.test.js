@@ -37,3 +37,52 @@ test("unknown routes return 404", async () => {
   const response = await worker.fetch(new Request("https://api.example.workers.dev/not-found"), {});
   assert.equal(response.status, 404);
 });
+
+test("account API rejects requests without the auth proxy secret", async () => {
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/auth?role=contractor&id=CTR-20260101-ABCD"), {
+    AUTH_PROXY_SECRET: "proxy-secret",
+    DB: { prepare: () => ({ first: async () => null, all: async () => ({ results: [] }) }) }
+  });
+  assert.equal(response.status, 401);
+});
+
+test("account API reads the authenticated account record from D1 chunks", async () => {
+  const id = "CTR-20260101-ABCD";
+  const record = { role: "contractor", contractorId: id, country: "MY", profile: { name: "Sample Contractor", email: "sample@example.com" } };
+  const serialized = JSON.stringify(record);
+  const account = { id, legacy_account_id: id, role: "contractor", country: "MY", email: "sample@example.com" };
+  const env = {
+    AUTH_PROXY_SECRET: "proxy-secret",
+    DB: {
+      prepare: sql => ({
+        bind: (...params) => ({
+          first: async () => sql.includes("FROM tw_accounts") && params[0] === id ? account : null,
+          all: async () => ({ results: [{ chunk_index: 0, chunk_count: 1, payload: serialized }] })
+        })
+      })
+    }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/auth?role=contractor&id=" + id, {
+    headers: {
+      "X-Teraju-Auth-Proxy-Secret": "proxy-secret",
+      "X-Teraju-Account-Role": "contractor",
+      "X-Teraju-Account-Id": id
+    }
+  }), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.contractorId, id);
+  assert.equal(body.profile.name, "Sample Contractor");
+});
+
+test("account API blocks cross-account reads", async () => {
+  const id = "CTR-20260101-ABCD";
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/auth?role=contractor&id=CTR-20260101-OTHER", {
+    headers: {
+      "X-Teraju-Auth-Proxy-Secret": "proxy-secret",
+      "X-Teraju-Account-Role": "contractor",
+      "X-Teraju-Account-Id": id
+    }
+  }), { AUTH_PROXY_SECRET: "proxy-secret", DB: { prepare: () => ({ bind: () => ({ first: async () => null }) }) } });
+  assert.equal(response.status, 403);
+});
