@@ -649,6 +649,17 @@
     "updatedAt": "2026-12-22T04:49:02.974Z"
   },
   {
+    "id": "DEV-20261222-6595b47",
+    "date": "2026-12-22",
+    "title": "chore: classify D1-only legacy accounts before migration",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "chore: classify D1-only legacy accounts before migration",
+    "details": "Automatic entry from commit 6595b47. Changed files: .github/workflows/terajuworks-cloudflare-preflight.yml.",
+    "commit": "6595b47ac14e476b80c13896ee1fc933628a1268",
+    "updatedAt": "2026-12-22T04:53:04.364Z"
+  },
+  {
     "id": "DEV-20261222-6387469",
     "date": "2026-12-22",
     "title": "fix(admin): route public admin entry to current control panel",
