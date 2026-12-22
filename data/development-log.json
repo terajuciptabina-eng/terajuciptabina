@@ -88,6 +88,17 @@
     "updatedAt": "2026-12-21T17:44:00.441Z"
   },
   {
+    "id": "DEV-20261222-f576b41",
+    "date": "2026-12-22",
+    "title": "fix: restore contractor market country enrichment on D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: restore contractor market country enrichment on D1",
+    "details": "Automatic entry from commit f576b41. Changed files: workers/api/src/contractor-market.js.",
+    "commit": "f576b4113d3a8be8a2cce83b987f6b658168b2c7",
+    "updatedAt": "2026-12-22T05:31:41.633Z"
+  },
+  {
     "id": "DEV-20261222-f4dc97b",
     "date": "2026-12-22",
     "title": "docs: record exact D1 and GitHub account reconciliation",
