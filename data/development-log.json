@@ -1298,6 +1298,17 @@
     "updatedAt": "2026-12-22T05:17:06.675Z"
   },
   {
+    "id": "DEV-20261222-46fbf1c",
+    "date": "2026-12-22",
+    "title": "feat: port contractor market database and review writes to D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: port contractor market database and review writes to D1",
+    "details": "Automatic entry from commit 46fbf1c. Changed files: workers/api/src/contractor-market.js.",
+    "commit": "46fbf1cf8ac379bf7d5e2cfa71bea43398a1759a",
+    "updatedAt": "2026-12-22T05:27:21.622Z"
+  },
+  {
     "id": "DEV-20261222-446170b",
     "date": "2026-12-22",
     "title": "feat: route project control API through D1 worker",
