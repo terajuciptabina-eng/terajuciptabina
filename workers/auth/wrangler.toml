@@ -9,6 +9,10 @@ binding = "DB"
 database_name = "terajuworks-auth"
 database_id = "840cd1a0-53f9-4303-99b1-dcf0976ca49b"
 migrations_dir = "sql"
+[[r2_buckets]]
+binding = "TERAJU_FILES"
+bucket_name = "terajuworks-private-documents"
+
 [vars]
 APP_BASE_URL = "https://terajuworks.hellogomogie.com"
 DATA_API_BASE = "https://terajuciptabina.vercel.app"
