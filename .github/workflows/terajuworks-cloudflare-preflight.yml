@@ -103,6 +103,13 @@ jobs:
             byStatus: orphanByStatus,
             byRole: orphanByRole
           }));
+          console.log("D1_ORPHAN_ACCOUNT_DETAILS=" + JSON.stringify(orphanAccounts.map(row => ({
+            id: String(row.legacy_account_id || row.id).toUpperCase(),
+            role: row.role,
+            legacyStatus: row.legacy_status || "unknown",
+            hasPassword: Number(row.has_password) === 1,
+            chunkRows: (chunksByAccount.get(row.id) || []).length
+          }))));
           const sourceFiles = (treePayload.tree || []).filter(x => x.type === "blob" && accountFileId(x.path));
           let matchingSnapshots = 0, changedSnapshots = 0, sourceWithoutChunks = 0, incompleteChunkSets = 0;
           for (let offset = 0; offset < sourceFiles.length; offset += 8) {
