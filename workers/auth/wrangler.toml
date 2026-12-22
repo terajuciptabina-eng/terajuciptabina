@@ -15,6 +15,6 @@ bucket_name = "terajuworks-private-documents"
 
 [vars]
 APP_BASE_URL = "https://terajuworks.hellogomogie.com"
-DATA_API_BASE = "https://terajuciptabina.vercel.app"
+DATA_API_BASE = "https://api.hellogomogie.com"
 PUBLIC_BASE_URL = "https://auth.hellogomogie.com"
 EMAIL_FROM = "TERAJUWORKS <terajuworks@hellogomogie.com>"
