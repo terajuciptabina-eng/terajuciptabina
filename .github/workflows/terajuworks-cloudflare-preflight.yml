@@ -26,6 +26,7 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           D1_DATABASE_ID: "840cd1a0-53f9-4303-99b1-dcf0976ca49b"
         run: |
           node --input-type=module <<'NODE'
@@ -49,6 +50,27 @@ jobs:
           if (missing.length) throw new Error("Missing expected D1 tables: " + missing.join(", "));
           const counts = await d1("SELECT (SELECT COUNT(*) FROM tw_accounts) AS tw_accounts, (SELECT COUNT(*) FROM tw_accounts WHERE legacy_account_id IS NOT NULL) AS accounts_with_legacy_id, (SELECT COUNT(DISTINCT account_id) FROM tw_legacy_record_chunks) AS accounts_with_legacy_chunks, (SELECT COUNT(*) FROM tw_accounts a WHERE a.legacy_account_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM tw_legacy_record_chunks c WHERE c.account_id = a.id)) AS legacy_accounts_missing_chunks, (SELECT COUNT(*) FROM tw_legacy_record_chunks) AS tw_legacy_record_chunks, (SELECT COUNT(*) FROM tw_legacy_record_chunks c WHERE c.chunk_count != (SELECT COUNT(*) FROM tw_legacy_record_chunks x WHERE x.account_id = c.account_id)) AS chunk_count_mismatches, (SELECT COUNT(*) FROM tw_sessions) AS tw_sessions, (SELECT COUNT(*) FROM tw_auth_tokens) AS tw_auth_tokens, (SELECT COUNT(*) FROM tw_oauth_identities) AS tw_oauth_identities, (SELECT COUNT(*) FROM tw_app_records) AS tw_app_records, (SELECT COUNT(*) FROM tw_app_record_chunks) AS tw_app_record_chunks, (SELECT COUNT(*) FROM tw_data_migration_runs) AS tw_data_migration_runs;");
           console.log("D1_ROW_COUNTS=" + JSON.stringify(counts));
+          const accountRows = await d1("SELECT id, legacy_account_id, role FROM tw_accounts WHERE legacy_account_id IS NOT NULL;");
+          const githubToken = process.env.GITHUB_TOKEN;
+          if (!githubToken) throw new Error("GITHUB_TOKEN is required for read-only account-source comparison.");
+          const treeResponse = await fetch("https://api.github.com/repos/terajuciptabina-eng/terajuciptabina/git/trees/main?recursive=1", {
+            headers: { Authorization: `Bearer ${githubToken}`, Accept: "application/vnd.github+json" }
+          });
+          const treePayload = await treeResponse.json();
+          if (!treeResponse.ok) throw new Error("GitHub source tree read failed: " + treeResponse.status);
+          const sourceIds = new Set((treePayload.tree || []).map(x => {
+            const m = x.path.match(/^data\\/users\\/(homeowners|contractors)\\/([^/]+)\\.json$/);
+            return m ? m[2].replace(/\\.json$/,"") : null;
+          }).filter(Boolean));
+          const d1Ids = new Set(accountRows.map(x => String(x.legacy_account_id || x.id).toUpperCase()));
+          const d1WithoutSource = [...d1Ids].filter(x => !sourceIds.has(x));
+          const sourceWithoutD1 = [...sourceIds].filter(x => !d1Ids.has(x));
+          console.log("ACCOUNT_SOURCE_RECONCILIATION=" + JSON.stringify({
+            d1LegacyAccounts: d1Ids.size,
+            githubAccountFiles: sourceIds.size,
+            d1AccountsMissingGithubFile: d1WithoutSource.length,
+            githubFilesMissingD1Account: sourceWithoutD1.length
+          }));
           const r2 = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/r2/buckets`, { headers });
           const r2Payload = await r2.json();
           if (r2.ok && r2Payload.success === true) {
