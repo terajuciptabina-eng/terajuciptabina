@@ -1,3 +1,4 @@
+// Production import authorized after dry-run, owner reconciliation and verified private R2 backup.
 import { createHash } from "node:crypto";
 
 const args = process.argv.slice(2);
