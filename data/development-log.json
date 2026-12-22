@@ -1001,6 +1001,17 @@
     "updatedAt": "2026-12-22T05:19:01.400Z"
   },
   {
+    "id": "DEV-20261222-848282c",
+    "date": "2026-12-22",
+    "title": "docs: rewrite Auth Worker guide for Cloudflare D1 production architecture",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: rewrite Auth Worker guide for Cloudflare D1 production architecture",
+    "details": "Automatic entry from commit 848282c. Changed files: workers/auth/README.md.",
+    "commit": "848282c68b57b8c419d064eaf9ec99a43e3faaf8",
+    "updatedAt": "2026-12-22T06:00:53.444Z"
+  },
+  {
     "id": "DEV-20261222-81d8518",
     "date": "2026-12-22",
     "title": "ci: configure auth proxy secret for D1 account API",
