@@ -792,6 +792,17 @@
     "updatedAt": "2026-12-22T04:47:54.496Z"
   },
   {
+    "id": "DEV-20261222-4cc7005",
+    "date": "2026-12-22",
+    "title": "feat: preserve legacy owner IDs for orphaned app records",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: preserve legacy owner IDs for orphaned app records",
+    "details": "Automatic entry from commit 4cc7005. Changed files: workers/auth/sql/0007_app_record_legacy_owner.sql.",
+    "commit": "4cc70053523dba64b4b2a68e0f2ed50b739c7a34",
+    "updatedAt": "2026-12-22T04:57:09.498Z"
+  },
+  {
     "id": "DEV-20261222-4853d29",
     "date": "2026-12-22",
     "title": "Pinpoint Facebook OAuth token response failure (#130)",
