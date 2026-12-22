@@ -60,6 +60,11 @@ async function getMainCommit(repo) {
   return ref.object.sha;
 }
 
+async function getBranchCommit(repo, branch) {
+  const ref = await githubJson("https://api.github.com/repos/" + repo + "/git/ref/heads/" + encodeURIComponent(branch));
+  return ref.object.sha;
+}
+
 async function getTree(repo, sha) {
   const result = await githubJson("https://api.github.com/repos/" + repo + "/git/trees/" + sha + "?recursive=1");
   if (result.truncated) throw new Error("GitHub tree is truncated for " + repo);
@@ -99,6 +104,7 @@ function recordType(path) {
   if (path === "data/class-registrations.json") return "class_registrations";
   if (path === "data/contractors/database.json") return "contractor_market";
   if (path === "data/development-log.json") return "development_log";
+  if (path === "data/analytics/arqenvo-visitors.json") return "visitor_analytics";
   if (path === "data/calculation-rules.json") return "calculation_rules_data";
   if (path === "data/rates/default.json") return "default_rate";
   if (path.startsWith("data/rates/states/")) return "state_rate";
@@ -129,8 +135,10 @@ async function buildSourceRecords() {
     "TerajuWorks/admin-calculation-rules.html",
     "TerajuWorks/shared/calculation-rules-ui.css"
   ];
+  const analyticsSha = await getBranchCommit(backendRepo, "arqenvo-visitor-analytics");
   const sourceSpecs = [
     ...backendFiles.map(file => ({ repo: backendRepo, sha: backendSha, path: file.path, sourcePath: file.path, sourceType: "json" })),
+    { repo: backendRepo, sha: analyticsSha, path: "data/analytics/arqenvo-visitors.json", sourcePath: "data/analytics/arqenvo-visitors.json", sourceType: "json" },
     ...frontendRulePaths.map(path => ({
       repo: frontendRepo,
       sha: frontendSha,
