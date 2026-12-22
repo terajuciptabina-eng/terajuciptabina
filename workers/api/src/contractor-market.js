@@ -61,7 +61,9 @@ async function handler(req, res, env) {
     try{
       const statements=[];
       for(const file of files){
-        const path=file.path,text=String(file.content||""),bytes=new TextEncoder().encode(text),digest=await crypto.subtle.digest("SHA-256",bytes),hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
+        const path=file.path,text=String(file.content||"");
+        if(/\.json$/i.test(path))JSON.parse(text);
+        const bytes=new TextEncoder().encode(text),digest=await crypto.subtle.digest("SHA-256",bytes),hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
         const chars=Array.from(text),chunks=[];for(let i=0;i<chars.length;i+=30000)chunks.push(chars.slice(i,i+30000).join(""));if(!chunks.length)chunks.push("");
         const match=path.match(/^data\/users\/contractors\/([^/]+)\.json$/),ownerId=match?decodeURIComponent(match[1]).toUpperCase():"";
         if(ownerId){
