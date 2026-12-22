@@ -1012,6 +1012,17 @@
     "updatedAt": "2026-12-22T03:35:39.952Z"
   },
   {
+    "id": "DEV-20261222-67fd72e",
+    "date": "2026-12-22",
+    "title": "docs: record deployed Cloudflare API Worker and remaining cutover blockers",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: record deployed Cloudflare API Worker and remaining cutover blockers",
+    "details": "Automatic entry from commit 67fd72e. Changed files: docs/zero-vercel-cloudflare-migration.md.",
+    "commit": "67fd72eac882ca811f94324d8c1f2066282ef41f",
+    "updatedAt": "2026-12-22T05:25:13.050Z"
+  },
+  {
     "id": "DEV-20261222-670aca5",
     "date": "2026-12-22",
     "title": "infra: bind private TerajuWorks R2 bucket to auth Worker",
