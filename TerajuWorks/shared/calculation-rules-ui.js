@@ -2,8 +2,8 @@
    Shared hierarchy renderer + global column-width standard.
    Every consumer that loads this file receives the latest global UI widths. */
 (function(global){
-  const UI_API='https://terajuciptabina.vercel.app/api/calculation-rules?ui=1';
-  const RULES_API='https://terajuciptabina.vercel.app/api/calculation-rules';
+  const UI_API='https://api.hellogomogie.com/api/calculation-rules?ui=1';
+  const RULES_API='https://api.hellogomogie.com/api/calculation-rules';
   const UI_KEYS=['item','description','method','coefficient','formula','unit','basis','note','actions'];
   const DEFAULTS={item:'15%',description:'22%',method:'10%',coefficient:'11%',formula:'12%',unit:'6%',basis:'10%',note:'7%',actions:'7%'};
   const UI={
