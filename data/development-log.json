@@ -1122,6 +1122,17 @@
     "updatedAt": "2026-12-22T06:04:11.973Z"
   },
   {
+    "id": "DEV-20261222-8d295dc",
+    "date": "2026-12-22",
+    "title": "test: verify TerajuWorks auth domain and admin key in deployment smoke checks",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "test: verify TerajuWorks auth domain and admin key in deployment smoke checks",
+    "details": "Automatic entry from commit 8d295dc. Changed files: .github/workflows/terajuworks-api-deploy.yml.",
+    "commit": "8d295dcd4653e699d9ce4208a3f4f81696dc3c84",
+    "updatedAt": "2026-12-22T08:23:54.424Z"
+  },
+  {
     "id": "DEV-20261222-8b5984d",
     "date": "2026-12-22",
     "title": "feat: scaffold isolated TerajuWorks Cloudflare API Worker",
