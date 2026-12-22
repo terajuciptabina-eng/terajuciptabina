@@ -1166,6 +1166,17 @@
     "updatedAt": "2026-12-22T03:04:08.443Z"
   },
   {
+    "id": "DEV-20261222-5436994",
+    "date": "2026-12-22",
+    "title": "feat: port contractor rate market analytics to D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: port contractor rate market analytics to D1",
+    "details": "Automatic entry from commit 5436994. Changed files: workers/api/src/contractor-rate-market.js.",
+    "commit": "5436994c6b69a11f39c74b3b75d6689f0b96438a",
+    "updatedAt": "2026-12-22T05:26:37.297Z"
+  },
+  {
     "id": "DEV-20261222-541037d",
     "date": "2026-12-22",
     "title": "ONE-TIME-LEGACY-SEND-BATCH-2",
