@@ -14,14 +14,10 @@ export async function handleFloorPlanAI(request,env,cors){
   return await handler(req,res,env);
 }
 // Groq floor-plan provider deployment marker: OpenRouter free JSON object fallback.
-const PROVIDER = String(env.AI_PROVIDER || 'groq').toLowerCase();
-const OPENAI_MODEL = env.OPENAI_FLOORPLAN_MODEL || 'gpt-5.6-sol';
-const GROQ_MODEL = env.GROQ_FLOORPLAN_MODEL || 'qwen/qwen3.8-27b';
-const OPENROUTER_MODEL = env.OPENROUTER_FLOORPLAN_MODEL || 'google/gemma-4-31b-it:free';
-const OPENROUTER_FALLBACK_MODELS = String(
-  env.OPENROUTER_FLOORPLAN_FALLBACK_MODELS ||
-  'google/gemma-4-26b-a4b-it:free,openrouter/free'
-).split(',').map(value => value.trim()).filter(Boolean);
+const DEFAULT_OPENAI_MODEL = 'gpt-5.6-sol';
+const DEFAULT_GROQ_MODEL = 'qwen/qwen3.8-27b';
+const DEFAULT_OPENROUTER_MODEL = 'google/gemma-4-31b-it:free';
+const DEFAULT_OPENROUTER_FALLBACK_MODELS = ['google/gemma-4-26b-a4b-it:free','openrouter/free'];
 const MAX_IMAGES = 8;
 const GROQ_MAX_IMAGES_PER_REQUEST = 3;
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
@@ -329,7 +325,8 @@ function parseGroqInventory(text) {
   return normalizeExtraction({ pages, spaces, warnings }, 'Groq');
 }
 
-async function callGroq(images, fileName) {
+async function callGroq(images, fileName, env) {
+  const model = String(env.GROQ_FLOORPLAN_MODEL || DEFAULT_GROQ_MODEL);
   const apiKey = env.GROQ_API_KEY;
   if (!apiKey) throw new Error('Groq API is not configured. Add GROQ_API_KEY to the Vercel project environment.');
 
@@ -388,7 +385,7 @@ Rules:
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: GROQ_MODEL,
+      model,
       input: [{ role: 'user', content: visionContent }],
       temperature: 0.2,
       max_output_tokens: 1000
@@ -410,7 +407,7 @@ Rules:
       .join('') || '';
 
   console.info('Groq visual pass metadata:', JSON.stringify({
-    model: visionData?.model || GROQ_MODEL,
+    model: visionData?.model || model,
     status: visionData?.status || null,
     content_length: visualText.length,
     output_tokens: visionData?.usage?.output_tokens ?? null,
@@ -433,7 +430,8 @@ Rules:
   return extraction;
 }
 
-async function callOpenRouter(images, fileName, model = OPENROUTER_MODEL) {
+async function callOpenRouter(images, fileName, model, env) {
+  model = String(model || env.OPENROUTER_FLOORPLAN_MODEL || DEFAULT_OPENROUTER_MODEL);
   const apiKey = env.OPENROUTER_API_KEY;
   if (!apiKey) throw new Error('OpenRouter API is not configured. Add OPENROUTER_API_KEY to the Vercel project environment.');
 
@@ -485,7 +483,8 @@ Use null when area or dimensions are unavailable. Do not add markdown or comment
   return parseStructuredResponse(response, 'OpenRouter').then(extraction => ({ extraction, model }));
 }
 
-async function callOpenAI(images, fileName) {
+async function callOpenAI(images, fileName, env) {
+  const model = String(env.OPENAI_FLOORPLAN_MODEL || DEFAULT_OPENAI_MODEL);
   const apiKey = env.OPENAI_API_KEY;
   if (!apiKey) throw new Error('OpenAI API is not configured. Add OPENAI_API_KEY to the Vercel project environment.');
 
@@ -514,7 +513,7 @@ There are ${images.length} page image(s). Page numbers are provided in the conte
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: OPENAI_MODEL,
+      model,
       input: [{ role: 'user', content }],
       text: {
         format: {
@@ -556,7 +555,11 @@ async function handler(req, res, env) {
       return jsonError(res, 413, 'Floor-plan images are too large. Please use the built-in image/PDF compression and try again.');
     }
 
-    const selectedProvider = PROVIDER === 'openai' ? 'openai' : 'groq';
+    const selectedProvider = String(env.AI_PROVIDER || 'groq').toLowerCase() === 'openai' ? 'openai' : 'groq';
+    const openaiModel = String(env.OPENAI_FLOORPLAN_MODEL || DEFAULT_OPENAI_MODEL);
+    const groqModel = String(env.GROQ_FLOORPLAN_MODEL || DEFAULT_GROQ_MODEL);
+    const openrouterModel = String(env.OPENROUTER_FLOORPLAN_MODEL || DEFAULT_OPENROUTER_MODEL);
+    const openrouterFallbackModels = String(env.OPENROUTER_FLOORPLAN_FALLBACK_MODELS || DEFAULT_OPENROUTER_FALLBACK_MODELS.join(',')).split(',').map(value=>value.trim()).filter(Boolean);
     const batches = chunk(images, GROQ_MAX_IMAGES_PER_REQUEST);
 
     const extractions = [];
@@ -565,25 +568,25 @@ async function handler(req, res, env) {
     for (const batch of batches) {
       try {
         if (selectedProvider === 'openai') {
-          extractions.push(await callOpenAI(batch, fileName));
+          extractions.push(await callOpenAI(batch, fileName, env));
           providersUsed.add('openai');
-          modelsUsed.add(OPENAI_MODEL);
+          modelsUsed.add(openaiModel);
         } else {
-          extractions.push(await callGroq(batch, fileName));
+          extractions.push(await callGroq(batch, fileName, env));
           providersUsed.add('groq');
-          modelsUsed.add(GROQ_MODEL);
+          modelsUsed.add(groqModel);
         }
       } catch (primaryError) {
         if (selectedProvider !== 'groq') throw primaryError;
         const primaryMessage = primaryError && primaryError.message ? primaryError.message : primaryError;
         console.warn('Groq floor-plan extraction failed; falling back to OpenRouter:', primaryMessage);
-        const fallbackModels = [OPENROUTER_MODEL, ...OPENROUTER_FALLBACK_MODELS].filter((model, index, list) => model && list.indexOf(model) === index);
+        const fallbackModels = [openrouterModel, ...openrouterFallbackModels].filter((model, index, list) => model && list.indexOf(model) === index);
         let fallbackResult = null;
         let lastFallbackError = primaryError;
         for (const model of fallbackModels) {
           try {
             console.info(`Trying OpenRouter floor-plan model: ${model}`);
-            fallbackResult = await callOpenRouter(batch, fileName, model);
+            fallbackResult = await callOpenRouter(batch, fileName, model, env);
             break;
           } catch (fallbackError) {
             lastFallbackError = fallbackError;
@@ -598,7 +601,7 @@ async function handler(req, res, env) {
       }
     }
     const actualProvider = [...providersUsed].join('+') || selectedProvider;
-    const actualModel = [...modelsUsed].join(', ') || (selectedProvider === 'openai' ? OPENAI_MODEL : GROQ_MODEL);
+    const actualModel = [...modelsUsed].join(', ') || (selectedProvider === 'openai' ? openaiModel : groqModel);
 
     const pages = uniquePages(extractions.flatMap(item => item.pages || []))
       .sort((a, b) => Number(a.page) - Number(b.page));
