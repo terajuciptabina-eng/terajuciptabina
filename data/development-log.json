@@ -1518,6 +1518,17 @@
     "updatedAt": "2026-12-22T04:57:09.498Z"
   },
   {
+    "id": "DEV-20261222-492a390",
+    "date": "2026-12-22",
+    "title": "docs: update investor architecture to Cloudflare D1 and Workers",
+    "module": "Investor",
+    "status": "Completed",
+    "summary": "docs: update investor architecture to Cloudflare D1 and Workers",
+    "details": "Automatic entry from commit 492a390. Changed files: investor/index.html.",
+    "commit": "492a39038ed1d05c4037f19a3723a174afa40df7",
+    "updatedAt": "2026-12-22T05:57:05.513Z"
+  },
+  {
     "id": "DEV-20261222-49293fb",
     "date": "2026-12-22",
     "title": "chore: expose D1 application migration progress in read-only preflight",
