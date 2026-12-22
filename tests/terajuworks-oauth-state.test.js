@@ -49,3 +49,26 @@ test("OAuth resolves imported legacy accounts by preserved profile email without
   assert.match(source, /candidates\.length>1/);
   assert.match(source, /UPDATE tw_accounts SET email=\?,updated_at=CURRENT_TIMESTAMP WHERE id=\?/);
 });
+
+test("legacy ID signup is handled by the Cloudflare Auth Worker and stores account chunks in D1", async () => {
+  const source = await readFile(new URL("../workers/auth/src/index.js", import.meta.url), "utf8");
+  assert.match(source, /u\.pathname===["']\/auth\/legacy-signup["']/);
+  assert.match(source, /INSERT INTO tw_accounts\(id,legacy_account_id,role,full_name,email,phone,country,profile_json,legacy_status,password_hash,password_salt,email_verified_at\)/);
+  assert.match(source, /saveLegacyAccountRecord\(e,account,record\)/);
+  assert.match(source, /tw_legacy_record_chunks/);
+  assert.match(source, /Set-Cookie/);
+});
+
+test("legacy ID login verifies the account role and creates a D1 session", async () => {
+  const source = await readFile(new URL("../workers/auth/src/index.js", import.meta.url), "utf8");
+  assert.match(source, /u\.pathname===["']\/auth\/legacy-login["']/);
+  assert.match(source, /WHERE \(id=\? OR legacy_account_id=\?\) AND role=\? LIMIT 1/);
+  assert.match(source, /const sessionToken=await session\(e,a\)/);
+  assert.match(source, /password_hash\)return json\(\{error:/);
+});
+
+test("legacy account data API proxy now targets the Cloudflare API Worker", async () => {
+  const config = await readFile(new URL("../workers/auth/wrangler.toml", import.meta.url), "utf8");
+  assert.match(config, /DATA_API_BASE = "https:\/\/api\.hellogomogie\.com"/);
+  assert.doesNotMatch(config, /vercel\.app/);
+});
