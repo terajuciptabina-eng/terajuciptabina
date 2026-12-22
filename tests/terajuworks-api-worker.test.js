@@ -309,3 +309,25 @@ test("contractor market database is read from D1 for an authorized admin", async
   assert.equal(body.database.storage, "cloudflare-d1");
   assert.deepEqual(body.database.contractors, []);
 });
+
+test("Arqenvo visitor insights read the migrated analytics record from D1", async () => {
+  const payload = JSON.stringify({ totalVisitors: 10, daily: { "2026-12-22": 2 }, locations: { "Kuala Lumpur, MY": 3 } });
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+  const hash = Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
+  const env = {
+    DB: {
+      prepare: sql => ({
+        bind: (...params) => ({
+          first: async () => params[0] === "data/analytics/arqenvo-visitors.json"
+            ? { source_sha256: hash, payload_sha256: hash, chunk_count: 1, migration_status: "verified" } : null,
+          all: async () => ({ results: [{ chunk_index: 0, chunk_count: 1, payload }] })
+        })
+      })
+    }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/admin?public=arqenvo-visitor-insights"), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.totalVisitors, 10);
+  assert.equal(body.locations["Kuala Lumpur, MY"], 3);
+});
