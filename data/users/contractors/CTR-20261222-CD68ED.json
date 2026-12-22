@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordType": "user-account",
+  "storage": "github-temporary",
+  "role": "contractor",
+  "country": "MY",
+  "contractorId": "CTR-20261222-CD68ED",
+  "profile": {
+    "name": "xasyraf reeza Integrated Design Network V2",
+    "email": "reeza.idn@gmail.com",
+    "phone": ""
+  },
+  "auth": {
+    "mode": "cloudflare-auth",
+    "passwordStored": false
+  },
+  "state": "active",
+  "plannerRecords": {
+    "build": [],
+    "renovation": []
+  },
+  "createdAt": "2026-12-22T02:26:03.543Z",
+  "updatedAt": "2026-12-22T02:26:03.543Z"
+}
