@@ -133,3 +133,11 @@ test("quotation API reads saved quotations from D1 account chunks", async () => 
   assert.equal(body.quotations[0].quotationId, "QT-BLD-001");
   assert.equal(body.country, "MY");
 });
+
+test("project control API requires the authenticated contractor gateway", async () => {
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/project-control?role=contractor&id=CTR-20260101-ABCD&plannerType=build&quotationId=QT-1"), {
+    AUTH_PROXY_SECRET: "proxy-secret",
+    DB: { prepare: () => ({ first: async () => null, all: async () => ({ results: [] }) }) }
+  });
+  assert.equal(response.status, 401);
+});
