@@ -1,4 +1,5 @@
 name: Backup TerajuWorks D1 to Private R2
+# Re-export after additive D1 application-record owner metadata migration.
 
 on:
   push:
