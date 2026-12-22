@@ -396,6 +396,17 @@
     "updatedAt": "2026-12-21T19:18:32.224Z"
   },
   {
+    "id": "DEV-20261222-9abb1bd",
+    "date": "2026-12-22",
+    "title": "Route admin delete through permanent account deletion (#138)",
+    "module": "Admin / Rate Management",
+    "status": "Completed",
+    "summary": "Route admin delete through permanent account deletion (#138)",
+    "details": "Automatic entry from commit 9abb1bd. Changed files: TerajuWorks/admin-database.html.",
+    "commit": "9abb1bdfaf736fe6e575de99c49efad2873a4c5e",
+    "updatedAt": "2026-12-22T03:39:40.054Z"
+  },
+  {
     "id": "DEV-20261222-906734a",
     "date": "2026-12-22",
     "title": "Allow production works.hellogomogie.com origin for authenticated API (#134)",
