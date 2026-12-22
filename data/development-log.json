@@ -429,6 +429,17 @@
     "updatedAt": "2026-12-21T18:59:43.944Z"
   },
   {
+    "id": "DEV-20261222-7b2a5ed",
+    "date": "2026-12-22",
+    "title": "Make admin account deletion permanent across GitHub and Cloudflare (#139)",
+    "module": "General",
+    "status": "Completed",
+    "summary": "Make admin account deletion permanent across GitHub and Cloudflare (#139)",
+    "details": "Automatic entry from commit 7b2a5ed. Changed files: api/auth.js, workers/auth/src/index.js.",
+    "commit": "7b2a5ed6da390b79c0bf94b7f41356cf15ce636d",
+    "updatedAt": "2026-12-22T03:47:14.250Z"
+  },
+  {
     "id": "DEV-20261222-7a82399",
     "date": "2026-12-22",
     "title": "Expose safe OAuth callback stage diagnostics (#127)",
