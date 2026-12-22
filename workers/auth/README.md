@@ -18,17 +18,17 @@ D1 database: `terajuworks-auth`. Its ID is configured in `workers/auth/wrangler.
 
 Set Worker secrets:
 - `MIGRATION_SECRET` — long random secret used only for migration admin endpoints.
-- `AUTH_PROXY_SECRET` — long random secret shared with Vercel's `TERAJU_AUTH_PROXY_SECRET`. Never expose it to browser code.
+- `AUTH_PROXY_SECRET` — long random secret shared with the API Worker's `AUTH_PROXY_SECRET`. Never expose it to browser code.
 - `RESEND_API_KEY` — verified Resend API key authorized to send from the TerajuWorks domain.
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` — Google OAuth credentials with callback `https://auth.hellogomogie.com/auth/oauth/google/callback`.
 - `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` — Facebook OAuth credentials with callback `https://auth.hellogomogie.com/auth/oauth/facebook/callback`.
 
-The Vercel project must have `TERAJU_AUTH_PROXY_SECRET` set to exactly the same value as Worker `AUTH_PROXY_SECRET`. Without both copies, the proxy fails closed. The configured sender is `TERAJUWORKS <terajuworks@hellogomogie.com>`; verify the sender/domain in Resend before sending real activation email.
+The API Worker must have `AUTH_PROXY_SECRET` set to exactly the same value as this Auth Worker. Without both copies, the proxy fails closed. The configured sender is `TERAJUWORKS <terajuworks@hellogomogie.com>`; verify the sender/domain in Resend before sending real activation email.
 
 ## Deployment sequence
 
 1. Verify the Cloudflare zone has the custom hostname `auth.hellogomogie.com`.
-2. Set Worker secrets and the matching Vercel proxy secret.
+2. Set Auth Worker secrets and the matching API Worker proxy secret.
 3. Apply migrations in order with `wrangler d1 migrations apply terajuworks-auth --remote --config workers/auth/wrangler.toml`.
 4. Deploy with `wrangler deploy --config workers/auth/wrangler.toml`.
 5. Test signup, email verification, sign-in, logout, forgot/reset, OAuth callbacks, migration preview/import, and a single activation email before any batch.
@@ -36,6 +36,6 @@ The Vercel project must have `TERAJU_AUTH_PROXY_SECRET` set to exactly the same 
 
 ## Security status and limitations
 
-The Worker gateway requires a valid D1 session for account reads/updates, quotation APIs, and project-control APIs; it checks the requested legacy account ID and workspace role before forwarding the request. The Vercel handlers also reject requests without the shared Worker secret, and the account handler checks the forwarded account context for reads and profile updates. The legacy account-creation POST is intentionally allowed through the authenticated Worker gateway without a D1 session so the existing signup flow can create its legacy ID; the Worker rate-limits that operation.
+The Worker gateway requires a valid D1 session for account reads/updates, quotation APIs, and project-control APIs; it checks the requested legacy account ID and workspace role before forwarding the request. The Cloudflare API Worker also rejects requests without the shared Worker secret, and the account handler checks the forwarded account context for reads and profile updates. Legacy account-ID signup and sign-in use the Auth Worker routes `/auth/legacy-signup` and `/auth/legacy-login`. They create D1 records and issue a D1-backed session cookie; account/profile reads and updates then pass through the authenticated API proxy.
 
 These controls are implemented in this branch but are not yet production-verified. Test every API route for cross-account and cross-workspace access before rollout. OAuth currently links an existing account by email; it does not create a new account when the provider email is unknown. Do not announce full rollout or send legacy activation batches until D1 migrations, Worker deployment, secrets, email delivery, and end-to-end authorization tests are complete.
