@@ -374,6 +374,17 @@
     "updatedAt": "2026-12-22T05:28:52.472Z"
   },
   {
+    "id": "DEV-20261222-d124fe2",
+    "date": "2026-12-22",
+    "title": "docs: remove legacy Vercel references from Auth Worker guide",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "docs: remove legacy Vercel references from Auth Worker guide",
+    "details": "Automatic entry from commit d124fe2. Changed files: workers/auth/README.md.",
+    "commit": "d124fe243576cae5c0db3985c0d4be098e652e74",
+    "updatedAt": "2026-12-22T05:57:39.811Z"
+  },
+  {
     "id": "DEV-20261222-d0f567b",
     "date": "2026-12-22",
     "title": "Fix TERAJUWORKS account-to-planner data linking (#133)",
