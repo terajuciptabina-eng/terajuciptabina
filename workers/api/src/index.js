@@ -82,7 +82,7 @@ function splitRecord(record) {
 
 async function getAccount(env, id, role) {
   return env.DB.prepare(
-    "SELECT id, legacy_account_id, role, full_name, email, country, profile_json, updated_at FROM tw_accounts WHERE (id = ? OR legacy_account_id = ?) AND role = ? LIMIT 1"
+    "SELECT id, legacy_account_id, role, full_name, email, country, profile_json, legacy_status, updated_at FROM tw_accounts WHERE (id = ? OR legacy_account_id = ?) AND role = ? LIMIT 1"
   ).bind(id, id, role).first();
 }
 
@@ -142,6 +142,32 @@ async function handleAccountApi(request, env, cors) {
     catch (error) {
       console.error("D1 account record read failed", error instanceof Error ? error.message : String(error));
       return responseJson({ message: "Account record could not be verified." }, 409, cors);
+    }
+    if (!record && String(account.legacy_status || "") === "new") {
+      const id = String(account.legacy_account_id || account.id).toUpperCase();
+      record = {
+        schemaVersion: 1,
+        recordType: "user-account",
+        storage: "cloudflare-d1",
+        role,
+        country: String(account.country || "MY").toUpperCase(),
+        [idKey(role)]: id,
+        profile: {
+          name: String(account.full_name || "").trim(),
+          email: String(account.email || "").trim().toLowerCase(),
+          phone: String(account.phone || "").trim()
+        },
+        auth: { mode: "cloudflare-auth", passwordStored: false },
+        state: "active",
+        plannerRecords: { build: [], renovation: [] },
+        createdAt: account.created_at || new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      try { await saveAccountRecord(env, account, record); }
+      catch (error) {
+        console.error("D1 first-use account provisioning failed", error instanceof Error ? error.message : String(error));
+        return responseJson({ message: "Account data is being prepared. Please try again shortly." }, 503, cors);
+      }
     }
     if (!record) return responseJson({ message: "Account not found." }, 404, cors);
     if (!record.country) record.country = account.country || "MY";
