@@ -1089,6 +1089,17 @@
     "updatedAt": "2026-12-21T18:49:40.588Z"
   },
   {
+    "id": "DEV-20261222-6274809",
+    "date": "2026-12-22",
+    "title": "fix: align contractor market D1 adapter response contract",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: align contractor market D1 adapter response contract",
+    "details": "Automatic entry from commit 6274809. Changed files: workers/api/src/contractor-market.js.",
+    "commit": "6274809329f5166872aa07dc11595cf18700d4bd",
+    "updatedAt": "2026-12-22T05:27:40.579Z"
+  },
+  {
     "id": "DEV-20261222-60ea759",
     "date": "2026-12-22",
     "title": "Trigger production D1 migration for legacy Admin settings",
