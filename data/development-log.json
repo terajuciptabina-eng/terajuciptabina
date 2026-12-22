@@ -847,6 +847,17 @@
     "updatedAt": "2026-12-22T05:13:06.577Z"
   },
   {
+    "id": "DEV-20261222-93e883d",
+    "date": "2026-12-22",
+    "title": "fix: accept existing admin password header on D1 APIs",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: accept existing admin password header on D1 APIs",
+    "details": "Automatic entry from commit 93e883d. Changed files: workers/api/src/contractor-rate-market.js.",
+    "commit": "93e883d844ee53dca05263170daadce73cbe8c22",
+    "updatedAt": "2026-12-22T05:47:06.848Z"
+  },
+  {
     "id": "DEV-20261222-906734a",
     "date": "2026-12-22",
     "title": "Allow production works.hellogomogie.com origin for authenticated API (#134)",
