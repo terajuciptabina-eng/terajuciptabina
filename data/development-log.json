@@ -506,6 +506,17 @@
     "updatedAt": "2026-12-22T05:08:50.153Z"
   },
   {
+    "id": "DEV-20261222-af2c90b",
+    "date": "2026-12-22",
+    "title": "feat: add checksum-verified D1 rate data reader",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: add checksum-verified D1 rate data reader",
+    "details": "Automatic entry from commit af2c90b. Changed files: workers/api/src/records.js.",
+    "commit": "af2c90b9ec2aba1c4f0963653ef019e53d89f4e6",
+    "updatedAt": "2026-12-22T05:17:31.218Z"
+  },
+  {
     "id": "DEV-20261222-aeb7556",
     "date": "2026-12-22",
     "title": "ci: back up TerajuWorks D1 into private R2",
