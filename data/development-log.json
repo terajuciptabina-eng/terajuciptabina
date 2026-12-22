@@ -1694,6 +1694,17 @@
     "updatedAt": "2026-12-22T05:29:15.165Z"
   },
   {
+    "id": "DEV-20261222-32851b9",
+    "date": "2026-12-22",
+    "title": "fix: correct D1 legacy auth serialization and input validation",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: correct D1 legacy auth serialization and input validation",
+    "details": "Automatic entry from commit 32851b9. Changed files: workers/auth/src/index.js.",
+    "commit": "32851b91b8266c879fec4c39d50e71f6cf383163",
+    "updatedAt": "2026-12-22T05:41:32.538Z"
+  },
+  {
     "id": "DEV-20261222-31bffb8",
     "date": "2026-12-22",
     "title": "Fix migration workflow YAML job boundary (#105)",
