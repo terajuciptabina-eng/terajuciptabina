@@ -1650,6 +1650,17 @@
     "updatedAt": "2026-12-22T05:08:27.072Z"
   },
   {
+    "id": "DEV-20261222-062ac80",
+    "date": "2026-12-22",
+    "title": "feat: route admin database API through Cloudflare D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: route admin database API through Cloudflare D1",
+    "details": "Automatic entry from commit 062ac80. Changed files: workers/api/src/index.js.",
+    "commit": "062ac80758ae0ddb5a79e6a0349c9400398784b9",
+    "updatedAt": "2026-12-22T05:26:07.997Z"
+  },
+  {
     "id": "DEV-20261222-05524e6",
     "date": "2026-12-22",
     "title": "revert(pages): preserve company primary website domain",
