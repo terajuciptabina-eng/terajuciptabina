@@ -153,6 +153,23 @@ async function provisionLegacyAccount(e,a){
 }
 
 
+async function sendWelcomeWhatsApp(e,{role,id,name,phone,country}){
+ const token=String(e.WHATSAPP_ACCESS_TOKEN||"").trim(),phoneNumberId=String(e.WHATSAPP_PHONE_NUMBER_ID||"").trim(),configured=String(e.WHATSAPP_SIGNUP_TEMPLATE_NAME||"").trim();
+ const templateName=configured==="teraju_works_signup"?"teraju_works_account_confirmation":configured;
+ const language=String(e.WHATSAPP_SIGNUP_TEMPLATE_LANGUAGE||"en").trim();
+ if(!token||!phoneNumberId||!templateName)return{sent:false,reason:"WhatsApp service is not configured."};
+ const dialCodes={MY:"60",SG:"65",ID:"62",TH:"66",PH:"63",VN:"84",BN:"673"},dial=dialCodes[String(country||"").toUpperCase()];
+ if(!dial)return{sent:false,reason:"Registered country is not verified."};
+ const raw=String(phone||"").trim(),digits=raw.replace(/\D/g,""),normalized=raw.startsWith("+")?"+"+digits:digits.startsWith(dial)?"+"+digits:"+"+dial+digits.replace(/^0+/,""),recipient=normalized.replace(/^\+/,"");
+ if(!/^\d{8,15}$/.test(recipient))return{sent:false,reason:"Invalid WhatsApp recipient number."};
+ try{
+  const response=await fetch("https://graph.facebook.com/v23.0/"+phoneNumberId+"/messages",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({messaging_product:"whatsapp",to:recipient,type:"template",template:{name:templateName,language:{code:language},components:[{type:"body",parameters:[{type:"text",parameter_name:"customer_name",text:String(name)},{type:"text",parameter_name:"account_id",text:String(id)}]}]}})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){console.error("Welcome WhatsApp failed",JSON.stringify({status:response.status,recipientLast4:recipient.slice(-4)}));return{sent:false,reason:"Welcome WhatsApp message could not be sent."};}
+  return{sent:true,messageId:data?.messages?.[0]?.id||null};
+ }catch(error){console.error("Welcome WhatsApp request failed",error instanceof Error?error.message:String(error));return{sent:false,reason:"Welcome WhatsApp message could not be sent."};}
+}
+
 async function saveLegacyAccountRecord(e,a,record){
  const text=JSON.stringify(record,null,2)+"\n",chars=Array.from(text),chunks=[];
  for(let i=0;i<chars.length;i+=120000)chunks.push(chars.slice(i,i+120000).join(""));
@@ -271,7 +288,8 @@ if(u.pathname==="/auth/legacy-signup"&&r.method==="POST"){
   const sessionToken=await session(e,account);
   let emailSent=false,emailReason="Email service is not configured.";
   if(e.RESEND_API_KEY&&e.EMAIL_FROM){try{await send(e,email,"Your TERAJUWORKS "+(role==="homeowner"?"Homeowner":"Contractor")+" ID: "+id,'<p>Hello '+name.replace(/[&<>"]/g,"")+',</p><p>Your TERAJUWORKS workspace has been created.</p><p><strong>Your account ID: '+id+'</strong></p><p>Keep this ID to sign in to your workspace.</p>');emailSent=true;emailReason="";}catch{emailReason="Welcome email could not be sent.";}}
-  return json({success:true,role,id,record,emailSent,emailReason,whatsappSent:false},201,{...h,"Set-Cookie":cookie("tw_session",sessionToken,2592000)});
+  const whatsapp=await sendWelcomeWhatsApp(e,{role,id,name,phone:normalized,country}).catch(()=>({sent:false,reason:"Welcome WhatsApp message could not be sent."}));
+  return json({success:true,role,id,record,emailSent,emailReason,whatsappSent:whatsapp.sent,whatsappReason:whatsapp.sent?"":whatsapp.reason,whatsappMessageId:whatsapp.messageId||null},201,{...h,"Set-Cookie":cookie("tw_session",sessionToken,2592000)});
  }catch(error){
   console.error("Legacy account signup failed",error instanceof Error?error.message:String(error));
   await e.DB.prepare("DELETE FROM tw_accounts WHERE id=?").bind(id).run().catch(()=>{});
