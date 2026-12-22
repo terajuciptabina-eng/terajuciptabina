@@ -152,6 +152,31 @@ async function provisionLegacyAccount(e,a){
  return a.id;
 }
 
+
+async function saveLegacyAccountRecord(e,a,record){
+ const text=JSON.stringify(record,null,2)+"\\n",chars=Array.from(text),chunks=[];
+ for(let i=0;i<chars.length;i+=120000)chunks.push(chars.slice(i,i+120000).join(""));
+ if(!chunks.length)chunks.push("");
+ await e.DB.batch([
+  e.DB.prepare("DELETE FROM tw_legacy_record_chunks WHERE account_id=?").bind(a.id),
+  ...chunks.map((payload,index)=>e.DB.prepare("INSERT INTO tw_legacy_record_chunks(account_id,chunk_index,chunk_count,payload) VALUES(?,?,?,?)").bind(a.id,index,chunks.length,payload)),
+  e.DB.prepare("UPDATE tw_accounts SET profile_json=?,country=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(JSON.stringify(record.profile||{}),String(record.country||"MY"),a.id)
+ ]);
+}
+
+function legacyAccountRecord(a){
+ const id=String(a.legacy_account_id||a.id).trim().toUpperCase(),role=a.role;
+ return{
+  schemaVersion:1,recordType:"user-account",storage:"cloudflare-d1",role,
+  country:String(a.country||"MY").trim().toUpperCase(),
+  [role==="homeowner"?"homeownerId":"contractorId"]:id,
+  profile:{name:String(a.full_name||"").trim(),email:String(a.email||"").trim().toLowerCase(),phone:String(a.phone||"").trim()},
+  auth:{mode:"legacy-account-id",passwordStored:false},state:"active",
+  plannerRecords:{build:[],renovation:[]},
+  createdAt:a.created_at||new Date().toISOString(),updatedAt:new Date().toISOString()
+ };
+}
+
 async function proxyLegacyApi(r,e,u,h){
  if(!e.AUTH_PROXY_SECRET||!e.DATA_API_BASE)return json({error:"Authenticated data API proxy is not configured"},503,h);
  const route=u.pathname.slice(5);
@@ -224,6 +249,56 @@ if(u.pathname==="/auth/activate-legacy"&&r.method==="POST"){const b=await r.json
 if(u.pathname.startsWith("/api/"))return proxyLegacyApi(r,e,u,h);
 if(u.pathname==="/auth/me"){const a=await current(r,e);return json({account:a||null},a?200:401,h);}
 if(u.pathname==="/auth/logout"&&r.method==="POST"){const t=decodeURIComponent(getCookie(r,"tw_session")||"");if(t)await e.DB.prepare("DELETE FROM tw_sessions WHERE token_hash=?").bind(await sha(t)).run();return json({ok:true},200,{...h,"Set-Cookie":cookie("tw_session","",0)});}
+
+if(u.pathname==="/auth/legacy-signup"&&r.method==="POST"){
+ const b=await r.json().catch(()=>({})),role=String(b.role||"").toLowerCase(),email=String(b.email||"").trim().toLowerCase(),name=String(b.name||"").trim().slice(0,160),phone=String(b.phone||"").trim(),country=String(b.country||"").trim().toUpperCase();
+ const dialCodes={MY:"60",SG:"65",ID:"62",TH:"66",PH:"63",VN:"84",BN:"673"},dial=dialCodes[country]||"",digits=phone.replace(/\\D/g,""),normalized=phone.startsWith("+")?"+"+digits:digits.startsWith(dial)?"+"+digits:"+"+dial+digits.replace(/^0+/,""),national=normalized.slice(dial.length+1);
+ if(!roleOK(role)||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)||name.length<2||!dial||!normalized.startsWith("+"+dial)||!/^\\d{7,12}$/.test(national)||/^(\\d)\\1+$/.test(national)||(country==="MY"&&national==="123456789"))return json({error:"Enter a valid name, email, phone number and country."},400,h);
+ if(!await rate(e,r,"legacy-signup"))return json({error:"Try again later."},429,h);
+ if(await e.DB.prepare("SELECT id FROM tw_accounts WHERE email=? COLLATE NOCASE").bind(email).first())return json({error:"Unable to create account with these details."},409,h);
+ let id="";
+ for(let attempt=0;attempt<8;attempt++){
+  const candidate=(role==="homeowner"?"HME":"CTR")+"-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+token(3).slice(0,6).toUpperCase();
+  if(!await e.DB.prepare("SELECT id FROM tw_accounts WHERE id=? OR legacy_account_id=?").bind(candidate,candidate).first()){id=candidate;break;}
+ }
+ if(!id)return json({error:"Unable to generate a unique account ID."},503,h);
+ const profile={name,email,phone:normalized},now=new Date().toISOString();
+ const account={id,legacy_account_id:id,role,full_name:name,email,phone:normalized,country,created_at:now};
+ try{
+  await e.DB.prepare("INSERT INTO tw_accounts(id,legacy_account_id,role,full_name,email,phone,country,profile_json,legacy_status,password_hash,password_salt,email_verified_at) VALUES(?,?,?,?,?,?,?,?, 'new',NULL,NULL,NULL)").bind(id,id,role,name,email,normalized,country,JSON.stringify(profile)).run();
+  const record=legacyAccountRecord(account);
+  await saveLegacyAccountRecord(e,account,record);
+  const sessionToken=await session(e,account);
+  let emailSent=false,emailReason="Email service is not configured.";
+  if(e.RESEND_API_KEY&&e.EMAIL_FROM){try{await send(e,email,"Your TERAJUWORKS "+(role==="homeowner"?"Homeowner":"Contractor")+" ID: "+id,'<p>Hello '+name.replace(/[&<>"]/g,"")+',</p><p>Your TERAJUWORKS workspace has been created.</p><p><strong>Your account ID: '+id+'</strong></p><p>Keep this ID to sign in to your workspace.</p>');emailSent=true;emailReason="";}catch{emailReason="Welcome email could not be sent.";}}
+  return json({success:true,role,id,record,emailSent,emailReason,whatsappSent:false},201,{...h,"Set-Cookie":cookie("tw_session",sessionToken,2592000)});
+ }catch(error){
+  console.error("Legacy account signup failed",error instanceof Error?error.message:String(error));
+  await e.DB.prepare("DELETE FROM tw_accounts WHERE id=?").bind(id).run().catch(()=>{});
+  return json({error:"Unable to create the account right now. Please try again."},503,h);
+ }
+}
+
+if(u.pathname==="/auth/legacy-login"&&r.method==="POST"){
+ const b=await r.json().catch(()=>({})),role=String(b.role||"").toLowerCase(),id=String(b.id||"").trim().toUpperCase();
+ if(!roleOK(role)||!id||!id.startsWith(role==="homeowner"?"HME-":"CTR-")||!await rate(e,r,"legacy-login"))return json({error:"Invalid account ID or try again later."},401,h);
+ const a=await e.DB.prepare("SELECT * FROM tw_accounts WHERE (id=? OR legacy_account_id=?) AND role=? LIMIT 1").bind(id,id,role).first();
+ if(!a||a.password_hash)return json({error:"Account ID not found. Use the registered sign-in method."},404,h);
+ let rows=(await e.DB.prepare("SELECT chunk_index,chunk_count,payload FROM tw_legacy_record_chunks WHERE account_id=? ORDER BY chunk_index").bind(a.id).all()).results||[];
+ let record=null;
+ if(rows.length){
+  const count=Number(rows[0].chunk_count);
+  if(!Number.isInteger(count)||count<1||rows.length!==count||rows.some((x,i)=>Number(x.chunk_index)!==i||Number(x.chunk_count)!==count))return json({error:"Account data is incomplete. Contact support."},409,h);
+  try{record=JSON.parse(rows.map(x=>x.payload).join(""));}catch{return json({error:"Account data is invalid. Contact support."},409,h);}
+ }else{
+  record=legacyAccountRecord(a);
+  try{await saveLegacyAccountRecord(e,a,record);}catch(error){console.error("Legacy account first-use provisioning failed",String(error));return json({error:"Account data is being prepared. Please try again shortly."},503,h);}
+ }
+ const idKey=role==="homeowner"?"homeownerId":"contractorId";
+ if(record.role!==role||String(record[idKey]||"").toUpperCase()!==String(a.legacy_account_id||a.id).toUpperCase())return json({error:"Account identity could not be verified."},409,h);
+ const sessionToken=await session(e,a);
+ return json({success:true,record,account:{id:a.legacy_account_id||a.id,role,name:a.full_name,email:a.email}},200,{...h,"Set-Cookie":cookie("tw_session",sessionToken,2592000)});
+}
 if(u.pathname==="/auth/signup"&&r.method==="POST"){const b=await r.json(),role=b.role,email=String(b.email||"").trim().toLowerCase(),name=String(b.name||"").trim(),password=String(b.password||"");if(!roleOK(role)||!/^\S+@\S+\.\S+$/.test(email)||name.length<2||password.length<9)return json({error:"Enter a valid name, email and password (minimum 9 characters)."},400,h);if(!await rate(e,r,"signup"))return json({error:"Try again later"},429,h);if(await e.DB.prepare("SELECT id FROM tw_accounts WHERE email=? COLLATE NOCASE").bind(email).first())return json({error:"Unable to create account with these details"},409,h);const legacyId=String(b.legacyAccountId||"").trim().toUpperCase();const id=legacyId||((role==="homeowner"?"HME":"CTR")+"-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+token(3).slice(0,6).toUpperCase());if(legacyId&&!/^(HME|CTR)-[A-Z0-9-]{6,40}$/.test(legacyId))return json({error:"Invalid legacy account reference"},400,h);const salt=token(16),hash=await pw(password,salt);await e.DB.prepare("INSERT INTO tw_accounts(id,legacy_account_id,role,full_name,email,password_hash,password_salt) VALUES(?,?,?,?,?,?,?)").bind(id,legacyId||null,role,name,email,hash,salt).run();const a={id,role,full_name:name,email};const v=await issue(e,a,"verify_email");const link=e.APP_BASE_URL+"/verify-email.html?token="+v;try{await send(e,email,"Verify your TERAJUWORKS account",'<p>Hello '+name.replace(/[&<>"]/g,"")+',</p><p><a href="'+link+'">Verify your email address</a></p>');}catch(err){return json({ok:true,verificationEmailSent:false,message:"Account created. Email verification delivery is pending configuration."},201,h);}return json({ok:true,verificationEmailSent:true,account:{id,role,name,email}},201,h);}
 if(u.pathname==="/auth/login"&&r.method==="POST"){const b=await r.json(),role=b.role,email=String(b.email||"").trim().toLowerCase(),password=String(b.password||"");if(!roleOK(role)||!await rate(e,r,"login"))return json({error:"Invalid email or password"},401,h);const a=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE AND role=?").bind(email,role).first();if(!a||!a.password_hash||await pw(password,a.password_salt,a.password_iterations)!==a.password_hash)return json({error:"Invalid email or password"},401,h);if(!a.email_verified_at)return json({error:"Please verify your email before signing in"},403,h);const t=await session(e,a);return json({ok:true,account:{id:a.id,role:a.role,name:a.full_name,email:a.email}},200,{...h,"Set-Cookie":cookie("tw_session",t,2592000)});}
 if(u.pathname==="/auth/resend-activation"&&r.method==="POST"){const b=await r.json().catch(()=>({})),email=String(b.email||"").trim().toLowerCase(),role=b.role;if(!roleOK(role)||!await rate(e,r,"resend-activation"))return json({ok:true,message:"If the account is eligible, an activation email will be sent."},200,h);const a=await e.DB.prepare("SELECT * FROM tw_accounts WHERE email=? COLLATE NOCASE AND role=? AND legacy_account_id IS NOT NULL AND legacy_status IN ('ready','notified') AND email_verified_at IS NULL").bind(email,role).first();if(a){try{const t=await issue(e,a,"legacy_activation",72),link=e.APP_BASE_URL+"/activate-account.html?token="+t;await send(e,email,"Activate your TERAJUWORKS account",'<p>Hello '+a.full_name.replace(/[&<>"]/g,"")+',</p><p><a href="'+link+'">Activate your existing account</a></p><p>Your account ID and saved records remain unchanged. This link expires in 72 hours.</p>');await e.DB.prepare("UPDATE tw_accounts SET activation_sent_at=CURRENT_TIMESTAMP,legacy_status='notified' WHERE id=?").bind(a.id).run();}catch(err){return json({error:"Email delivery is temporarily unavailable"},503,h);}}return json({ok:true,message:"If the account is eligible, an activation email will be sent."},200,h);}
