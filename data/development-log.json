@@ -627,6 +627,17 @@
     "updatedAt": "2026-12-22T03:39:40.054Z"
   },
   {
+    "id": "DEV-20261222-99d0ff5",
+    "date": "2026-12-22",
+    "title": "feat: port Archicad class management data and documents to D1 and R2",
+    "module": "General",
+    "status": "Completed",
+    "summary": "feat: port Archicad class management data and documents to D1 and R2",
+    "details": "Automatic entry from commit 99d0ff5. Changed files: workers/api/src/class-management.js.",
+    "commit": "99d0ff541d3452319e882d275af86a0046fe0118",
+    "updatedAt": "2026-12-22T05:18:41.034Z"
+  },
+  {
     "id": "DEV-20261222-984d74e",
     "date": "2026-12-22",
     "title": "test: add live auth-gateway smoke check for D1 API Worker",
