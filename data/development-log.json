@@ -825,6 +825,17 @@
     "updatedAt": "2026-12-22T05:08:35.518Z"
   },
   {
+    "id": "DEV-20261222-807561a",
+    "date": "2026-12-22",
+    "title": "docs: remove Vercel-specific floor plan provider errors",
+    "module": "General",
+    "status": "Completed",
+    "summary": "docs: remove Vercel-specific floor plan provider errors",
+    "details": "Automatic entry from commit 807561a. Changed files: workers/api/src/floor-plan-ai.js.",
+    "commit": "807561a79cb732ed65b91cf24e460fcb1240b13e",
+    "updatedAt": "2026-12-22T05:24:29.056Z"
+  },
+  {
     "id": "DEV-20261222-802b2d8",
     "date": "2026-12-22",
     "title": "fix(auth): honour selected workspace for linked OAuth identities (#141)",
