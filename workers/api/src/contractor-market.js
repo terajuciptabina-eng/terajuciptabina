@@ -42,6 +42,20 @@ async function handler(req, res, env) {
     if(!row)return{ok:false,country:""};
     return{ok:true,country:String(row.country||"").trim().toUpperCase()};
   }
+  const CURRENCY_BY_COUNTRY={MY:"MYR",SG:"SGD",ID:"IDR",TH:"THB",PH:"PHP",VN:"VND",BN:"BND"};
+  async function enrichContractorMarkets(contractors){
+    const result=new Array(contractors.length);let next=0;
+    const workers=Array.from({length:Math.min(8,contractors.length)},async()=>{
+      while(next<contractors.length){
+        const index=next++,contractor=contractors[index];
+        const id=String(contractor?.contractorId||contractor?.id||"").trim().toUpperCase();
+        const registered=id?await registeredContractorCountry(id):{ok:false,country:""};
+        const country=registered.ok&&CURRENCY_BY_COUNTRY[registered.country]?registered.country:"UNVERIFIED";
+        result[index]={...contractor,countryCode:country,currency:CURRENCY_BY_COUNTRY[country]||""};
+      }
+    });
+    await Promise.all(workers);return result;
+  }
   async function writeFiles(files,message){
     try{
       const statements=[];
