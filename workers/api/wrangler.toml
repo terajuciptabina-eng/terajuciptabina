@@ -22,4 +22,5 @@ service = "terajuworks-auth"
 [vars]
 APP_BASE_URL = "https://terajuworks.hellogomogie.com"
 AUTH_BASE_URL = "https://auth.hellogomogie.com"
+PUBLIC_BASE_URL = "https://api.hellogomogie.com"
 EMAIL_FROM = "TERAJUWORKS <terajuworks@hellogomogie.com>"
