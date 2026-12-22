@@ -54,13 +54,21 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
-          result="$(npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT name FROM sqlite_master WHERE type='table' AND name IN ('tw_accounts','tw_sessions','tw_auth_tokens','tw_oauth_states','tw_oauth_identities','tw_rate_limits','tw_legacy_record_chunks','tw_legacy_migration_settings') ORDER BY name;" --json)"
+          result="$(npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT name FROM sqlite_master WHERE type='table' AND name IN ('tw_accounts','tw_sessions','tw_auth_tokens','tw_oauth_states','tw_oauth_identities','tw_rate_limits','tw_legacy_record_chunks','tw_legacy_migration_settings','tw_app_records','tw_app_record_chunks','tw_data_migration_runs') ORDER BY name;" --json)"
           printf '%s' "$result"
-          for table in tw_accounts tw_sessions tw_auth_tokens tw_oauth_states tw_oauth_identities tw_rate_limits tw_legacy_record_chunks tw_legacy_migration_settings; do
+          for table in tw_accounts tw_sessions tw_auth_tokens tw_oauth_states tw_oauth_identities tw_rate_limits tw_legacy_record_chunks tw_legacy_migration_settings tw_app_records tw_app_record_chunks tw_data_migration_runs; do
             printf '%s' "$result" | grep -q "$table" || { echo "::error::Missing expected D1 table: $table"; exit 1; }
           done
           columns="$(npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="PRAGMA table_info(tw_accounts);" --json)"
           for column in profile_json legacy_record_json legacy_status activation_sent_at; do
             printf '%s' "$columns" | grep -q "$column" || { echo "::error::Missing expected tw_accounts column: $column"; exit 1; }
           done
-          echo "TerajuWorks Auth D1 schema verified successfully."
+          app_columns="$(npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="PRAGMA table_info(tw_app_records);" --json)"
+          for column in source_path record_type owner_account_id source_sha256 payload_sha256 payload_bytes chunk_count migration_status; do
+            printf '%s' "$app_columns" | grep -q "$column" || { echo "::error::Missing expected tw_app_records column: $column"; exit 1; }
+          done
+          chunk_columns="$(npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="PRAGMA table_info(tw_app_record_chunks);" --json)"
+          for column in source_path chunk_index chunk_count payload; do
+            printf '%s' "$chunk_columns" | grep -q "$column" || { echo "::error::Missing expected tw_app_record_chunks column: $column"; exit 1; }
+          done
+          echo "TerajuWorks Auth and application staging D1 schema verified successfully."
