@@ -360,3 +360,19 @@ test("new D1-only accounts are lazily provisioned without overwriting existing r
   assert.equal(body.profile.name, "Test Homeowner");
   assert.deepEqual(body.plannerRecords, { build: [], renovation: [] });
 });
+
+test("Project Control route is mounted and fails closed for an unknown contractor", async () => {
+  const id = "CTR-00000000-TEST";
+  const env = {
+    AUTH_PROXY_SECRET: "proxy-secret",
+    DB: { prepare: () => ({ bind: () => ({ first: async () => null, all: async () => ({ results: [] }) }) }) }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/project-control?role=contractor&id=" + id + "&plannerType=build&quotationId=QT-TEST", {
+    headers: {
+      "X-Teraju-Auth-Proxy-Secret": "proxy-secret",
+      "X-Teraju-Account-Role": "contractor",
+      "X-Teraju-Account-Id": id
+    }
+  }), env);
+  assert.equal(response.status, 404);
+});
