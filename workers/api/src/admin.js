@@ -53,7 +53,32 @@ export async function handleAdmin(request,env,cors){
     const counts=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN role='homeowner' THEN 1 ELSE 0 END) AS homeowners,SUM(CASE WHEN role='contractor' THEN 1 ELSE 0 END) AS contractors FROM tw_accounts").first();
     return response({ok:true,source:"Cloudflare D1",registeredAccounts:Number(counts?.total)||0,homeowners:Number(counts?.homeowners)||0,contractors:Number(counts?.contractors)||0,generatedAt:new Date().toISOString()},200,cors);
   }
-  if(publicMode==="arqenvo-visitor-insights")return response({ok:false,message:"Visitor analytics have not yet been migrated to D1."},503,cors);
+  if(publicMode==="arqenvo-visitor-insights"){
+    if(!["GET","POST"].includes(request.method))return response({ok:false,message:"Method not allowed."},405,cors);
+    const path="data/analytics/arqenvo-visitors.json";
+    try{
+      const stored=await readStagedRecord(env,path);
+      if(!stored)return response({ok:false,message:"Visitor analytics have not been migrated to D1."},503,cors);
+      const stats=JSON.parse(stored.text);
+      if(!stats||typeof stats!=="object"||Array.isArray(stats))return response({ok:false,message:"Visitor analytics record is invalid."},409,cors);
+      if(!stats.daily||typeof stats.daily!=="object"||Array.isArray(stats.daily))stats.daily={};
+      if(!stats.locations||typeof stats.locations!=="object"||Array.isArray(stats.locations))stats.locations={};
+      const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kuala_Lumpur",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+      if(request.method==="POST"){
+        stats.totalVisitors=Math.max(0,Number(stats.totalVisitors)||0)+1;
+        stats.daily[today]=Math.max(0,Number(stats.daily[today])||0)+1;
+        const clean=value=>String(value||"").replace(/[<>\r\n]/g,"").trim().slice(0,80);
+        const cf=request.cf||{};
+        const label=[clean(cf.city),clean(cf.region),clean(cf.country)].filter(Boolean).join(", ")||"Unknown";
+        stats.locations[label]=Math.max(0,Number(stats.locations[label])||0)+1;
+        await writeStagedRecord(env,path,JSON.stringify(stats,null,2)+"\n",{recordType:"visitor_analytics"});
+      }
+      return response({ok:true,totalVisitors:Math.max(0,Number(stats.totalVisitors)||0),todayVisitors:Number(stats.daily[today])||0,daily:stats.daily,locations:stats.locations,generatedAt:new Date().toISOString(),timezone:"Asia/Kuala_Lumpur"},200,cors);
+    }catch(error){
+      console.error("D1 visitor analytics error",error instanceof Error?error.message:String(error));
+      return response({ok:false,message:"Unable to load visitor insights."},500,cors);
+    }
+  }
   if(!await adminAuthorized(request,env))return response({message:"Unauthorized."},401,cors);
 
   if(String(query.get("permanent-account-delete")||"")==="1"){
