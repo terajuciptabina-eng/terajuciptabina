@@ -1243,6 +1243,17 @@
     "updatedAt": "2026-12-22T05:15:11.476Z"
   },
   {
+    "id": "DEV-20261222-431ce3a",
+    "date": "2026-12-22",
+    "title": "fix: scope floor plan provider configuration to each Worker request",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: scope floor plan provider configuration to each Worker request",
+    "details": "Automatic entry from commit 431ce3a. Changed files: workers/api/src/floor-plan-ai.js.",
+    "commit": "431ce3af6e602512140c503899287310c2f4a962",
+    "updatedAt": "2026-12-22T05:24:12.097Z"
+  },
+  {
     "id": "DEV-20261222-428f547",
     "date": "2026-12-22",
     "title": "Delete homeowner HME-20261004-1ZDA from admin database",
