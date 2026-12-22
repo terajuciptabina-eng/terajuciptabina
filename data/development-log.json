@@ -440,6 +440,17 @@
     "updatedAt": "2026-12-21T18:02:59.293Z"
   },
   {
+    "id": "DEV-20261222-aeb7556",
+    "date": "2026-12-22",
+    "title": "ci: back up TerajuWorks D1 into private R2",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "ci: back up TerajuWorks D1 into private R2",
+    "details": "Automatic entry from commit aeb7556. Changed files: .github/workflows/terajuworks-d1-backup.yml.",
+    "commit": "aeb75563be834eaf70d3efcc4bf0e45fcc1b726e",
+    "updatedAt": "2026-12-22T04:54:10.629Z"
+  },
+  {
     "id": "DEV-20261222-a26341c",
     "date": "2026-12-22",
     "title": "Add TerajuWorks zero-Vercel migration foundation",
