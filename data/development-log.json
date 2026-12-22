@@ -660,6 +660,17 @@
     "updatedAt": "2026-12-21T17:52:03.852Z"
   },
   {
+    "id": "DEV-20261222-74e56ac",
+    "date": "2026-12-22",
+    "title": "test: cover D1-backed account API ownership and reads",
+    "module": "General",
+    "status": "Completed",
+    "summary": "test: cover D1-backed account API ownership and reads",
+    "details": "Automatic entry from commit 74e56ac. Changed files: tests/terajuworks-api-worker.test.js.",
+    "commit": "74e56ac26d686f87410fa7e9ce4d0cab137ff69c",
+    "updatedAt": "2026-12-22T05:08:41.213Z"
+  },
+  {
     "id": "DEV-20261222-748c3af",
     "date": "2026-12-22",
     "title": "chore: refresh read-only D1 import progress check",
