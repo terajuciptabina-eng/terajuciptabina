@@ -1,0 +1,41 @@
+name: Provision TerajuWorks R2 Storage
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/terajuworks-r2-provision.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terajuworks-r2-provision
+  cancel-in-progress: false
+
+jobs:
+  provision:
+    name: Create isolated private TerajuWorks R2 bucket
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Cloudflare credentials
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$CLOUDFLARE_API_TOKEN"
+
+      - name: Create TerajuWorks private document bucket
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@latest r2 bucket create terajuworks-private-documents
+          npx --yes wrangler@latest r2 bucket list
