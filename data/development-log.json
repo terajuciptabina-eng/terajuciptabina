@@ -1067,6 +1067,17 @@
     "updatedAt": "2026-12-21T16:02:31.331Z"
   },
   {
+    "id": "DEV-20261222-0bb574a",
+    "date": "2026-12-22",
+    "title": "[terajuworks-import-apply] stage verified non-account application records in D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "[terajuworks-import-apply] stage verified non-account application records in D1",
+    "details": "Automatic entry from commit 0bb574a. Changed files: scripts/terajuworks-import-application-data.mjs.",
+    "commit": "0bb574ac8e7113c67a688b31aac6dbe36193f0aa",
+    "updatedAt": "2026-12-22T04:59:27.997Z"
+  },
+  {
     "id": "DEV-20261222-08e54f8",
     "date": "2026-12-22",
     "title": "Use professional branded templates for account emails (#93)",
