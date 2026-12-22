@@ -704,6 +704,17 @@
     "updatedAt": "2026-12-22T05:10:29.484Z"
   },
   {
+    "id": "DEV-20261222-ae4631c",
+    "date": "2026-12-22",
+    "title": "fix: include phone and creation timestamp in D1 account provisioning",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: include phone and creation timestamp in D1 account provisioning",
+    "details": "Automatic entry from commit ae4631c. Changed files: workers/api/src/index.js.",
+    "commit": "ae4631c4101dc52bc840d87c35b24346de99c0b0",
+    "updatedAt": "2026-12-22T05:37:05.664Z"
+  },
+  {
     "id": "DEV-20261222-ac7ca5c",
     "date": "2026-12-22",
     "title": "fix: report D1 storage deletion without implying GitHub deletion",
