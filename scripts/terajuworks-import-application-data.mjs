@@ -169,6 +169,7 @@ async function buildSourceRecords() {
         sourcePath: spec.sourcePath,
         recordType: spec.repo === frontendRepo ? "calculation_rules_source" : recordType(spec.path),
         ownerAccountId,
+        ownerLegacyId: ownerLegacyId || "",
         ownerRole: ownerLegacyId ? "contractor" : "",
         plannerType: planner,
         country,
@@ -204,12 +205,12 @@ async function stageRecord(record) {
   const mode = await verifyExistingRecord(record);
   if (mode === "already_verified") return "skipped_verified";
 
-  const metadataSql = "INSERT INTO tw_app_records (source_path, record_type, owner_account_id, owner_role, planner_type, country, source_commit_sha, source_sha256, payload_sha256, payload_bytes, chunk_count, migration_status, verified_at, updated_at) " +
-    "VALUES (?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?, ?, ?, ?, ?, 'staged', NULL, CURRENT_TIMESTAMP) " +
-    "ON CONFLICT(source_path) DO UPDATE SET record_type=excluded.record_type, owner_account_id=excluded.owner_account_id, owner_role=excluded.owner_role, planner_type=excluded.planner_type, country=excluded.country, source_commit_sha=excluded.source_commit_sha, source_sha256=excluded.source_sha256, payload_sha256=excluded.payload_sha256, payload_bytes=excluded.payload_bytes, chunk_count=excluded.chunk_count, migration_status='staged', verified_at=NULL, updated_at=CURRENT_TIMESTAMP;";
+  const metadataSql = "INSERT INTO tw_app_records (source_path, record_type, owner_account_id, owner_legacy_id, owner_role, planner_type, country, source_commit_sha, source_sha256, payload_sha256, payload_bytes, chunk_count, migration_status, verified_at, updated_at) " +
+    "VALUES (?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?, ?, ?, ?, ?, 'staged', NULL, CURRENT_TIMESTAMP) " +
+    "ON CONFLICT(source_path) DO UPDATE SET record_type=excluded.record_type, owner_account_id=excluded.owner_account_id, owner_legacy_id=excluded.owner_legacy_id, owner_role=excluded.owner_role, planner_type=excluded.planner_type, country=excluded.country, source_commit_sha=excluded.source_commit_sha, source_sha256=excluded.source_sha256, payload_sha256=excluded.payload_sha256, payload_bytes=excluded.payload_bytes, chunk_count=excluded.chunk_count, migration_status='staged', verified_at=NULL, updated_at=CURRENT_TIMESTAMP;";
   await d1Batch([
     { sql: metadataSql, params: [
-      record.sourcePath, record.recordType, record.ownerAccountId, record.ownerRole,
+      record.sourcePath, record.recordType, record.ownerAccountId, record.ownerLegacyId, record.ownerRole,
       record.plannerType, record.country, record.sourceCommitSha, record.sourceSha256,
       record.payloadSha256, String(record.payloadBytes), String(record.chunks.length)
     ] },
@@ -267,10 +268,10 @@ async function main() {
     bytes: totalBytes,
     chunkRows: source.records.reduce((sum, record) => sum + record.chunks.length, 0),
     byType: counts,
-    projectControlOwnersMissingInD1: ownerMissing.length
+    projectControlOwnersMissingInD1: ownerMissing.length,
+    orphanProjectControlOwnerIds: ownerMissing
   };
   console.log("TERAJUWORKS_DATA_IMPORT_PREFLIGHT=" + JSON.stringify(summary));
-  if (ownerMissing.length) throw new Error("Project-control owner account mapping missing for " + ownerMissing.length + " records. No import was started.");
   if (!apply) {
     console.log("DRY_RUN_ONLY=PASS");
     return;
