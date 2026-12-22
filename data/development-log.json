@@ -561,6 +561,17 @@
     "updatedAt": "2026-12-22T03:35:39.952Z"
   },
   {
+    "id": "DEV-20261222-670aca5",
+    "date": "2026-12-22",
+    "title": "infra: bind private TerajuWorks R2 bucket to auth Worker",
+    "module": "General",
+    "status": "Completed",
+    "summary": "infra: bind private TerajuWorks R2 bucket to auth Worker",
+    "details": "Automatic entry from commit 670aca5. Changed files: workers/auth/wrangler.toml.",
+    "commit": "670aca5cef3ef86f680d5a4aeaf6b849204bd4a4",
+    "updatedAt": "2026-12-22T04:49:02.974Z"
+  },
+  {
     "id": "DEV-20261222-6387469",
     "date": "2026-12-22",
     "title": "fix(admin): route public admin entry to current control panel",
