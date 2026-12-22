@@ -1,4 +1,4 @@
-const ALLOWED_ORIGINS=new Set(["https://terajuciptabina-eng.github.io","https://terajuworks.hellogomogie.com"]);
+const ALLOWED_ORIGINS=new Set(["https://terajuciptabina-eng.github.io","https://terajuworks.hellogomogie.com","https://works.hellogomogie.com"]);
 const enc=new TextEncoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const sha=async s=>hex(await crypto.subtle.digest("SHA-256",enc.encode(s)));
