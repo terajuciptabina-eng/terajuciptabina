@@ -195,6 +195,35 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (req.method === 'POST' && String(req.body?.action || '') === 'delete') {
+      const role = String(req.body.role || '').toLowerCase();
+      const id = String(req.body.id || '').trim().toUpperCase();
+      const expectedPrefix = role === 'homeowner' ? 'HME-' : role === 'contractor' ? 'CTR-' : '';
+      if (!expectedPrefix || !id.startsWith(expectedPrefix) || !/^(HME|CTR)-[A-Z0-9-]{6,40}$/.test(id)) {
+        return res.status(400).json({ message: 'Valid account ID and matching role are required.' });
+      }
+      const path = pathFor(role, id);
+      const existing = await github(path);
+      if (existing.response.status === 404) return res.status(200).json({ success: true, id, role, githubDeleted: false, alreadyAbsent: true });
+      if (!existing.response.ok || !existing.data?.sha) return res.status(502).json({ message: 'Unable to verify the account data record before deletion.' });
+      let record;
+      try { record = JSON.parse(decodeGithubContent(existing.data)); }
+      catch { return res.status(409).json({ message: 'Account data record is invalid; deletion was stopped.' }); }
+      if (record.role !== role || String(record[idKey(role)] || '').trim().toUpperCase() !== id) {
+        return res.status(409).json({ message: 'Account data record identity does not match; deletion was stopped.' });
+      }
+      const removed = await github(path, {
+        method: 'DELETE',
+        body: JSON.stringify({ message: 'Permanently delete TERAJUWORKS account ' + id, sha: existing.data.sha })
+      });
+      if (!removed.response.ok) {
+        const verify = await github(path);
+        if (verify.response.status !== 404) return res.status(502).json({ message: 'GitHub account record deletion could not be verified.' });
+      }
+      const verify = await github(path);
+      if (verify.response.status !== 404) return res.status(502).json({ message: 'GitHub account record still exists after deletion attempt.' });
+      return res.status(200).json({ success: true, id, role, githubDeleted: true, permanentlyAbsent: true });
+    }
     if (req.method === 'POST' && String(req.body?.action || '') === 'provision') {
       const role = String(req.body.role || '').toLowerCase();
       const id = String(req.body.id || '').trim().toUpperCase();
