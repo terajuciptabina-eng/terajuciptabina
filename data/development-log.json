@@ -77,6 +77,17 @@
     "updatedAt": "2026-12-22T04:49:18.268Z"
   },
   {
+    "id": "DEV-20261222-f9eb405",
+    "date": "2026-12-22",
+    "title": "chore: remove retired Vercel endpoint references",
+    "module": "Documentation",
+    "status": "Completed",
+    "summary": "chore: remove retired Vercel endpoint references",
+    "details": "Automatic entry from commit f9eb405. Changed files: README.md.",
+    "commit": "f9eb405b11be12ea700939d8159a928ab37ef1a2",
+    "updatedAt": "2026-12-22T08:32:34.988Z"
+  },
+  {
     "id": "DEV-20261222-f8d1778",
     "date": "2026-12-22",
     "title": "ci: verify Cloudflare DNS for corporate and API domains",
