@@ -473,6 +473,17 @@
     "updatedAt": "2026-12-22T03:03:49.613Z"
   },
   {
+    "id": "DEV-20261222-b6fdfab",
+    "date": "2026-12-22",
+    "title": "test: smoke-check D1 API routes with authenticated test identity",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "test: smoke-check D1 API routes with authenticated test identity",
+    "details": "Automatic entry from commit b6fdfab. Changed files: .github/workflows/terajuworks-api-deploy.yml.",
+    "commit": "b6fdfabd862346f66e2d20e72d8bca8861d69dba",
+    "updatedAt": "2026-12-22T05:17:12.661Z"
+  },
+  {
     "id": "DEV-20261222-b4dd304",
     "date": "2026-12-22",
     "title": "Add stage diagnostics for legacy import failures (#106)",
