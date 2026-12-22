@@ -57,12 +57,14 @@ jobs:
             echo "CLOUDFLARE_ZONE_READ=UNAVAILABLE"
             exit 0
           fi
-          DNS="$(curl --silent --show-error --fail "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/dns_records?name=api.hellogomogie.com" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" || true)"
-          if [ -z "$DNS" ]; then
-            echo "CLOUDFLARE_API_DNS_READ=UNAVAILABLE"
-            exit 0
-          fi
-          printf '%s' "$DNS" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log("CLOUDFLARE_API_DNS_RECORDS="+JSON.stringify((j.result||[]).map(x=>({type:x.type,name:x.name,content:x.content,proxied:x.proxied}))))})'
+          for DOMAIN in api.hellogomogie.com terajuciptabina.hellogomogie.com; do
+            DNS="$(curl --silent --show-error --fail "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/dns_records?name=$DOMAIN" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" || true)"
+            if [ -z "$DNS" ]; then
+              echo "CLOUDFLARE_DNS_READ_UNAVAILABLE=$DOMAIN"
+              continue
+            fi
+            printf '%s' "$DNS" | DOMAIN="$DOMAIN" node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log("CLOUDFLARE_DNS_RECORDS="+process.env.DOMAIN+" "+JSON.stringify((j.result||[]).map(x=>({type:x.type,name:x.name,content:x.content,proxied:x.proxied}))))})'
+          done
 
       - name: Deploy API Worker to workers.dev
         env:
