@@ -286,6 +286,17 @@
     "updatedAt": "2026-12-21T19:04:06.449Z"
   },
   {
+    "id": "DEV-20261222-d587bf9",
+    "date": "2026-12-22",
+    "title": "fix: write valid newline-terminated class records to D1",
+    "module": "General",
+    "status": "Completed",
+    "summary": "fix: write valid newline-terminated class records to D1",
+    "details": "Automatic entry from commit d587bf9. Changed files: workers/api/src/class-management.js.",
+    "commit": "d587bf957e369a092c6bfe9bd7506101562e7d62",
+    "updatedAt": "2026-12-22T05:20:36.667Z"
+  },
+  {
     "id": "DEV-20261222-d346db4",
     "date": "2026-12-22",
     "title": "fix: simplify legacy account path matching",
