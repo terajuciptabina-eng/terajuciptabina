@@ -125,13 +125,15 @@ The migration is NOT complete if any of these are true:
 
 ## Current execution status
 
-An additive D1 staging migration is now drafted: `workers/auth/sql/0006_application_data_staging.sql` adds a chunked application-record staging store, indexed ownership/type/status metadata, and migration-run checkpoints. It was syntax/constraint smoke-tested against SQLite locally; it has NOT been applied to remote D1. A route-by-route source inventory is now recorded in `docs/zero-vercel-endpoint-data-inventory.md`. It maps the API handlers, HTTP methods/selectors, legacy data paths, external providers and Vercel rewrite routes. It also records the remaining live-state facts that cannot be proven from GitHub source alone.
+An additive D1 staging migration is now drafted: `workers/auth/sql/0006_application_data_staging.sql` adds a chunked application-record staging store, indexed ownership/type/status metadata, and migration-run checkpoints. It was syntax/constraint smoke-tested against SQLite locally; it has NOT been applied to remote D1. Production Cloudflare preflight (read-only) confirmed the three new D1 staging tables and returned these current counts: 187 accounts, 184 accounts with legacy chunks, 3 legacy accounts missing chunks, 223 legacy chunk rows, zero chunk-count mismatches, 14 sessions, 159 auth tokens, 5 OAuth identities, and zero app-staging records. The source-tree comparison is being added to identify any account records present in D1 but absent from the current GitHub JSON snapshot. A dedicated R2 bucket `terajuworks-private-documents` has been created and the `TERAJU_FILES` binding has been deployed to `terajuworks-auth`; no documents have been copied yet. A route-by-route source inventory is now recorded in `docs/zero-vercel-endpoint-data-inventory.md`. It maps the API handlers, HTTP methods/selectors, legacy data paths, external providers and Vercel rewrite routes. It also records the remaining live-state facts that cannot be proven from GitHub source alone.
 
 - [x] Initial source inspection of the auth Worker, Worker configuration, API directory and frontend references.
 - [x] Confirmed existing D1/auth Worker setup and remaining Vercel API dependency.
 - [x] Confirmed Vercel Blob use in class-management.
 - [x] Source-level endpoint/data-family inventory across both repositories (see `docs/zero-vercel-endpoint-data-inventory.md`).
-- [ ] Remote D1 schema/count verification and R2 bucket/binding verification (requires Cloudflare control-plane access).
+- [x] Remote D1 staging schema verified; production counts read through Cloudflare API.
+- [x] Dedicated private R2 bucket `terajuworks-private-documents` created and bound to the existing auth Worker.
+- [ ] Reconcile three D1 accounts currently missing legacy chunks and compare all D1 account IDs against source JSON before import.
 - [ ] Production data counts, backup and migration tooling.
 - [ ] Cloudflare API implementation and route parity.
 - [ ] Frontend endpoint cutover.
