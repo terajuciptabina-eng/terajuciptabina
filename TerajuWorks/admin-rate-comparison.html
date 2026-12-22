@@ -65,7 +65,7 @@ th{font-size:10px;text-transform:uppercase;color:#6b7280;background:#fafafa;posi
 <section id="marketResult" class="panel"><div class="eyebrow">Contractor Market Signal</div><div class="section-title">Observed Contractor Rate × State</div><div class="section-sub">Derived from saved final contractor quotation snapshots. This is a market signal only; it does not automatically overwrite the Admin State Rate Matrix.</div><div id="marketSummary" class="summary" style="margin-bottom:14px"></div><div class="table-wrap"><table><thead id="marketThead"></thead><tbody id="marketTbody"><tr><td colspan="20" class="muted" style="padding:28px;text-align:center">Loading contractor market signal…</td></tr></tbody></table></div><div class="muted" style="margin-top:10px">Each cell shows median rate, observation count and contractor contribution count. Outliers can be reviewed through the Admin Contractor Market database before any state-rate update.</div><div class="section-title" style="margin-top:20px">Changed Contractor Rates</div><div class="section-sub">Shows exactly which contractor changed a master rate, in which state, and the contractor rate versus the Global Rate.</div><div class="table-wrap"><table><thead><tr><th>Contractor</th><th>State</th><th>Planner</th><th>Description</th><th>Global Rate</th><th>Contractor Rate</th><th>Change</th></tr></thead><tbody id="marketChangedTbody"><tr><td colspan="7" class="muted" style="padding:28px;text-align:center">Loading changed contractor rates…</td></tr></tbody></table></div></section>
 </main>
 <script>
-const RULES_API='https://terajuciptabina.vercel.app/api/calculation-rules',GH_USERS='https://api.github.com/repos/terajuciptabina-eng/terajuciptabina/contents/data/users',RATE_INDEX='../data/rates/states/index.json',DEFAULT_RATE='../data/rates/default.json',MARKET_API='https://terajuciptabina.vercel.app/api/contractor-market';
+const RULES_API='https://api.hellogomogie.com/api/calculation-rules',GH_USERS='https://api.github.com/repos/terajuciptabina-eng/terajuciptabina/contents/data/users',RATE_INDEX='../data/rates/states/index.json',DEFAULT_RATE='../data/rates/default.json',MARKET_API='https://api.hellogomogie.com/api/contractor-market';
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
 document.addEventListener('DOMContentLoaded',()=>{
   const btn=$('toggleStateMatrix');
@@ -208,7 +208,7 @@ async function loadReviewQueue(){
   const summary=$('reviewSummary'),tbody=$('reviewTbody');
   try{
     const key=sessionStorage.getItem('teraju.admin.key')||'';
-    const r=await fetch('https://terajuciptabina.vercel.app/api/contractor-market',{headers:{'X-Admin-Key':key},cache:'no-store'});
+    const r=await fetch('https://api.hellogomogie.com/api/contractor-market',{headers:{'X-Admin-Key':key},cache:'no-store'});
     const data=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(data.message||'Unable to load pending contractor rates.');
     const contractors=(Array.isArray(data.database?.contractors)?data.database.contractors:[]).filter(c=>c.countryCode==='MY'&&c.currency==='MYR');
@@ -236,7 +236,7 @@ async function reviewRate(item,action){
   if(!confirm((verb==='approve'?'Approve':'Reject')+' this captured rate?\\n\\n'+String(item.description||'')+'\\n'+String(item.state||'')+' · '+money(item.rate)))return;
   try{
     const key=sessionStorage.getItem('teraju.admin.key')||'';
-    const r=await fetch('https://terajuciptabina.vercel.app/api/contractor-market',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':key},body:JSON.stringify({action,contractorId:item.contractorId,customItemId:item.customItemId,state:item.state,plannerType:item.plannerType})});
+    const r=await fetch('https://api.hellogomogie.com/api/contractor-market',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Key':key},body:JSON.stringify({action,contractorId:item.contractorId,customItemId:item.customItemId,state:item.state,plannerType:item.plannerType})});
     const data=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(data.message||'Unable to save review decision.');
     await loadReviewQueue();
