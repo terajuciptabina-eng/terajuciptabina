@@ -169,11 +169,21 @@ export async function handleAdmin(request,env,cors){
   if(request.method==="DELETE")return response({message:"Use permanent-account-delete=1 to remove an account and its linked authentication data."},405,cors);
 
   const placeholders=roles.map(()=>"?").join(",");
-  const rows=(await env.DB.prepare("SELECT id,legacy_account_id,role,full_name,email,country,created_at,updated_at FROM tw_accounts WHERE role IN ("+placeholders+") ORDER BY updated_at DESC").bind(...roles).all())?.results||[];
+  const rows=(await env.DB.prepare("SELECT id,legacy_account_id,role,full_name,email,phone,country,legacy_status,created_at,updated_at FROM tw_accounts WHERE role IN ("+placeholders+") ORDER BY updated_at DESC").bind(...roles).all())?.results||[];
   const accounts=[];
   for(const row of rows){
     const id=accountId(row);let record=null;
     try{record=await loadRecord(env,row);}catch(error){console.error("Admin account data read failed",id,error instanceof Error?error.message:String(error));}
+    if(!record&&String(row.legacy_status||"")==="new"){
+      record={
+        schemaVersion:1,recordType:"user-account",storage:"cloudflare-d1",role:row.role,country:String(row.country||"MY").toUpperCase(),
+        [row.role==="homeowner"?"homeownerId":"contractorId"]:id,
+        profile:{name:String(row.full_name||""),email:String(row.email||"").toLowerCase(),phone:String(row.phone||"")},
+        auth:{mode:"cloudflare-auth",passwordStored:false},state:"active",plannerRecords:{build:[],renovation:[]},
+        createdAt:row.created_at||new Date().toISOString(),updatedAt:new Date().toISOString()
+      };
+      try{await saveRecord(env,row,record);}catch(error){console.error("Admin first-use account provisioning failed",id,error instanceof Error?error.message:String(error));record=null;}
+    }
     if(!record)continue;
     const build=Array.isArray(record.plannerRecords?.build)?record.plannerRecords.build:[],renovation=Array.isArray(record.plannerRecords?.renovation)?record.plannerRecords.renovation:[];
     const summary={role:row.role,id,country:record.country||row.country||"MY",name:record.profile?.name||row.full_name||"",email:record.profile?.email||row.email||"",phone:record.profile?.phone||"",state:record.state||"",quotationRunningNumber:record.quotationRunningNumber||0,buildCount:build.length,renovationCount:renovation.length,estimateNumbers:[...build,...renovation].map(q=>String(q?.estimateNumber||"").trim()).filter(Boolean),updatedAt:record.updatedAt||row.updated_at||"",createdAt:record.createdAt||row.created_at||""};
