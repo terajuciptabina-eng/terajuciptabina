@@ -393,3 +393,94 @@ test("Project Control route is mounted and fails closed for an unknown contracto
   }), env);
   assert.equal(response.status, 404);
 });
+
+
+test("Admin Payment Methods is protected and defaults to Sandbox", async () => {
+  const env = {
+    ADMIN_USERNAME: "admin",
+    ADMIN_PASSWORD: "admin-secret",
+    TOYYIBPAY_SANDBOX_SECRET_KEY: "sandbox-secret",
+    TOYYIBPAY_SANDBOX_CATEGORY_CODE: "sandbox-category",
+    DB: { prepare: sql => ({ bind: () => ({ first: async () => null }) }) }
+  };
+  const denied = await worker.fetch(new Request("https://api.example.workers.dev/api/admin?payment-methods=1"), env);
+  assert.equal(denied.status, 401);
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/admin?payment-methods=1", {
+    headers: { "X-Admin-Username": "admin", "X-Admin-Password": "admin-secret" }
+  }), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.mode, "sandbox");
+  assert.equal(body.sandboxConfigured, true);
+  assert.equal(body.liveConfigured, false);
+});
+
+test("Admin Payment Methods requires explicit confirmation and configured credentials for Live", async () => {
+  let storedMode = null;
+  const env = {
+    ADMIN_USERNAME: "admin",
+    ADMIN_PASSWORD: "admin-secret",
+    TOYYIBPAY_SECRET_KEY: "live-secret",
+    TOYYIBPAY_CATEGORY_CODE: "live-category",
+    DB: { prepare: sql => ({ bind: (...args) => ({
+      first: async () => storedMode ? { mode: storedMode, updated_at: "2026-12-23", updated_by: "admin" } : null,
+      run: async () => { if (sql.includes("INSERT INTO tw_payment_gateway_settings")) storedMode = args[1]; return {}; }
+    }) }) }
+  };
+  const headers = { "X-Admin-Username": "admin", "X-Admin-Password": "admin-secret", "Content-Type": "application/json" };
+  const rejected = await worker.fetch(new Request("https://api.example.workers.dev/api/admin?payment-methods=1", {
+    method: "PUT", headers, body: JSON.stringify({ mode: "live" })
+  }), env);
+  assert.equal(rejected.status, 400);
+  assert.equal(storedMode, null);
+  const accepted = await worker.fetch(new Request("https://api.example.workers.dev/api/admin?payment-methods=1", {
+    method: "PUT", headers, body: JSON.stringify({ mode: "live", confirmLive: true })
+  }), env);
+  const body = await accepted.json();
+  assert.equal(accepted.status, 200);
+  assert.equal(body.mode, "live");
+  assert.equal(storedMode, "live");
+});
+
+test("Detail Cost Estimate bill creation uses the Admin-selected ToyyibPay environment", async () => {
+  const originalFetch = globalThis.fetch;
+  let requestedUrl = "";
+  globalThis.fetch = async url => {
+    requestedUrl = String(url);
+    return new Response(JSON.stringify([{ BillCode: "LIVE-BILL-TEST" }]), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const env = {
+      AUTH_PROXY_SECRET: "proxy-secret",
+      TOYYIBPAY_SANDBOX_SECRET_KEY: "sandbox-secret",
+      TOYYIBPAY_SANDBOX_CATEGORY_CODE: "sandbox-category",
+      TOYYIBPAY_SECRET_KEY: "live-secret",
+      TOYYIBPAY_CATEGORY_CODE: "live-category",
+      DB: { prepare: sql => ({ bind: () => ({
+        first: async () => {
+          if (sql.includes("tw_detail_subscriptions")) return null;
+          if (sql.includes("FROM tw_accounts")) return { id: "HME-TEST-001", full_name: "Test User", email: "test@example.com", phone: "" };
+          if (sql.includes("tw_payment_gateway_settings")) return { mode: "live" };
+          return null;
+        },
+        run: async () => ({ success: true })
+      }) }) }
+    };
+    const response = await worker.fetch(new Request("https://api.example.workers.dev/api/subscription", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Teraju-Auth-Proxy-Secret": "proxy-secret",
+        "X-Teraju-Account-Role": "homeowner",
+        "X-Teraju-Account-Id": "HME-TEST-001"
+      },
+      body: JSON.stringify({ action: "create", plannerType: "build" })
+    }), env);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.mode, "live");
+    assert.match(requestedUrl, /^https:\/\/toyyibpay\.com\//);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
