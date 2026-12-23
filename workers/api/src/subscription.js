@@ -90,13 +90,26 @@ export async function handleSubscription(request, env, cors = {}) {
     const body = await request.formData().catch(() => null);
     if (!body) return json({ message: "Invalid callback." }, 400, cors);
     const status = safe(body.get("status"), 20), orderId = safe(body.get("order_id"), 100);
-    const refno = safe(body.get("refno"), 120), hash = safe(body.get("hash"), 128).toLowerCase();
-    const payment = await env.DB.prepare("SELECT gateway_mode FROM tw_detail_subscription_payments WHERE order_id = ? LIMIT 1").bind(orderId).first();
+    const refno = safe(body.get("refno"), 120), billCode = safe(body.get("billcode"), 100);
+    const hash = safe(body.get("hash"), 128).toLowerCase();
+    const payment = await env.DB.prepare("SELECT account_id, bill_code, gateway_mode FROM tw_detail_subscription_payments WHERE order_id = ? AND bill_code = ? LIMIT 1").bind(orderId, billCode).first();
     const secret = payment ? gateway(env, payment.gateway_mode).secret : "";
-    if (!secret || !orderId || !hash) return json({ message: "Invalid callback signature." }, 400, cors);
+    if (!secret || !orderId || !billCode || !hash) return json({ message: "Invalid callback signature or payment reference." }, 400, cors);
     const expected = createHash("md5").update(secret + status + orderId + refno + "ok").digest("hex");
     if (hash !== expected) return json({ message: "Invalid callback signature." }, 400, cors);
-    return json({ success: true }, 200, cors);
+    if (status === "1") {
+      try {
+        const result = await verifyPayment(env, payment.account_id, billCode, orderId);
+        return json({ success: true, verified: result.paid === true }, 200, cors);
+      } catch (error) {
+        console.error("Detail subscription callback verification failed", error instanceof Error ? error.message : String(error));
+        return json({ success: true, verified: false }, 200, cors);
+      }
+    }
+    if (status === "3") {
+      await env.DB.prepare("UPDATE tw_detail_subscription_payments SET status='failed', updated_at=CURRENT_TIMESTAMP WHERE order_id=? AND status='pending'").bind(orderId).run();
+    }
+    return json({ success: true, verified: false }, 200, cors);
   }
   if (!env.AUTH_PROXY_SECRET || request.headers.get("X-Teraju-Auth-Proxy-Secret") !== env.AUTH_PROXY_SECRET) {
     return json({ message: "Authenticated gateway required." }, 401, cors);
