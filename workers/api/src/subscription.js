@@ -1,5 +1,5 @@
+import { createHash } from "node:crypto";
 const PRICE_SEN = 990;
-const PRODUCT = "Detail Cost Estimate Subscription";
 const json = (value, status = 200, cors = {}) => new Response(JSON.stringify(value), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors }
 });
@@ -14,7 +14,6 @@ function gateway(env, forcedMode) {
     : "https://toyyibpay.com";
   return { mode, secret: safe(secret, 500), category: safe(category, 120), base };
 }
-function responseCors(cors) { return cors || {}; }
 async function createBill(env, account, orderId, plannerType) {
   const g = gateway(env);
   if (!g.secret || !g.category) throw new Error(g.mode === "sandbox" ? "ToyyibPay Sandbox credentials are not configured." : "ToyyibPay Live credentials are not configured.");
@@ -72,7 +71,7 @@ async function verifyPayment(env, accountId, billCode, orderId) {
   const success = transactions.find(tx => {
     const state = safe(tx.billpaymentStatus ?? tx.status ?? tx.status_id, 30).toLowerCase();
     const amount = Number(tx.billpaymentAmount ?? tx.amount ?? 0);
-    return (state === "1" || state === "success" || state === "successful") && amount === PRICE_SEN;
+    return (state === "1" || state === "success" || state === "successful") && (amount === PRICE_SEN || amount === 9.9);
   });
   if (!success) return { paid: false, message: "Payment has not been confirmed by ToyyibPay." };
   const now = new Date().toISOString();
@@ -95,9 +94,7 @@ export async function handleSubscription(request, env, cors = {}) {
     const payment = await env.DB.prepare("SELECT gateway_mode FROM tw_detail_subscription_payments WHERE order_id = ? LIMIT 1").bind(orderId).first();
     const secret = payment ? gateway(env, payment.gateway_mode).secret : "";
     if (!secret || !orderId || !hash) return json({ message: "Invalid callback signature." }, 400, cors);
-    const bytes = new TextEncoder().encode(secret + status + orderId + refno + "ok");
-    const digest = await crypto.subtle.digest("MD5", bytes);
-    const expected = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+    const expected = createHash("md5").update(secret + status + orderId + refno + "ok").digest("hex");
     if (hash !== expected) return json({ message: "Invalid callback signature." }, 400, cors);
     return json({ success: true }, 200, cors);
   }
