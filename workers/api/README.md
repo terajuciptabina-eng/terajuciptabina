@@ -21,7 +21,9 @@ Cloudflare Worker entrypoint: `src/index.js`
 | `/api/contractor-market` | D1 contractor market records and account records |
 | `/api/contractor-rate-market` | D1 account/rate snapshots |
 | `/api/class-management`, `/api/class-slots`, `/api/class-registration`, `/api/class-payment` | D1 schedules/registrations; R2 private student uploads |
-| `/api/payment`, `/api/create-payment`, `/api/verify-payment`, `/api/payment-callback` | BuildPlanner payment handler; current detailed-quotation free bypass preserved |
+| `/api/subscription` | Authenticated account-level Detail Cost Estimate subscription; D1 entitlement and ToyyibPay Sandbox payment ledger |
+| `/api/subscription-callback` | ToyyibPay callback signature validation; entitlement is only granted after server-side transaction verification |
+| `/api/payment`, `/api/create-payment`, `/api/verify-payment`, `/api/payment-callback` | Retired legacy detailed-quotation payment aliases; return HTTP 410 |
 | `/api/floor-plan-ai` | Worker-native provider calls; provider keys required |
 | `/api/admin` | D1 account/admin data and Auth Worker admin bridge |
 
@@ -33,12 +35,13 @@ Only `AUTH_PROXY_SECRET` was present in the API Worker secret inventory during t
 
 - `ADMIN_KEY` — admin API, rate management, contractor market and class admin.
 - `ADMIN_USERNAME` / `ADMIN_PASSWORD` — optional admin username/password pair where the admin/class handler uses it.
-- `TOYYIBPAY_SECRET_KEY` and `TOYYIBPAY_CATEGORY_CODE` — Archicad class payment.
+- `TOYYIBPAY_SECRET_KEY` and `TOYYIBPAY_CATEGORY_CODE` — existing Archicad class payment (Live).
+- `TOYYIBPAY_SANDBOX_SECRET_KEY` and `TOYYIBPAY_SANDBOX_CATEGORY_CODE` — Detail Cost Estimate Sandbox only. `TOYYIBPAY_MODE` is set to `sandbox` in the Worker configuration; no Live subscription bills are created.
 - `GROQ_API_KEY` — current default floor-plan AI provider.
 - `OPENROUTER_API_KEY` — floor-plan AI fallback provider.
 - `OPENAI_API_KEY` — only if `AI_PROVIDER=openai` is selected.
 
-Do not put any of these values in this repository, frontend code, issues, or chat messages. The deploy workflow syncs any matching GitHub Actions secrets to the Worker; otherwise set them using Cloudflare Dashboard → Workers & Pages → `terajuworks-api` → Settings → Variables and Secrets.
+Do not put any of these values in this repository, frontend code, issues, or chat messages. The deployment workflow requires the two Sandbox secrets before deploying the subscription flow. The deploy workflow syncs any matching GitHub Actions secrets to the Worker; otherwise set them using Cloudflare Dashboard → Workers & Pages → `terajuworks-api` → Settings → Variables and Secrets.
 
 ## Validation
 
