@@ -225,6 +225,23 @@ test("Detail Cost Estimate subscription reads the authenticated account entitlem
   assert.ok(body.remainingSeconds > 0);
 });
 
+test("Detail Cost Estimate subscription opens renewal during the final five days", async () => {
+  const env = {
+    AUTH_PROXY_SECRET: "proxy-secret",
+    DB: { prepare: sql => ({ bind: () => ({ first: async () => sql.includes("tw_detail_subscriptions")
+      ? { starts_at: "2026-12-01 00:00:00", expires_at: "2026-12-26 00:00:00", is_active: 1, remaining_seconds: 3 * 86400 }
+      : null }) }) }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/subscription", {
+    headers: { "X-Teraju-Auth-Proxy-Secret": "proxy-secret", "X-Teraju-Account-Role": "homeowner", "X-Teraju-Account-Id": "HME-TEST-003" }
+  }), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.active, true);
+  assert.equal(body.canRenew, true);
+  assert.equal(body.remainingSeconds, 3 * 86400);
+});
+
 test("Detail Cost Estimate subscription preserves expired dates and allows renewal", async () => {
   const env = {
     AUTH_PROXY_SECRET: "proxy-secret",
