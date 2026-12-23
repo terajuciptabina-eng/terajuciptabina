@@ -106,9 +106,6 @@ export async function handleSubscription(request, env, cors = {}) {
         return json({ success: true, verified: false }, 200, cors);
       }
     }
-    if (status === "3") {
-      await env.DB.prepare("UPDATE tw_detail_subscription_payments SET status='failed', updated_at=CURRENT_TIMESTAMP WHERE order_id=? AND status='pending'").bind(orderId).run();
-    }
     return json({ success: true, verified: false }, 200, cors);
   }
   if (!env.AUTH_PROXY_SECRET || request.headers.get("X-Teraju-Auth-Proxy-Secret") !== env.AUTH_PROXY_SECRET) {
