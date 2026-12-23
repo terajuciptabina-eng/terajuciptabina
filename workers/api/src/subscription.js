@@ -1,0 +1,147 @@
+const PRICE_SEN = 990;
+const PRODUCT = "Detail Cost Estimate Subscription";
+const json = (value, status = 200, cors = {}) => new Response(JSON.stringify(value), {
+  status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...cors }
+});
+const safe = (v, max = 180) => String(v || "").trim().slice(0, max);
+const modeOf = env => String(env.TOYYIBPAY_MODE || "sandbox").trim().toLowerCase() === "live" ? "live" : "sandbox";
+function gateway(env) {
+  const mode = modeOf(env);
+  const secret = mode === "sandbox" ? env.TOYYIBPAY_SANDBOX_SECRET_KEY : env.TOYYIBPAY_SECRET_KEY;
+  const category = mode === "sandbox" ? env.TOYYIBPAY_SANDBOX_CATEGORY_CODE : env.TOYYIBPAY_CATEGORY_CODE;
+  const base = mode === "sandbox"
+    ? String(env.TOYYIBPAY_SANDBOX_BASE_URL || "https://dev.toyyibpay.com").replace(/\/$/, "")
+    : "https://toyyibpay.com";
+  return { mode, secret: safe(secret, 500), category: safe(category, 120), base };
+}
+function responseCors(cors) { return cors || {}; }
+async function createBill(env, account, orderId) {
+  const g = gateway(env);
+  if (!g.secret || !g.category) throw new Error(g.mode === "sandbox" ? "ToyyibPay Sandbox credentials are not configured." : "ToyyibPay Live credentials are not configured.");
+  const form = new URLSearchParams({
+    userSecretKey: g.secret,
+    categoryCode: g.category,
+    billName: "Detail Cost Estimate",
+    billDescription: "TERAJUWORKS Detail Cost Estimate subscription (30 days)",
+    billPriceSetting: "1",
+    billPayorInfo: "1",
+    billAmount: String(PRICE_SEN),
+    billReturnUrl: "https://terajuworks.hellogomogie.com/buildplanner-v2.html?subscription_payment=1",
+    billCallbackUrl: "https://api.hellogomogie.com/api/subscription-callback",
+    billExternalReferenceNo: orderId,
+    billTo: safe(account.full_name, 160) || "TERAJUWORKS User",
+    billEmail: safe(account.email, 180),
+    billPhone: safe(account.phone, 30) || "0000000000",
+    billContentEmail: "0",
+    billChargeToCustomer: "0",
+    billExpiryDays: "1"
+  });
+  const response = await fetch(g.base + "/index.php/api/createBill", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString()
+  });
+  const result = await response.json().catch(() => null);
+  const billCode = Array.isArray(result) ? safe(result[0]?.BillCode, 100) : "";
+  if (!response.ok || !billCode) throw new Error("ToyyibPay could not create the Sandbox payment bill.");
+  return { ...g, billCode, paymentUrl: g.base + "/" + encodeURIComponent(billCode) };
+}
+async function getAccount(env, id) {
+  return env.DB.prepare("SELECT id, full_name, email, phone FROM tw_accounts WHERE id = ? LIMIT 1").bind(id).first();
+}
+async function statusFor(env, accountId) {
+  const row = await env.DB.prepare(
+    "SELECT starts_at, expires_at, last_payment_order_id FROM tw_detail_subscriptions WHERE account_id = ? AND expires_at > CURRENT_TIMESTAMP"
+  ).bind(accountId).first();
+  return row ? { active: true, startsAt: row.starts_at, expiresAt: row.expires_at } : { active: false, startsAt: null, expiresAt: null };
+}
+async function verifyPayment(env, accountId, billCode, orderId) {
+  const payment = await env.DB.prepare(
+    "SELECT * FROM tw_detail_subscription_payments WHERE order_id = ? AND bill_code = ? AND account_id = ?"
+  ).bind(orderId, billCode, accountId).first();
+  if (!payment) return { paid: false, message: "Payment record was not found for this account." };
+  if (payment.status === "paid") return { paid: true, subscription: await statusFor(env, accountId) };
+  if (payment.status !== "pending") return { paid: false, message: "This payment is no longer pending." };
+  const g = gateway(env);
+  if (!g.secret || g.mode !== payment.gateway_mode) return { paid: false, message: "Payment verification mode does not match the payment record." };
+  const form = new URLSearchParams({ userSecretKey: g.secret, billCode });
+  const response = await fetch(g.base + "/index.php/api/getBillTransactions", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: form.toString()
+  });
+  const transactions = await response.json().catch(() => null);
+  if (!response.ok || !Array.isArray(transactions)) return { paid: false, message: "ToyyibPay transaction verification is temporarily unavailable." };
+  const success = transactions.find(tx => {
+    const state = safe(tx.billpaymentStatus ?? tx.status ?? tx.status_id, 30).toLowerCase();
+    const amount = Number(tx.billpaymentAmount ?? tx.amount ?? 0);
+    return (state === "1" || state === "success" || state === "successful") && amount === PRICE_SEN;
+  });
+  if (!success) return { paid: false, message: "Payment has not been confirmed by ToyyibPay." };
+  const now = new Date().toISOString();
+  const txRef = safe(success.billpaymentInvoiceNo ?? success.refno ?? success.transaction_id, 120);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE tw_detail_subscription_payments SET status='paid', transaction_reference=?, paid_at=?, updated_at=CURRENT_TIMESTAMP WHERE order_id=? AND status='pending'")
+      .bind(txRef || null, now, orderId),
+    env.DB.prepare(`INSERT INTO tw_detail_subscriptions(account_id, starts_at, expires_at, last_payment_order_id, updated_at)
+      VALUES(?, ?, datetime('now','+30 days'), ?, CURRENT_TIMESTAMP)
+      ON CONFLICT(account_id) DO UPDATE SET
+        starts_at = CASE WHEN tw_detail_subscriptions.expires_at > CURRENT_TIMESTAMP THEN tw_detail_subscriptions.starts_at ELSE excluded.starts_at END,
+        expires_at = CASE WHEN tw_detail_subscriptions.expires_at > CURRENT_TIMESTAMP
+          THEN datetime(tw_detail_subscriptions.expires_at, '+30 days') ELSE excluded.expires_at END,
+        last_payment_order_id = excluded.last_payment_order_id,
+        updated_at = CURRENT_TIMESTAMP`).bind(accountId, now, orderId)
+  ]);
+  return { paid: true, subscription: await statusFor(env, accountId) };
+}
+export async function handleSubscription(request, env, cors = {}) {
+  const url = new URL(request.url);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (url.pathname.endsWith("/api/subscription-callback")) {
+    if (request.method !== "POST") return json({ message: "Method not allowed." }, 405, cors);
+    const body = await request.formData().catch(() => null);
+    if (!body) return json({ message: "Invalid callback." }, 400, cors);
+    const status = safe(body.get("status"), 20), orderId = safe(body.get("order_id"), 100);
+    const refno = safe(body.get("refno"), 120), hash = safe(body.get("hash"), 128).toLowerCase();
+    const secret = gateway(env).secret;
+    if (!secret || !orderId || !hash) return json({ message: "Invalid callback signature." }, 400, cors);
+    const bytes = new TextEncoder().encode(secret + status + orderId + refno + "ok");
+    const digest = await crypto.subtle.digest("MD5", bytes);
+    const expected = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+    if (hash !== expected) return json({ message: "Invalid callback signature." }, 400, cors);
+    return json({ success: true }, 200, cors);
+  }
+  if (!env.AUTH_PROXY_SECRET || request.headers.get("X-Teraju-Auth-Proxy-Secret") !== env.AUTH_PROXY_SECRET) {
+    return json({ message: "Authenticated gateway required." }, 401, cors);
+  }
+  const accountId = safe(request.headers.get("X-Teraju-Account-Id"), 100).toUpperCase();
+  const role = safe(request.headers.get("X-Teraju-Account-Role"), 20).toLowerCase();
+  if (!accountId || !["homeowner", "contractor"].includes(role)) return json({ message: "Authenticated account context required." }, 401, cors);
+  if (request.method === "GET") return json(await statusFor(env, accountId), 200, cors);
+  if (request.method !== "POST") return json({ message: "Method not allowed." }, 405, cors);
+  const body = await request.json().catch(() => ({}));
+  if (body.action === "create") {
+    const active = await statusFor(env, accountId);
+    if (active.active) return json({ success: true, alreadyActive: true, subscription: active }, 200, cors);
+    const account = await getAccount(env, accountId);
+    if (!account) return json({ message: "Account not found." }, 404, cors);
+    const orderId = "TWDE-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
+    try {
+      const bill = await createBill(env, account, orderId);
+      await env.DB.prepare("INSERT INTO tw_detail_subscription_payments(order_id, account_id, bill_code, amount_sen, gateway_mode, status) VALUES(?,?,?,?,?,'pending')")
+        .bind(orderId, accountId, bill.billCode, PRICE_SEN, bill.mode).run();
+      return json({ success: true, orderId, billCode: bill.billCode, paymentUrl: bill.paymentUrl, amount: 9.90, currency: "MYR", mode: bill.mode }, 200, cors);
+    } catch (error) {
+      console.error("Detail subscription bill creation failed", error instanceof Error ? error.message : String(error));
+      return json({ message: error instanceof Error ? error.message : "Unable to create payment bill." }, 503, cors);
+    }
+  }
+  if (body.action === "verify") {
+    const billCode = safe(body.billCode, 100), orderId = safe(body.orderId, 100);
+    if (!billCode || !orderId) return json({ paid: false, message: "Payment reference is missing." }, 400, cors);
+    try {
+      const result = await verifyPayment(env, accountId, billCode, orderId);
+      return json(result, 200, cors);
+    } catch (error) {
+      console.error("Detail subscription verification failed", error instanceof Error ? error.message : String(error));
+      return json({ paid: false, message: "Unable to verify payment right now." }, 503, cors);
+    }
+  }
+  return json({ message: "Unsupported subscription action." }, 400, cors);
+}
