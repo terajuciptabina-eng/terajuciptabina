@@ -71,4 +71,7 @@ jobs:
           for column in source_path chunk_index chunk_count payload; do
             printf '%s' "$chunk_columns" | grep -q "$column" || { echo "::error::Missing expected tw_app_record_chunks column: $column"; exit 1; }
           done
+          payment_settings="$(npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT mode FROM tw_payment_gateway_settings;" --json)"
+          echo "$payment_settings"
+          echo "$payment_settings" | grep -q "sandbox" || { echo "::error::Detail Cost Estimate payment environment must default to Sandbox."; exit 1; }
           echo "TerajuWorks Auth and application staging D1 schema verified successfully."
