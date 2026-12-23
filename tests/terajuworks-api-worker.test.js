@@ -456,15 +456,15 @@ test("Detail Cost Estimate bill creation uses the Admin-selected ToyyibPay envir
       TOYYIBPAY_SANDBOX_CATEGORY_CODE: "sandbox-category",
       TOYYIBPAY_DETAIL_LIVE_SECRET_KEY: "detail-live-secret",
       TOYYIBPAY_DETAIL_LIVE_CATEGORY_CODE: "detail-live-category",
-      DB: { prepare: sql => ({ bind: () => ({
-        first: async () => {
+      DB: { prepare: sql => {
+        const first = async () => {
           if (sql.includes("tw_detail_subscriptions")) return null;
           if (sql.includes("FROM tw_accounts")) return { id: "HME-TEST-001", full_name: "Test User", email: "test@example.com", phone: "" };
           if (sql.includes("tw_payment_gateway_settings")) return { mode: "live" };
           return null;
-        },
-        run: async () => ({ success: true })
-      }) }) }
+        };
+        return { first, bind: () => ({ first, run: async () => ({ success: true }) }) };
+      } }
     };
     const response = await worker.fetch(new Request("https://api.example.workers.dev/api/subscription", {
       method: "POST",
