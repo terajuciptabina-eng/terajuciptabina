@@ -1,5 +1,16 @@
 [
   {
+    "id": "DEV-20261223-b23520b",
+    "date": "2026-12-23",
+    "title": "Add production smoke test for Admin Payment Methods Sandbox default",
+    "module": "Development Control",
+    "status": "Completed",
+    "summary": "Add production smoke test for Admin Payment Methods Sandbox default",
+    "details": "Automatic entry from commit b23520b. Changed files: .github/workflows/terajuworks-api-deploy.yml.",
+    "commit": "b23520ba259876f624dedb5728aaf9f0fd7ce8e2",
+    "updatedAt": "2026-12-23T07:19:57.860Z"
+  },
+  {
     "id": "DEV-20261223-7a47107",
     "date": "2026-12-23",
     "title": "Add Detail Cost Estimate subscription and Admin payment controls",
