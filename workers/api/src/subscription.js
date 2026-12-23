@@ -7,8 +7,8 @@ const safe = (v, max = 180) => String(v || "").trim().slice(0, max);
 const modeOf = env => String(env.TOYYIBPAY_MODE || "sandbox").trim().toLowerCase() === "live" ? "live" : "sandbox";
 function gateway(env, forcedMode) {
   const mode = forcedMode || modeOf(env);
-  const secret = mode === "sandbox" ? env.TOYYIBPAY_SANDBOX_SECRET_KEY : env.TOYYIBPAY_SECRET_KEY;
-  const category = mode === "sandbox" ? env.TOYYIBPAY_SANDBOX_CATEGORY_CODE : env.TOYYIBPAY_CATEGORY_CODE;
+  const secret = mode === "sandbox" ? env.TOYYIBPAY_SANDBOX_SECRET_KEY : env.TOYYIBPAY_DETAIL_LIVE_SECRET_KEY;
+  const category = mode === "sandbox" ? env.TOYYIBPAY_SANDBOX_CATEGORY_CODE : env.TOYYIBPAY_DETAIL_LIVE_CATEGORY_CODE;
   const base = mode === "sandbox"
     ? String(env.TOYYIBPAY_SANDBOX_BASE_URL || "https://dev.toyyibpay.com").replace(/\/$/, "")
     : "https://toyyibpay.com";
