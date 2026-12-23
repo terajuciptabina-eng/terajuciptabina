@@ -80,6 +80,27 @@ jobs:
             printf '%s' "$DNS" | DOMAIN="$DOMAIN" node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log("CLOUDFLARE_DNS_RECORDS="+process.env.DOMAIN+" "+JSON.stringify((j.result||[]).map(x=>({type:x.type,name:x.name,content:x.content,proxied:x.proxied}))))})'
           done
 
+      - name: Wait for the account subscription D1 migration
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 24); do
+            if npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT name FROM sqlite_master WHERE type='table' AND name IN ('tw_detail_subscriptions','tw_detail_subscription_payments');" --json > /tmp/terajuworks-subscription-schema.json 2>/tmp/terajuworks-subscription-schema.err; then
+              if grep -q 'tw_detail_subscriptions' /tmp/terajuworks-subscription-schema.json && grep -q 'tw_detail_subscription_payments' /tmp/terajuworks-subscription-schema.json; then
+                cat /tmp/terajuworks-subscription-schema.json
+                echo "TERAJUWORKS_DETAIL_SUBSCRIPTION_SCHEMA=READY"
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          cat /tmp/terajuworks-subscription-schema.err || true
+          echo "::error::The Detail Cost Estimate D1 migration was not applied. API deployment is blocked."
+          exit 1
+
       - name: Deploy API Worker to workers.dev
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
