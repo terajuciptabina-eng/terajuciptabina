@@ -154,6 +154,11 @@ jobs:
               ADMIN_STATUS="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$CUSTOM_URL/api/admin?role=homeowner" -H "X-Admin-Key: $ADMIN_KEY")"
               test "$ADMIN_STATUS" = "200" || { echo "::error::Admin key smoke test expected HTTP 200, received $ADMIN_STATUS."; exit 1; }
               echo "TERAJUWORKS_ADMIN_KEY=PASS"
+              PAYMENT_SETTINGS="$(curl --silent --show-error --fail "$CUSTOM_URL/api/admin?payment-methods=1" -H "X-Admin-Key: $ADMIN_KEY")"
+              echo "$PAYMENT_SETTINGS"
+              echo "$PAYMENT_SETTINGS" | grep -q '"mode":"sandbox"' || { echo "::error::Admin payment settings did not report Sandbox as the active default."; exit 1; }
+              echo "$PAYMENT_SETTINGS" | grep -q '"sandboxConfigured":true' || { echo "::error::Detail Cost Estimate Sandbox credentials are not configured."; exit 1; }
+              echo "TERAJUWORKS_PAYMENT_METHODS_ADMIN=PASS (Sandbox default verified)"
               for route in "/api/quotations?role=contractor&id=CTR-00000000-TEST&plannerType=build" "/api/project-control?role=contractor&id=CTR-00000000-TEST&plannerType=build&quotationId=QT-TEST"; do
                 status="$(curl --silent --output /dev/null --write-out '%{http_code}' "$WORKER_URL$route" -H "X-Teraju-Auth-Proxy-Secret: $AUTH_PROXY_SECRET" -H "X-Teraju-Account-Role: contractor" -H "X-Teraju-Account-Id: CTR-00000000-TEST")"
                 if [ "$status" != "404" ]; then
