@@ -55,9 +55,22 @@ async function getAccount(env, id) {
 }
 async function statusFor(env, accountId) {
   const row = await env.DB.prepare(
-    "SELECT starts_at, expires_at, last_payment_order_id FROM tw_detail_subscriptions WHERE account_id = ? AND expires_at > CURRENT_TIMESTAMP"
+    "SELECT starts_at, expires_at, CASE WHEN expires_at > CURRENT_TIMESTAMP THEN 1 ELSE 0 END AS is_active, MAX(0, CAST((julianday(expires_at) - julianday('now')) * 86400 AS INTEGER)) AS remaining_seconds FROM tw_detail_subscriptions WHERE account_id = ? ORDER BY expires_at DESC LIMIT 1"
   ).bind(accountId).first();
-  return row ? { active: true, startsAt: row.starts_at, expiresAt: row.expires_at } : { active: false, startsAt: null, expiresAt: null };
+  if (!row) return { status: "never", active: false, startsAt: null, expiresAt: null, remainingSeconds: 0, canRenew: true };
+  const expiresAtMs = Date.parse(String(row.expires_at).replace(" ", "T") + (String(row.expires_at).endsWith("Z") ? "" : "Z"));
+  const remainingSeconds = Number.isFinite(Number(row.remaining_seconds))
+    ? Math.max(0, Number(row.remaining_seconds))
+    : Number.isFinite(expiresAtMs) ? Math.max(0, Math.floor((expiresAtMs - Date.now()) / 1000)) : 0;
+  const active = row.is_active === 1 || row.is_active === true || (row.is_active == null && remainingSeconds > 0);
+  return {
+    status: active ? "active" : "expired",
+    active,
+    startsAt: row.starts_at || null,
+    expiresAt: row.expires_at || null,
+    remainingSeconds: active ? remainingSeconds : 0,
+    canRenew: !active || remainingSeconds <= 5 * 86400
+  };
 }
 async function verifyPayment(env, accountId, billCode, orderId) {
   const payment = await env.DB.prepare(
@@ -125,7 +138,7 @@ export async function handleSubscription(request, env, cors = {}) {
   const body = await request.json().catch(() => ({}));
   if (body.action === "create") {
     const active = await statusFor(env, accountId);
-    if (active.active) return json({ success: true, alreadyActive: true, subscription: active }, 200, cors);
+    if (active.active && !active.canRenew) return json({ success: true, alreadyActive: true, subscription: active }, 200, cors);
     const account = await getAccount(env, accountId);
     if (!account) return json({ message: "Account not found." }, 404, cors);
     const orderId = "TWDE-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
