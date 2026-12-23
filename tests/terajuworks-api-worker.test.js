@@ -420,8 +420,8 @@ test("Admin Payment Methods requires explicit confirmation and configured creden
   const env = {
     ADMIN_USERNAME: "admin",
     ADMIN_PASSWORD: "admin-secret",
-    TOYYIBPAY_SECRET_KEY: "live-secret",
-    TOYYIBPAY_CATEGORY_CODE: "live-category",
+    TOYYIBPAY_DETAIL_LIVE_SECRET_KEY: "detail-live-secret",
+    TOYYIBPAY_DETAIL_LIVE_CATEGORY_CODE: "detail-live-category",
     DB: { prepare: sql => ({ bind: (...args) => ({
       first: async () => storedMode ? { mode: storedMode, updated_at: "2026-12-23", updated_by: "admin" } : null,
       run: async () => { if (sql.includes("INSERT INTO tw_payment_gateway_settings")) storedMode = args[1]; return {}; }
@@ -454,8 +454,8 @@ test("Detail Cost Estimate bill creation uses the Admin-selected ToyyibPay envir
       AUTH_PROXY_SECRET: "proxy-secret",
       TOYYIBPAY_SANDBOX_SECRET_KEY: "sandbox-secret",
       TOYYIBPAY_SANDBOX_CATEGORY_CODE: "sandbox-category",
-      TOYYIBPAY_SECRET_KEY: "live-secret",
-      TOYYIBPAY_CATEGORY_CODE: "live-category",
+      TOYYIBPAY_DETAIL_LIVE_SECRET_KEY: "detail-live-secret",
+      TOYYIBPAY_DETAIL_LIVE_CATEGORY_CODE: "detail-live-category",
       DB: { prepare: sql => ({ bind: () => ({
         first: async () => {
           if (sql.includes("tw_detail_subscriptions")) return null;
