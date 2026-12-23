@@ -35,6 +35,7 @@ jobs:
           node-version: 24
       - name: Syntax-check changed JavaScript
         run: |
+          node --check workers/api/src/admin.js
           node --check workers/api/src/subscription.js
           node --check workers/api/src/payment.js
           node --check workers/api/src/index.js
