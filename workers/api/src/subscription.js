@@ -5,8 +5,8 @@ const json = (value, status = 200, cors = {}) => new Response(JSON.stringify(val
 });
 const safe = (v, max = 180) => String(v || "").trim().slice(0, max);
 const modeOf = env => String(env.TOYYIBPAY_MODE || "sandbox").trim().toLowerCase() === "live" ? "live" : "sandbox";
-function gateway(env) {
-  const mode = modeOf(env);
+function gateway(env, forcedMode) {
+  const mode = forcedMode || modeOf(env);
   const secret = mode === "sandbox" ? env.TOYYIBPAY_SANDBOX_SECRET_KEY : env.TOYYIBPAY_SECRET_KEY;
   const category = mode === "sandbox" ? env.TOYYIBPAY_SANDBOX_CATEGORY_CODE : env.TOYYIBPAY_CATEGORY_CODE;
   const base = mode === "sandbox"
@@ -25,14 +25,14 @@ async function createBill(env, account, orderId, plannerType) {
     billName: "Detail Cost Estimate",
     billDescription: "TERAJUWORKS Detail Cost Estimate subscription (30 days)",
     billPriceSetting: "1",
-    billPayorInfo: "1",
+    billPayorInfo: "0",
     billAmount: String(PRICE_SEN),
     billReturnUrl: "https://terajuworks.hellogomogie.com/" + returnPage + "?subscription_payment=1",
     billCallbackUrl: "https://api.hellogomogie.com/api/subscription-callback",
     billExternalReferenceNo: orderId,
     billTo: safe(account.full_name, 160) || "TERAJUWORKS User",
     billEmail: safe(account.email, 180),
-    billPhone: safe(account.phone, 30) || "0000000000",
+    billPhone: safe(account.phone, 30),
     billContentEmail: "0",
     billChargeToCustomer: "0",
     billExpiryDays: "1"
@@ -61,7 +61,7 @@ async function verifyPayment(env, accountId, billCode, orderId) {
   if (!payment) return { paid: false, message: "Payment record was not found for this account." };
   if (payment.status === "paid") return { paid: true, subscription: await statusFor(env, accountId) };
   if (payment.status !== "pending") return { paid: false, message: "This payment is no longer pending." };
-  const g = gateway(env);
+  const g = gateway(env, payment.gateway_mode);
   if (!g.secret || g.mode !== payment.gateway_mode) return { paid: false, message: "Payment verification mode does not match the payment record." };
   const form = new URLSearchParams({ userSecretKey: g.secret, billCode });
   const response = await fetch(g.base + "/index.php/api/getBillTransactions", {
@@ -78,16 +78,8 @@ async function verifyPayment(env, accountId, billCode, orderId) {
   const now = new Date().toISOString();
   const txRef = safe(success.billpaymentInvoiceNo ?? success.refno ?? success.transaction_id, 120);
   await env.DB.batch([
-    env.DB.prepare("UPDATE tw_detail_subscription_payments SET status='paid', transaction_reference=?, paid_at=?, updated_at=CURRENT_TIMESTAMP WHERE order_id=? AND status='pending'")
-      .bind(txRef || null, now, orderId),
-    env.DB.prepare(`INSERT INTO tw_detail_subscriptions(account_id, starts_at, expires_at, last_payment_order_id, updated_at)
-      VALUES(?, ?, datetime('now','+30 days'), ?, CURRENT_TIMESTAMP)
-      ON CONFLICT(account_id) DO UPDATE SET
-        starts_at = CASE WHEN tw_detail_subscriptions.expires_at > CURRENT_TIMESTAMP THEN tw_detail_subscriptions.starts_at ELSE excluded.starts_at END,
-        expires_at = CASE WHEN tw_detail_subscriptions.expires_at > CURRENT_TIMESTAMP
-          THEN datetime(tw_detail_subscriptions.expires_at, '+30 days') ELSE excluded.expires_at END,
-        last_payment_order_id = excluded.last_payment_order_id,
-        updated_at = CURRENT_TIMESTAMP`).bind(accountId, now, orderId)
+    env.DB.prepare("INSERT INTO tw_detail_subscriptions(account_id, starts_at, expires_at, last_payment_order_id, updated_at) SELECT account_id, ?, datetime('now','+30 days'), order_id, CURRENT_TIMESTAMP FROM tw_detail_subscription_payments WHERE order_id = ? AND status = 'pending' ON CONFLICT(account_id) DO UPDATE SET starts_at = CASE WHEN tw_detail_subscriptions.expires_at > CURRENT_TIMESTAMP THEN tw_detail_subscriptions.starts_at ELSE excluded.starts_at END, expires_at = CASE WHEN tw_detail_subscriptions.expires_at > CURRENT_TIMESTAMP THEN datetime(tw_detail_subscriptions.expires_at, '+30 days') ELSE excluded.expires_at END, last_payment_order_id = excluded.last_payment_order_id, updated_at = CURRENT_TIMESTAMP").bind(now, orderId),
+    env.DB.prepare("UPDATE tw_detail_subscription_payments SET status='paid', transaction_reference=?, paid_at=?, updated_at=CURRENT_TIMESTAMP WHERE order_id=? AND status='pending'").bind(txRef || null, now, orderId)
   ]);
   return { paid: true, subscription: await statusFor(env, accountId) };
 }
@@ -100,7 +92,8 @@ export async function handleSubscription(request, env, cors = {}) {
     if (!body) return json({ message: "Invalid callback." }, 400, cors);
     const status = safe(body.get("status"), 20), orderId = safe(body.get("order_id"), 100);
     const refno = safe(body.get("refno"), 120), hash = safe(body.get("hash"), 128).toLowerCase();
-    const secret = gateway(env).secret;
+    const payment = await env.DB.prepare("SELECT gateway_mode FROM tw_detail_subscription_payments WHERE order_id = ? LIMIT 1").bind(orderId).first();
+    const secret = payment ? gateway(env, payment.gateway_mode).secret : "";
     if (!secret || !orderId || !hash) return json({ message: "Invalid callback signature." }, 400, cors);
     const bytes = new TextEncoder().encode(secret + status + orderId + refno + "ok");
     const digest = await crypto.subtle.digest("MD5", bytes);
