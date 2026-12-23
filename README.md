@@ -42,25 +42,15 @@ The live website and its page content are the authoritative source for current p
 | `404.html` | GitHub Pages not-found page |
 | `CNAME` | Custom domain configuration |
 
-The repository also contains the `TerajuWorks/` website subdirectory and a `workers/` directory. These are distinguished below so the corporate website and the separate TerajuWorks product are not confused.
-
 ## Relationship with TerajuWorks
 
 **Teraju Ciptabina Resources is the company. TerajuWorks is a separate technology product developed and owned by the company.**
 
 - Corporate website: https://terajuciptabina.hellogomogie.com/
 - TerajuWorks product website: https://terajuworks.hellogomogie.com/
-- Dedicated TerajuWorks frontend repository: https://github.com/terajuciptabina-eng/Terajuworks
+- Complete TerajuWorks source repository: https://github.com/terajuciptabina-eng/Terajuworks
 
-The dedicated `terajuciptabina-eng/Terajuworks` repository is the source of the production TerajuWorks frontend. This repository is not a substitute for that frontend repository.
-
-For historical and deployment reasons, this company repository also contains:
-- `TerajuWorks/` — a product-related subdirectory retained in this repository.
-- `workers/api/` — Cloudflare API Worker source used by the TerajuWorks application.
-- `workers/auth/` — Cloudflare authentication gateway source used by the TerajuWorks application.
-- `.github/workflows/terajuworks-*.yml` — CI, migration, backup and deployment workflows for those Workers.
-
-Those folders are engineering/runtime components co-located in this repository; they do not change the primary identity of this repository as the Teraju Ciptabina Resources corporate website repository. Product feature documentation belongs in the dedicated TerajuWorks frontend README and the relevant Worker documentation.
+The TerajuWorks repository is the sole source repository for the product: frontend, API Worker, Auth Worker, D1 migrations, tests, product assets and deployment/operations workflows. This corporate repository retains only company-level references to the product, such as marketing links, investor information and brand assets. It does not contain TerajuWorks application or backend source.
 
 ## Hosting and deployment
 
@@ -78,8 +68,7 @@ Do not replace the corporate website domain with the TerajuWorks domain. Do not 
 
 - `main` is the production source branch.
 - Keep company website content, assets and links aligned with the company's actual services and public identity.
-- Keep TerajuWorks product frontend changes in the dedicated `terajuciptabina-eng/Terajuworks` repository.
-- Keep Cloudflare Worker changes in their existing `workers/api` or `workers/auth` source folders when the task explicitly concerns those services.
+- Keep all TerajuWorks product changes, including frontend and Cloudflare Workers, in the dedicated `terajuciptabina-eng/Terajuworks` repository.
 - Never commit API keys, OAuth secrets, payment credentials, passwords, private customer data or other secrets.
 - Avoid unrelated edits to production routing and domain configuration.
 - Prefer correcting the actual source file over layering fixes or duplicating scripts.
@@ -90,14 +79,12 @@ Do not replace the corporate website domain with the TerajuWorks domain. Do not 
 |---|---|---|
 | Company website | https://terajuciptabina.hellogomogie.com/ | This repository; GitHub Pages |
 | TerajuWorks frontend | https://terajuworks.hellogomogie.com/ | `terajuciptabina-eng/Terajuworks`; GitHub Pages |
-| TerajuWorks authentication | https://auth.hellogomogie.com | Cloudflare Auth Worker source in `workers/auth/` |
-| TerajuWorks API | https://api.hellogomogie.com | Cloudflare API Worker source in `workers/api/` |
+| TerajuWorks authentication | https://auth.hellogomogie.com | Cloudflare Auth Worker maintained in the dedicated TerajuWorks repository |
+| TerajuWorks API | https://api.hellogomogie.com | Cloudflare API Worker maintained in the dedicated TerajuWorks repository |
 
 The company website must remain independent from TerajuWorks frontend deployments. A change to the TerajuWorks application must not unintentionally modify the corporate website.
 
 ## Documentation ownership
 
 - This README documents the **company website repository** and its boundaries.
-- `workers/api/README.md` documents the TerajuWorks API Worker.
-- `workers/auth/README.md` documents the TerajuWorks authentication Worker.
-- The dedicated TerajuWorks frontend repository README documents product pages, modules, frontend architecture and its deployment process.
+- The dedicated TerajuWorks repository README documents the complete product, including frontend, Workers, migrations, tests and deployment.
