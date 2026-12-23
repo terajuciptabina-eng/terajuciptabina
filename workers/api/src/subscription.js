@@ -22,7 +22,7 @@ async function createBill(env, account, orderId, plannerType) {
     userSecretKey: g.secret,
     categoryCode: g.category,
     billName: "Detail Cost Estimate",
-    billDescription: "TERAJUWORKS Detail Cost Estimate subscription (30 days)",
+    billDescription: "TERAJUWORKS Detail Cost Estimate subscription 30 days",
     billPriceSetting: "1",
     billPayorInfo: "0",
     billAmount: String(PRICE_SEN),
