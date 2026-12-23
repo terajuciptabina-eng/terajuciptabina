@@ -14,8 +14,14 @@ function gateway(env, forcedMode) {
     : "https://toyyibpay.com";
   return { mode, secret: safe(secret, 500), category: safe(category, 120), base };
 }
+async function selectedPaymentMode(env) {
+  try {
+    const row = await env.DB.prepare("SELECT mode FROM tw_payment_gateway_settings WHERE setting_key='detail_estimate' LIMIT 1").first();
+    return row?.mode === "live" ? "live" : "sandbox";
+  } catch { return "sandbox"; }
+}
 async function createBill(env, account, orderId, plannerType) {
-  const g = gateway(env);
+  const g = gateway(env, await selectedPaymentMode(env));
   if (!g.secret || !g.category) throw new Error(g.mode === "sandbox" ? "ToyyibPay Sandbox credentials are not configured." : "ToyyibPay Live credentials are not configured.");
   const returnPage = plannerType === "renovation" ? "renovationplanner-v2.html" : "buildplanner-v2.html";
   const form = new URLSearchParams({
