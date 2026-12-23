@@ -20,6 +20,7 @@ binding = "AUTH"
 service = "terajuworks-auth"
 
 [vars]
+TOYYIBPAY_MODE = "sandbox"
 APP_BASE_URL = "https://terajuworks.hellogomogie.com"
 AUTH_BASE_URL = "https://auth.hellogomogie.com"
 PUBLIC_BASE_URL = "https://api.hellogomogie.com"
