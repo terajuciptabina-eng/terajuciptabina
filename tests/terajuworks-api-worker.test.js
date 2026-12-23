@@ -188,21 +188,38 @@ test("project control API returns a D1 not-found response for an unknown contrac
   assert.equal(response.status, 404);
 });
 
-test("BuildPlanner payment alias preserves the active free detailed-quotation flow", async () => {
+test("legacy detailed-quotation payment alias is retired and cannot bypass payment", async () => {
   const response = await worker.fetch(new Request("https://api.example.workers.dev/api/create-payment", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      clientOrderId: "ORDER-TEST-001",
-      customer: { name: "Test Customer", email: "test@example.com", phone: "0123456789" },
-      project: { projectType: "new house" }
-    })
+    body: JSON.stringify({ clientOrderId: "ORDER-TEST-001" })
   }), {});
+  assert.equal(response.status, 410);
+  const body = await response.json();
+  assert.match(body.message, /retired/i);
+});
+
+test("Detail Cost Estimate subscription endpoint rejects requests without the Auth Worker proxy", async () => {
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/subscription"), {
+    DB: { prepare: () => ({ bind: () => ({ first: async () => null }) }) }
+  });
+  assert.equal(response.status, 401);
+});
+
+test("Detail Cost Estimate subscription reads the authenticated account entitlement from D1", async () => {
+  const env = {
+    AUTH_PROXY_SECRET: "proxy-secret",
+    DB: { prepare: sql => ({ bind: () => ({ first: async () => sql.includes("tw_detail_subscriptions")
+      ? { starts_at: "2026-12-20T00:00:00.000Z", expires_at: "2027-01-19 00:00:00", last_payment_order_id: "TWDE-TEST" }
+      : null }) }) }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/subscription", {
+    headers: { "X-Teraju-Auth-Proxy-Secret": "proxy-secret", "X-Teraju-Account-Role": "homeowner", "X-Teraju-Account-Id": "HME-TEST-001" }
+  }), env);
   const body = await response.json();
   assert.equal(response.status, 200);
-  assert.equal(body.success, true);
-  assert.equal(body.bypass, true);
-  assert.equal(body.clientOrderId, "ORDER-TEST-001");
+  assert.equal(body.active, true);
+  assert.equal(body.expiresAt, "2027-01-19 00:00:00");
 });
 
 test("class slots endpoint reads the imported schedule from D1", async () => {
