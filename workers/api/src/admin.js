@@ -80,6 +80,29 @@ export async function handleAdmin(request,env,cors){
     }
   }
   if(!await adminAuthorized(request,env))return response({message:"Unauthorized."},401,cors);
+  if(String(query.get("payment-methods")||"")==="1"){
+    const key="detail_estimate";
+    if(request.method==="GET"){
+      let row=null;
+      try{row=await env.DB.prepare("SELECT mode,updated_at,updated_by FROM tw_payment_gateway_settings WHERE setting_key=?").bind(key).first();}
+      catch(error){return response({ok:false,message:"Payment environment settings are not yet available. Apply the D1 migration first."},503,cors);}
+      return response({ok:true,setting:key,mode:row?.mode==="live"?"live":"sandbox",updatedAt:row?.updated_at||null,updatedBy:row?.updated_by||null,sandboxConfigured:Boolean(env.TOYYIBPAY_SANDBOX_SECRET_KEY&&env.TOYYIBPAY_SANDBOX_CATEGORY_CODE),liveConfigured:Boolean(env.TOYYIBPAY_DETAIL_LIVE_SECRET_KEY&&env.TOYYIBPAY_DETAIL_LIVE_CATEGORY_CODE),sandboxEndpoint:"https://dev.toyyibpay.com",liveEndpoint:"https://toyyibpay.com"},200,cors);
+    }
+    if(request.method==="PUT"){
+      const body=await request.json().catch(()=>({}));
+      const mode=String(body.mode||"").trim().toLowerCase();
+      if(!["sandbox","live"].includes(mode))return response({ok:false,message:"Select Sandbox or Live."},400,cors);
+      if(mode==="live"&&body.confirmLive!==true)return response({ok:false,message:"Explicit Live confirmation is required."},400,cors);
+      if(mode==="live"&&(!env.TOYYIBPAY_DETAIL_LIVE_SECRET_KEY||!env.TOYYIBPAY_DETAIL_LIVE_CATEGORY_CODE))return response({ok:false,message:"ToyyibPay Live credentials are not configured. Live mode was not activated."},409,cors);
+      if(mode==="sandbox"&&(!env.TOYYIBPAY_SANDBOX_SECRET_KEY||!env.TOYYIBPAY_SANDBOX_CATEGORY_CODE))return response({ok:false,message:"ToyyibPay Sandbox credentials are not configured. Sandbox mode was not changed."},409,cors);
+      const username=String(request.headers.get("X-Admin-Username")||"admin").trim();
+      await env.DB.prepare("INSERT INTO tw_payment_gateway_settings(setting_key,mode,updated_at,updated_by) VALUES(?,?,CURRENT_TIMESTAMP,?) ON CONFLICT(setting_key) DO UPDATE SET mode=excluded.mode,updated_at=CURRENT_TIMESTAMP,updated_by=excluded.updated_by").bind(key,mode,username).run();
+      const saved=await env.DB.prepare("SELECT mode,updated_at,updated_by FROM tw_payment_gateway_settings WHERE setting_key=?").bind(key).first();
+      if(saved?.mode!==mode)return response({ok:false,message:"Payment environment change could not be verified in D1."},500,cors);
+      return response({ok:true,mode:saved.mode,updatedAt:saved.updated_at,updatedBy:saved.updated_by,message:"Detail Cost Estimate payment environment updated."},200,cors);
+    }
+    return response({ok:false,message:"Method not allowed."},405,cors);
+  }
 
   if(String(query.get("permanent-account-delete")||"")==="1"){
     if(request.method!=="DELETE")return response({ok:false,message:"DELETE method required."},405,cors);

@@ -24,6 +24,7 @@ The Auth Worker proxies authenticated browser requests for:
 - `/api/auth`
 - `/api/quotations`
 - `/api/project-control`
+- `/api/subscription` — account-level Detail Cost Estimate subscription status and payment requests
 
 Before forwarding, it checks the D1 session, workspace role and account ID, then adds the server-only `X-Teraju-Auth-Proxy-Secret`, `X-Teraju-Account-Role` and `X-Teraju-Account-Id` headers. `DATA_API_BASE` is `https://api.hellogomogie.com`.
 

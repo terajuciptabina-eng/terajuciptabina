@@ -197,7 +197,7 @@ function legacyAccountRecord(a){
 async function proxyLegacyApi(r,e,u,h){
  if(!e.AUTH_PROXY_SECRET||!e.DATA_API_BASE)return json({error:"Authenticated data API proxy is not configured"},503,h);
  const route=u.pathname.slice(5);
- if(!["auth","quotations","project-control"].includes(route))return json({error:"API route not available through this gateway"},404,h);
+ if(!["auth","quotations","project-control","subscription"].includes(route))return json({error:"API route not available through this gateway"},404,h);
  let source={};
  if(r.method==="GET")source=Object.fromEntries(u.searchParams.entries());
  else{try{source=await r.clone().json();if(r.method==="DELETE")source={...Object.fromEntries(u.searchParams.entries()),...source};}catch{return json({error:"Invalid JSON request"},400,h);}}
@@ -213,9 +213,11 @@ async function proxyLegacyApi(r,e,u,h){
   const accountId=String(account.legacy_account_id||account.id).toUpperCase();
   const requestedId=String(source.id||"").trim().toUpperCase();
   const requestedRole=String(source.role||"").toLowerCase();
-  if(!requestedId||requestedId!==accountId)return json({error:"Account ownership check failed"},403,h);
-  if(route!=="project-control"&&requestedRole!==account.role)return json({error:"Workspace role check failed"},403,h);
-  if(route==="project-control"&&account.role!=="contractor")return json({error:"Contractor workspace required"},403,h);
+  if(route!=="subscription"){
+   if(!requestedId||requestedId!==accountId)return json({error:"Account ownership check failed"},403,h);
+   if(route!=="project-control"&&requestedRole!==account.role)return json({error:"Workspace role check failed"},403,h);
+   if(route==="project-control"&&account.role!=="contractor")return json({error:"Contractor workspace required"},403,h);
+  }
  }
  const target=new URL(u.pathname+u.search,e.DATA_API_BASE);
  const headers=new Headers({"Accept":"application/json","X-Teraju-Auth-Proxy-Secret":e.AUTH_PROXY_SECRET});

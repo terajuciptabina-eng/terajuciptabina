@@ -581,7 +581,7 @@ main>section:not(:first-child){scroll-margin-top:92px} main>section>div:first-ch
 <div class="payment-modal" role="dialog" aria-modal="true" aria-labelledby="promoModalTitle">
   <div class="p-6 border-b flex items-start justify-between gap-4">
     <div>
-      <p data-detailed-modal-title class="text-xs uppercase tracking-wider text-gray-500">Limited-Time Promotion</p>
+      <p data-detailed-modal-title class="text-xs uppercase tracking-wider text-gray-500">Detail Cost Estimate Subscription</p>
       <h3 id="promoModalTitle" class="text-2xl font-bold mt-1">Detail Cost Estimate</h3>
       <p class="text-sm text-gray-500 mt-2">The detail cost estimate is generated first, then locked until you unlock it.</p>
     </div>
@@ -590,13 +590,13 @@ main>section:not(:first-child){scroll-margin-top:92px} main>section>div:first-ch
   <div class="p-6">
     <div class="rounded-2xl bg-gray-50 border p-5 mb-5 flex items-center justify-between gap-4">
       <div><p class="text-sm text-gray-500">Detail Cost Estimate</p><p class="text-xs text-gray-500 mt-1">Full scope, quantity, unit, rate & amount</p></div>
-      <div data-detailed-price class="text-2xl font-bold whitespace-nowrap"><span class="line-through text-gray-400 text-base mr-2">RM 49</span><span class="text-green-700">FREE</span></div>
+      <div data-detailed-price class="text-2xl font-bold whitespace-nowrap">RM9.90 / 30 days</div>
     </div>
-    <div data-detailed-promo-note class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"><strong>Promo:</strong> Detail Cost Estimate is FREE until 31 October 2026.</div>
+    <div data-detailed-promo-note class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">One account subscription unlocks Detail Cost Estimate in BuildPlanner and RenovationPlanner. Simple Cost Estimate remains free. Sandbox payment testing is enabled.</div>
     <p class="mt-5 text-sm text-gray-600">Your cost estimate will still show the <strong>actual project rates and amounts</strong>. Only the Detail Cost Estimate service fee is FREE during this promotion.</p>
     <div class="mt-6 flex gap-3">
       <button type="button" onclick="closePaymentModal()" class="flex-1 border px-4 py-3 rounded-xl font-semibold">Cancel</button>
-      <button type="button" onclick="confirmDetailedQuotationPromo()" class="flex-1 bg-black text-white px-4 py-3 rounded-xl font-semibold">Unlock Detail Cost Estimate — FREE</button>
+      <button type="button" onclick="confirmDetailedQuotationPromo()" class="flex-1 bg-black text-white px-4 py-3 rounded-xl font-semibold">Continue to ToyyibPay Sandbox</button>
     </div>
   </div>
 </div></div></div>
@@ -2756,9 +2756,9 @@ function quotationDescriptionList(items) {
   return items.map(item => escapeHtml(item.description)).join("<br>");
 }
 
-const DETAILED_QUOTATION_PROMO=true;const DETAILED_QUOTATION_PRICE=49;const DETAILED_QUOTATION_PROMO_END='31 October 2026';
+const DETAILED_QUOTATION_PROMO=false;const DETAILED_QUOTATION_PRICE=9.9;
 function setDetailedQuotationLocked(locked){const doc=document.getElementById('quotationDocument'),content=document.getElementById('quotationContent'),overlay=document.getElementById('quotationLockOverlay');if(!doc||!content||!overlay)return;doc.classList.toggle('detailed-locked',!!locked);content.classList.toggle('quotation-locked',!!locked);overlay.classList.toggle('hidden',!locked);overlay.setAttribute('aria-hidden',locked?'false':'true');}
-function openDetailedQuotationPromo(){const modal=document.getElementById('paymentModal');if(!modal){if(DETAILED_QUOTATION_PROMO)unlockDetailedQuotation();else startDetailedQuotationPayment();return;}const price=modal.querySelector('[data-detailed-price]'),note=modal.querySelector('[data-detailed-promo-note]'),button=document.getElementById('paymentProceedButton'),title=modal.querySelector('[data-detailed-modal-title]');if(DETAILED_QUOTATION_PROMO){if(price)price.innerHTML='<span class="line-through text-gray-400 text-base mr-2">RM 49</span><span class="text-green-700">FREE</span>';if(note)note.innerHTML='<strong>Promo:</strong> Detail Cost Estimate is FREE until 31 October 2026.';if(button){button.textContent='Unlock Detail Cost Estimate — FREE';button.onclick=confirmDetailedQuotationPromo;}if(title)title.textContent='Limited-Time Promotion';}else{if(price)price.innerHTML='<span class="text-gray-900">RM 49</span>';if(note)note.innerHTML='<strong>Price:</strong> Detail Cost Estimate service fee is RM 49.';if(button){button.textContent='Pay RM 49 & Unlock';button.onclick=startDetailedQuotationPayment;}if(title)title.textContent='Detail Cost Estimate';}modal.classList.add('open');modal.setAttribute('aria-hidden','false');}
+function openDetailedQuotationPromo(){const modal=document.getElementById('paymentModal');if(!modal){if(DETAILED_QUOTATION_PROMO)unlockDetailedQuotation();else startDetailedQuotationPayment();return;}const price=modal.querySelector('[data-detailed-price]'),note=modal.querySelector('[data-detailed-promo-note]'),button=document.getElementById('paymentProceedButton'),title=modal.querySelector('[data-detailed-modal-title]');if(DETAILED_QUOTATION_PROMO){if(price)price.innerHTML='RM9.90 / 30 days';if(note)note.innerHTML='One account subscription unlocks Detail Cost Estimate in BuildPlanner and RenovationPlanner. Simple Cost Estimate remains free. Sandbox payment testing is enabled.';if(button){button.textContent='Continue to ToyyibPay Sandbox';button.onclick=confirmDetailedQuotationPromo;}if(title)title.textContent='Detail Cost Estimate Subscription';}else{if(price)price.innerHTML='<span class="text-gray-900">RM 49</span>';if(note)note.innerHTML='<strong>Price:</strong> Detail Cost Estimate service fee is RM 49.';if(button){button.textContent='Pay RM 49 & Unlock';button.onclick=startDetailedQuotationPayment;}if(title)title.textContent='Detail Cost Estimate';}modal.classList.add('open');modal.setAttribute('aria-hidden','false');}
 function closePaymentModal(){const modal=document.getElementById('paymentModal');if(!modal)return;modal.classList.remove('open');modal.classList.remove('show');modal.setAttribute('aria-hidden','true');}
 function unlockDetailedQuotation(){setDetailedQuotationLocked(false);closePaymentModal();}
 function confirmDetailedQuotationPromo(){if(!DETAILED_QUOTATION_PROMO)return startDetailedQuotationPayment();unlockDetailedQuotation();}
@@ -3155,7 +3155,7 @@ initContractorMode();
 </script>
 
 <script src="quotation-document-engine.js?v=20261005-footer-render-v2"></script>
-<script src="detailed-quotation-promo-ui.js"></script>
+
 <script src="location-autocomplete.js"></script>
 <script src="country-context.js?v=20261015-country-rate-map-v2"></script>
 <script src="state-rate-gate.js?v=20261013-country-rate-flow-v1"></script>
@@ -3253,5 +3253,6 @@ if (typeof window.__TERAJU_RENOVATION_V2_UPDATE_ESTIMATE === "function") {
 <script src="floor-plan-import-receiver.js?v=20261008-bim-handoff-v2"></script>
 <script src="shared/preview-branding.js?v=20261015-default-fallback-v2"></script>
 <script src="shared/teraju-button-feedback.js?v=20260929-button-feedback-v1"></script>
+<script src="detailed-quotation-subscription.js?v=20261223-sandbox-v1"></script>
 </body>
 </html>

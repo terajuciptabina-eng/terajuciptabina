@@ -4,6 +4,7 @@ import { handleAdmin } from "./admin.js";
 import { handleCalculationRules } from "./calculation-rules.js";
 import { handleFloorPlanAI } from "./floor-plan-ai.js";
 import { handlePayment } from "./payment.js";
+import { handleSubscription } from "./subscription.js";
 import { handleClassManagement } from "./class-management.js";
 import { handleRates } from "./rates.js";
 import { handleProjectControl } from "./project-control.js";
@@ -341,6 +342,7 @@ export default {
     if (url.pathname === "/api/rates") return handleRates(request, env, cors);
     if (url.pathname === "/api/class-management") return handleClassManagement(request, env, cors);
     if (url.pathname === "/api/payment") return handlePayment(request, env, cors);
+    if (url.pathname === "/api/subscription" || url.pathname === "/api/subscription-callback") return handleSubscription(request, env, cors);
     if (url.pathname === "/api/floor-plan-ai") return handleFloorPlanAI(request, env, cors);
     if (url.pathname === "/api/calculation-rules") return handleCalculationRules(request, env, cors);
     if (url.pathname === "/api/admin") return handleAdmin(request, env, cors);
