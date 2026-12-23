@@ -11,6 +11,17 @@
     "updatedAt": "2026-12-23T07:19:57.860Z"
   },
   {
+    "id": "DEV-20261223-a1d0ea7",
+    "date": "2026-12-23",
+    "title": "Show Detail Cost Estimate subscription status and time remaining",
+    "module": "RenovationPlanner",
+    "status": "Completed",
+    "summary": "Show Detail Cost Estimate subscription status and time remaining",
+    "details": "Automatic entry from commit a1d0ea7. Changed files: TerajuWorks/buildplanner-v2.html, TerajuWorks/detailed-quotation-subscription.js, TerajuWorks/quotations.html, TerajuWorks/renovationplanner-v2.html, tests/terajuworks-api-worker.test.js, workers/api/src/subscription.js.",
+    "commit": "a1d0ea726b18dcd0650b4fc9ae8d2136368f9283",
+    "updatedAt": "2026-12-23T07:35:52.912Z"
+  },
+  {
     "id": "DEV-20261223-7a47107",
     "date": "2026-12-23",
     "title": "Add Detail Cost Estimate subscription and Admin payment controls",
