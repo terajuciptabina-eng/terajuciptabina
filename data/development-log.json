@@ -22,6 +22,17 @@
     "updatedAt": "2026-12-23T07:17:38.193Z"
   },
   {
+    "id": "DEV-20261223-19241d2",
+    "date": "2026-12-23",
+    "title": "Remove expired Detail Cost Estimate promotion from planners",
+    "module": "RenovationPlanner",
+    "status": "Completed",
+    "summary": "Remove expired Detail Cost Estimate promotion from planners",
+    "details": "Automatic entry from commit 19241d2. Changed files: TerajuWorks/buildplanner-v2.html, TerajuWorks/renovationplanner-v2.html.",
+    "commit": "19241d2ec5b4f8fec7f065961d75fa514c6000b7",
+    "updatedAt": "2026-12-23T07:30:22.490Z"
+  },
+  {
     "id": "DEV-20261222-ff343db",
     "date": "2026-12-22",
     "title": "Match legacy migration panel to original admin card design",
