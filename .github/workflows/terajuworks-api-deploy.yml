@@ -88,8 +88,8 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 24); do
-            if npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT name FROM sqlite_master WHERE type='table' AND name IN ('tw_detail_subscriptions','tw_detail_subscription_payments');" --json > /tmp/terajuworks-subscription-schema.json 2>/tmp/terajuworks-subscription-schema.err; then
-              if grep -q 'tw_detail_subscriptions' /tmp/terajuworks-subscription-schema.json && grep -q 'tw_detail_subscription_payments' /tmp/terajuworks-subscription-schema.json; then
+            if npx --yes wrangler@latest d1 execute terajuworks-auth --remote --config workers/auth/wrangler.toml --command="SELECT name FROM sqlite_master WHERE type='table' AND name IN ('tw_detail_subscriptions','tw_detail_subscription_payments','tw_payment_gateway_settings');" --json > /tmp/terajuworks-subscription-schema.json 2>/tmp/terajuworks-subscription-schema.err; then
+              if grep -q 'tw_detail_subscriptions' /tmp/terajuworks-subscription-schema.json && grep -q 'tw_detail_subscription_payments' /tmp/terajuworks-subscription-schema.json && grep -q 'tw_payment_gateway_settings' /tmp/terajuworks-subscription-schema.json; then
                 cat /tmp/terajuworks-subscription-schema.json
                 echo "TERAJUWORKS_DETAIL_SUBSCRIPTION_SCHEMA=READY"
                 exit 0
