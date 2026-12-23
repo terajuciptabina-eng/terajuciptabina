@@ -15,9 +15,10 @@ function gateway(env) {
   return { mode, secret: safe(secret, 500), category: safe(category, 120), base };
 }
 function responseCors(cors) { return cors || {}; }
-async function createBill(env, account, orderId) {
+async function createBill(env, account, orderId, plannerType) {
   const g = gateway(env);
   if (!g.secret || !g.category) throw new Error(g.mode === "sandbox" ? "ToyyibPay Sandbox credentials are not configured." : "ToyyibPay Live credentials are not configured.");
+  const returnPage = plannerType === "renovation" ? "renovationplanner-v2.html" : "buildplanner-v2.html";
   const form = new URLSearchParams({
     userSecretKey: g.secret,
     categoryCode: g.category,
@@ -26,7 +27,7 @@ async function createBill(env, account, orderId) {
     billPriceSetting: "1",
     billPayorInfo: "1",
     billAmount: String(PRICE_SEN),
-    billReturnUrl: "https://terajuworks.hellogomogie.com/buildplanner-v2.html?subscription_payment=1",
+    billReturnUrl: "https://terajuworks.hellogomogie.com/" + returnPage + "?subscription_payment=1",
     billCallbackUrl: "https://api.hellogomogie.com/api/subscription-callback",
     billExternalReferenceNo: orderId,
     billTo: safe(account.full_name, 160) || "TERAJUWORKS User",
@@ -123,7 +124,8 @@ export async function handleSubscription(request, env, cors = {}) {
     if (!account) return json({ message: "Account not found." }, 404, cors);
     const orderId = "TWDE-" + crypto.randomUUID().replace(/-/g, "").toUpperCase();
     try {
-      const bill = await createBill(env, account, orderId);
+      const plannerType = body.plannerType === "renovation" ? "renovation" : "build";
+      const bill = await createBill(env, account, orderId, plannerType);
       await env.DB.prepare("INSERT INTO tw_detail_subscription_payments(order_id, account_id, bill_code, amount_sen, gateway_mode, status) VALUES(?,?,?,?,?,'pending')")
         .bind(orderId, accountId, bill.billCode, PRICE_SEN, bill.mode).run();
       return json({ success: true, orderId, billCode: bill.billCode, paymentUrl: bill.paymentUrl, amount: 9.90, currency: "MYR", mode: bill.mode }, 200, cors);
