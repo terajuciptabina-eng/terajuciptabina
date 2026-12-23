@@ -219,7 +219,29 @@ test("Detail Cost Estimate subscription reads the authenticated account entitlem
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.active, true);
+  assert.equal(body.status, "active");
   assert.equal(body.expiresAt, "2027-01-19 00:00:00");
+  assert.equal(body.canRenew, false);
+  assert.ok(body.remainingSeconds > 0);
+});
+
+test("Detail Cost Estimate subscription preserves expired dates and allows renewal", async () => {
+  const env = {
+    AUTH_PROXY_SECRET: "proxy-secret",
+    DB: { prepare: sql => ({ bind: () => ({ first: async () => sql.includes("tw_detail_subscriptions")
+      ? { starts_at: "2026-11-20 00:00:00", expires_at: "2026-12-20 00:00:00", is_active: 0, remaining_seconds: 0 }
+      : null }) }) }
+  };
+  const response = await worker.fetch(new Request("https://api.example.workers.dev/api/subscription", {
+    headers: { "X-Teraju-Auth-Proxy-Secret": "proxy-secret", "X-Teraju-Account-Role": "homeowner", "X-Teraju-Account-Id": "HME-TEST-002" }
+  }), env);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.active, false);
+  assert.equal(body.status, "expired");
+  assert.equal(body.expiresAt, "2026-12-20 00:00:00");
+  assert.equal(body.remainingSeconds, 0);
+  assert.equal(body.canRenew, true);
 });
 
 test("class slots endpoint reads the imported schedule from D1", async () => {
